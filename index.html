@@ -2778,7 +2778,112 @@ window.aiMatchObserver = {
     };
   }
 };
+// =========================================================================
+// ระบบสิทธิ์การเล่น: ฟรีวันละ 1 เกม + รายเดือน 30 บาท ปลดล็อก Pro
+// =========================================================================
+window.proAccess = {
+  FREE_GAMES_PER_DAY: 1,
+  STORAGE_KEY_PRO: 'kumkom_pro_active_v1',
+  STORAGE_KEY_DAILY: 'kumkom_daily_play_v1',
 
+  getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  },
+
+  isPro() {
+    try {
+      return localStorage.getItem(this.STORAGE_KEY_PRO) === 'true';
+    } catch (e) {
+      return false;
+    }
+  },
+
+  setPro(active) {
+    try {
+      localStorage.setItem(this.STORAGE_KEY_PRO, active ? 'true' : 'false');
+    } catch (e) {}
+  },
+
+  getDailyUsage() {
+    const today = this.getTodayKey();
+    try {
+      const raw = JSON.parse(localStorage.getItem(this.STORAGE_KEY_DAILY) || '{}');
+      if (raw.date === today) {
+        return { date: today, count: Number(raw.count) || 0 };
+      }
+    } catch (e) {}
+    return { date: today, count: 0 };
+  },
+
+  recordGameStarted() {
+    if (this.isPro()) return;
+    const usage = this.getDailyUsage();
+    usage.count += 1;
+    try {
+      localStorage.setItem(this.STORAGE_KEY_DAILY, JSON.stringify(usage));
+    } catch (e) {}
+  },
+
+  canStartNewGame() {
+    if (this.isPro()) return true;
+    const usage = this.getDailyUsage();
+    return usage.count < this.FREE_GAMES_PER_DAY;
+  },
+
+  getRemainingFreeText() {
+    if (this.isPro()) return '⭐ สมาชิก Pro (เล่นไม่จำกัด)';
+    const left = Math.max(0, this.FREE_GAMES_PER_DAY - this.getDailyUsage().count);
+    return `เล่นฟรีวันนี้เหลือ ${left}/${this.FREE_GAMES_PER_DAY} เกม`;
+  },
+
+  openPaywallModal() {
+    let modal = document.getElementById('proPaywallModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'proPaywallModal';
+      modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.78);display:flex;align-items:center;justify-content:center;padding:16px;';
+      document.body.appendChild(modal);
+    }
+
+    modal.innerHTML = `
+      <div style="width:100%;max-width:380px;background:linear-gradient(160deg,#0f2f24,#071912);border:2px solid #f4b243;border-radius:16px;padding:18px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,0.6);font-family:inherit;">
+        <div style="text-align:center;margin-bottom:10px;">
+          <div style="font-size:1.6rem;">👑</div>
+          <div style="font-size:1.15rem;font-weight:900;color:#fde047;">ปลดล็อก คำคม AI Pro</div>
+          <div style="font-size:0.8rem;color:#a6c4b6;margin-top:4px;">คุณใช้สิทธิ์เล่นฟรีวันนี้ครบ 1 เกมแล้วครับ</div>
+        </div>
+        <div style="background:rgba(0,0,0,0.32);border-radius:12px;padding:10px 12px;font-size:0.82rem;line-height:1.65;margin-bottom:12px;">
+          <div>✅ เล่นกับ AI ได้ <b>ไม่จำกัดจำนวนเกม</b></div>
+          <div>✅ ปลดล็อก <b>AI ครบ 16 โมดูล</b> (ระดับแชมป์)</div>
+          <div>✅ ใช้ <b>แชต AI Advisor</b> วิเคราะห์เกมได้เต็มที่</div>
+          <div>✅ ไม่มีโฆษณาคั่น เล่นลื่นต่อเนื่อง</div>
+        </div>
+        <button type="button" onclick="window.proAccess.handleSubscribeClick()" style="width:100%;background:linear-gradient(90deg,#eab308,#f59e0b);border:none;border-radius:10px;padding:11px;color:#111;font-size:0.95rem;font-weight:900;cursor:pointer;margin-bottom:8px;">
+          สมัคร Pro 30 บาท / เดือน
+        </button>
+        <button type="button" onclick="window.proAccess.handleSubscribeAnnualClick()" style="width:100%;background:rgba(34,197,94,0.18);border:1.5px solid #4ade80;border-radius:10px;padding:9px;color:#86efac;font-size:0.85rem;font-weight:800;cursor:pointer;margin-bottom:10px;">
+          คุ้มสุด! รายปี 249 บาท / ปี (เฉลี่ย ~21 บาท/เดือน)
+        </button>
+        <div style="text-align:center;">
+          <button type="button" onclick="document.getElementById('proPaywallModal').style.display='none'" style="background:none;border:none;color:#9ca3af;font-size:0.8rem;cursor:pointer;text-decoration:underline;">
+            ไว้พรุ่งนี้ค่อยมาเล่นฟรีใหม่
+          </button>
+        </div>
+      </div>
+    `;
+    modal.style.display = 'flex';
+  },
+
+  handleSubscribeClick() {
+    // หมายเหตุ: เมื่อนำขึ้น Google Play จะเปลี่ยนตรงนี้ไปเรียก Google Play Billing / RevenueCat
+    alert('เตรียมเชื่อมต่อระบบชำระเงิน Google Play (30 บาท/เดือน)\n(โหมดทดสอบ: กดเปิดสิทธิ์ Pro ชั่วคราวให้ใน F12 ได้ด้วย window.proAccess.setPro(true))');
+  },
+
+  handleSubscribeAnnualClick() {
+    alert('เตรียมเชื่อมต่อระบบชำระเงิน Google Play (249 บาท/ปี)');
+  }
+};
   // =========================================================================
 // Meta-AI: ผู้ตรวจสอบ สังเคราะห์ และเสนอแนะระบบ AI แบบ Dynamic (ตรวจได้ทุกตัว)
 // =========================================================================
@@ -8845,6 +8950,11 @@ function restoreMatchSessionFromStorage() {
   }
 }
 function initGameState() {
+  if (window.proAccess && !window.proAccess.canStartNewGame()) {
+    window.proAccess.openPaywallModal();
+    return;
+  }
+  if (window.proAccess) window.proAccess.recordGameStarted();
   state.board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
   state.subMarks = Array.from({ length: ROWS }, () =>
     Array.from({ length: COLS }, () => ({ upper: [], lower: [], tempUpper: [], tempLower: [] }))
