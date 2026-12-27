@@ -1233,6 +1233,22 @@ body.theme-christmas .snow-layer {
     background: #d97706;
     color: #111827;
   }
+  .expand-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+  border: 2px solid #fef08a;
+  color: #0f172a;
+  font-weight: 900;
+  font-size: 0.85em;
+  line-height: 1.25;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  vertical-align: middle;
+}
+
 </style>
 </head>
 <body>
@@ -1240,11 +1256,11 @@ body.theme-christmas .snow-layer {
 <div class="app-shell">
   <div class="top-header-wrap collapsed" id="topHeaderWrap">
     <div class="collapsed-bar" id="collapsedBar">
-      <span id="collapsedBarTitle" onclick="toggleHeaderCollapse(false)" style="flex:1;text-align:center;">▼ กางเมนู • คำคมประถมศึกษา • ⏱️ 20:00</span>
+      <span id="collapsedBarTitle" onclick="toggleHeaderCollapse(false)" style="flex:1;text-align:center;"><span class="expand-pill-btn">▼ กางเมนู</span> • คำคม • ⏱️ 20:00</span>
       <button type="button" class="mini-pill-btn" onclick="event.stopPropagation(); resetNewGame();" style="background:rgba(21,128,61,0.35);border-color:#86efac;color:#dcfce7;">🔄 เริ่มใหม่</button>
     </div>
     <div class="top-header">
-      <div class="brand-title">🏆 คำคมประถมศึกษา</div>
+      <div class="brand-title">🏆 คำคม</div>
       <div class="top-actions">
         <button type="button" class="mini-pill-btn" id="christmasThemeBtn" onclick="toggleChristmasTheme()">🎄 ธีมคริสต์มาส</button>
         <button type="button" class="mini-pill-btn" id="dictStatusBadge" onclick="loadDictionaryFromClientDevice(true)">📖 กำลังโหลดพจนานุกรม ราชบัณฑิตฯ...</button>
@@ -4669,7 +4685,7 @@ function updateClockDisplayOnly() {
       aTimerEl.classList.add('unlimited-mode');
     }
     if (collapsedTitleEl) {
-      collapsedTitleEl.textContent = '▼ กางเมนู • คำคมประถมศึกษา • ♾️ ไม่จำกัดเวลา';
+      collapsedTitleEl.innerHTML = `<span class="expand-pill-btn">▼ กางเมนู</span> • คำคม • ♾️ ไม่จำกัดเวลา`;
     }
     if (modeToggleBtn) {
       modeToggleBtn.textContent = '♾️ โหมดเวลา: ไม่จำกัดเวลา';
@@ -4694,7 +4710,7 @@ function updateClockDisplayOnly() {
   }
   if (collapsedTitleEl) {
     const activeClock = state.turn === 'human' ? `คุณ ${hFormatted}` : `AI ${aFormatted}`;
-    collapsedTitleEl.textContent = `▼ กางเมนู • คำคมประถมศึกษา • ⏱️ ${activeClock}`;
+    collapsedTitleEl.innerHTML = `<span class="expand-pill-btn">▼ กางเมนู</span> • คำคม • ⏱️ ${activeClock}`;
   }
   if (modeToggleBtn) {
     modeToggleBtn.textContent = '⏱️ โหมดเวลา: ใช้เวลา 20:00';
