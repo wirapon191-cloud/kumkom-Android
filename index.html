@@ -1426,7 +1426,7 @@ body.theme-christmas .snow-layer {
 
 <div class="modal-backdrop" id="rulesModal">
   <div class="modal-card">
-    <div class="modal-title">📜 กติกาคำคมประถมศึกษา &amp; แก้บิงโก</div>
+    <div class="modal-title">📜 กติกาคำคม &amp; แก้บิงโก</div>
     <div class="modal-body" style="line-height:1.6;">
       <div>• <b>เวลาแข่งขัน:</b> สามารถเลือกได้ทั้งแบบ <b>ใช้เวลาฝ่ายละ 20 นาที (20:00)</b> (นาฬิกาจะนับถอยหลังเฉพาะในตาของฝ่ายนั้น หากฝ่ายใดหมดเวลาก่อนจะยุติการแข่งขันทันที) หรือแบบ <b>ไม่ใช้เวลา (♾️ ไม่จำกัดเวลา)</b> โดยกดสลับได้ที่เมนูด้านบนหรือที่ป้ายเวลาในกล่องคะแนน</div>
       <div>• <b>กระดาน:</b> 9 แถว × 15 คอลัมน์ พร้อมแถวสระบน-ล่าง/วรรณยุกต์/การันต์ 10 แถว ช่องกลางกระดาน <b>(5,8) ★</b> เป็น <b>2 เท่าของทั้งคำ (DW)</b> ทั้งในตาแรกและตาต่อ ๆ ไปที่วางเบี้ยใหม่ลงทับ</div>
@@ -4843,7 +4843,7 @@ function openGameOverModal() {
   const humanTimeTag = state.useTimer ? `เวลาเหลือ ${formatTimerClock(state.humanTimeLeft)}` : 'โหมดไม่จำกัดเวลา';
   const aiTimeTag = state.useTimer ? `เวลาเหลือ ${formatTimerClock(state.aiTimeLeft)}` : 'โหมดไม่จำกัดเวลา';
 
-  titleEl.textContent = '🏁 สรุปผลการแข่งขันคำคมประถมศึกษา';
+  titleEl.textContent = '🏁 สรุปผลการแข่งขันคำคม';
   bodyEl.innerHTML = `
     <div style="text-align:center;padding:10px;border-radius:10px;background:rgba(245,158,11,0.16);border:1.5px solid #facc15;margin-bottom:10px;">
       <div style="font-size:1.1rem;font-weight:900;color:#fde047;margin-bottom:4px;">${summary.winnerText}</div>
@@ -9484,66 +9484,6 @@ window.addEventListener('DOMContentLoaded', () => {
     try { initCloudBackend(); } catch (e) {}
   }, 50);
 });
-</script>
-    <script>
-  // ระบบลากเบี้ยให้ลอยติดนิ้ว/เมาส์แบบเรียลไทม์ (รองรับ iPhone/Android และ PC)
-  (function enableFreeDragTiles() {
-    let activeTile = null;
-    let ghostEl = null;
-
-    function moveGhost(clientX, clientY) {
-      if (!ghostEl) return;
-      ghostEl.style.left = `${clientX}px`;
-      ghostEl.style.top = `${clientY}px`;
-    }
-
-    document.addEventListener('pointerdown', (e) => {
-      const tile = e.target.closest('.tile-piece');
-      if (!tile) return;
-      // ไม่ให้ลากเบี้ยที่ถูกล็อกตายตัวบนกระดานแล้ว
-      if (tile.classList.contains('locked-tile')) return;
-
-      activeTile = tile;
-      const rect = tile.getBoundingClientRect();
-
-      // สร้างตัวเบี้ยจำลองลอยทับทุกอย่างเพื่อไม่ให้โดนขอบรางบัง
-      ghostEl = tile.cloneNode(true);
-      ghostEl.classList.add('tile-drag-ghost');
-      ghostEl.style.width = `${rect.width}px`;
-      ghostEl.style.height = `${rect.height}px`;
-      document.body.appendChild(ghostEl);
-
-      tile.classList.add('is-free-dragging');
-      moveGhost(e.clientX, e.clientY);
-
-      if (tile.setPointerCapture) {
-        try { tile.setPointerCapture(e.pointerId); } catch (_) {}
-      }
-    });
-
-    document.addEventListener('pointermove', (e) => {
-      if (!activeTile || !ghostEl) return;
-      moveGhost(e.clientX, e.clientY);
-    });
-
-    function stopDragging(e) {
-      if (!activeTile) return;
-      activeTile.classList.remove('is-free-dragging');
-
-      if (ghostEl && ghostEl.parentNode) {
-        ghostEl.parentNode.removeChild(ghostEl);
-      }
-      ghostEl = null;
-
-      if (activeTile.releasePointerCapture && e && e.pointerId != null) {
-        try { activeTile.releasePointerCapture(e.pointerId); } catch (_) {}
-      }
-      activeTile = null;
-    }
-
-    document.addEventListener('pointerup', stopDragging);
-    document.addEventListener('pointercancel', stopDragging);
-  })();
 </script>
 </body>
 </html>
