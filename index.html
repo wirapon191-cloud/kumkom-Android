@@ -8966,11 +8966,6 @@ function restoreMatchSessionFromStorage() {
   }
 }
 function initGameState() {
-  if (window.proAccess && !window.proAccess.canStartNewGame()) {
-    window.proAccess.openPaywallModal();
-    return;
-  }
-  if (window.proAccess) window.proAccess.recordGameStarted();
   state.board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
   state.subMarks = Array.from({ length: ROWS }, () =>
     Array.from({ length: COLS }, () => ({ upper: [], lower: [], tempUpper: [], tempLower: [] }))
@@ -9006,6 +9001,11 @@ function initGameState() {
 }
 
 function resetNewGame() {
+    if (window.proAccess && !window.proAccess.canStartNewGame()) {
+    window.proAccess.openPaywallModal();
+    return;
+  }
+  if (window.proAccess) window.proAccess.recordGameStarted();
   initGameState();
   clearMatchSessionStorage();
   renderAll();
