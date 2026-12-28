@@ -1357,6 +1357,40 @@ body.theme-christmas .board-cell.tw {
   justify-content: center !important;
   text-align: center !important;
 }
+/* ให้ช่องคูณคะแนนเป็น container เพื่อให้ตัวหนังสือย่อ-ขยายตามขนาดช่อง */
+.board-cell.dl,
+.board-cell.tl,
+.board-cell.ql,
+.board-cell.pl,
+.board-cell.dw,
+.board-cell.tw,
+body.theme-christmas .board-cell.dl,
+body.theme-christmas .board-cell.tl,
+body.theme-christmas .board-cell.ql,
+body.theme-christmas .board-cell.pl,
+body.theme-christmas .board-cell.dw,
+body.theme-christmas .board-cell.tw {
+  container-type: inline-size;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  padding: 1px !important;
+  overflow: hidden !important;
+}
+
+.board-cell.dl > *,
+.board-cell.tl > *,
+.board-cell.ql > *,
+.board-cell.pl > *,
+.board-cell.dw > *,
+.board-cell.tw > * {
+  font-size: clamp(6px, 24cqi, 12px) !important;
+  line-height: 0.98 !important;
+  letter-spacing: -0.04em !important;
+  max-width: 100%;
+}
 
 </style>
 </head>
