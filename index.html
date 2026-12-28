@@ -5031,17 +5031,36 @@ function openGameOverModal() {
   modal.classList.add('open');
 }
 function fitBonusCellTexts() {
-  const cells = document.querySelectorAll('.board-cell.dl, .board-cell.tl, .board-cell.ql, .board-cell.pl, .board-cell.dw, .board-cell.tw');
-  cells.forEach((cell) => {
-    const target = cell.firstElementChild || cell;
-    let size = Math.min(cell.clientWidth * 0.34, 12);
-    target.style.fontSize = size + 'px';
-    target.style.lineHeight = '0.98';
+  const selector = '.board-cell.dl, .board-cell.tl, .board-cell.ql, .board-cell.pl, .board-cell.dw, .board-cell.tw';
+  const cells = document.querySelectorAll(selector);
 
+  cells.forEach((cell) => {
+    // ล้างค่าเดิมบนตัวช่องและลูกทุกชั้น
+    cell.style.setProperty('overflow', 'hidden', 'important');
+    cell.style.setProperty('padding', '1px', 'important');
+
+    const targets = [cell, ...cell.querySelectorAll('*')];
+    targets.forEach((el) => {
+      el.style.setProperty('white-space', 'normal', 'important');
+      el.style.setProperty('word-break', 'keep-all', 'important');
+      el.style.setProperty('overflow-wrap', 'normal', 'important');
+      el.style.setProperty('line-height', '0.95', 'important');
+      el.style.setProperty('letter-spacing', '-0.05em', 'important');
+    });
+
+    // เริ่มจากขนาดเล็กพอดี แล้วค่อยๆ ลดจนไม่ล้นแนวตั้ง/แนวนอน
+    let size = Math.max(6, Math.min(cell.clientWidth * 0.28, 10));
+    const applySize = (px) => {
+      targets.forEach((el) => {
+        el.style.setProperty('font-size', `${px}px`, 'important');
+      });
+    };
+
+    applySize(size);
     let guard = 0;
-    while ((cell.scrollHeight > cell.clientHeight || cell.scrollWidth > cell.clientWidth) && size > 5.5 && guard < 20) {
+    while ((cell.scrollHeight > cell.clientHeight || cell.scrollWidth > cell.clientWidth) && size > 5 && guard < 24) {
       size -= 0.5;
-      target.style.fontSize = size + 'px';
+      applySize(size);
       guard++;
     }
   });
