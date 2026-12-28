@@ -5331,14 +5331,29 @@ function handleBoardCellClick(r, c) {
   }
   const myRack = getActiveLocalRack();
   const existing = state.board[r][c];
-  // กรณีเลือกเบี้ยบนกระดานอยู่แล้ว แล้วกดเบี้ยอีกตัวบนกระดาน (ยังไม่ล็อก) -> สลับที่กันทันที
+// กรณีเลือกเบี้ยบนกระดานอยู่แล้ว
   if (state.selectedBoardTemp) {
     const { r: fromR, c: fromC } = state.selectedBoardTemp;
     const fromTile = state.board[fromR] && state.board[fromR][fromC];
     const toTile = state.board[r] && state.board[r][c];
 
-    // กดตัวเดิมซ้ำ = ยกเลิกการเลือก
+    // กดเบี้ยตัวเดิมซ้ำ (ครั้งที่ 2) -> ส่งเบี้ยกลับแป้นทันที
     if (fromR === r && fromC === c) {
+      if (fromTile && !fromTile.locked) {
+        const emptyIdx = myRack.findIndex((t) => !t);
+        if (emptyIdx !== -1) {
+          const restoredOld = fromTile.replacedOldTile || null;
+          fromTile.assignedGlyph = '';
+          fromTile.replacedOldTile = null;
+          myRack[emptyIdx] = fromTile;
+          state.board[fromR][fromC] = restoredOld;
+          state.selectedBoardTemp = null;
+          state.selectedRackIdx = null;
+          playTone(480, 0.05);
+          renderAll();
+          return;
+        }
+      }
       state.selectedBoardTemp = null;
       renderBoardAndSubGrid();
       return;
