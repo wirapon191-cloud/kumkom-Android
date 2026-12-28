@@ -5144,7 +5144,24 @@ function renderRack() {
     }
 // ถ้าเลือกเบี้ยบนกระดานอยู่ แล้วกดที่แป้น 1 ครั้ง ให้ดึงเบี้ยกลับแป้น
     slot.addEventListener('click', () => {
-      if (state.isAiThinking || !state.selectedBoardTemp) return;
+      slot.addEventListener('click', () => {
+      if (state.isAiThinking) return;
+
+      // กรณีเลือกเบี้ยบนแป้นไว้ แล้วกดช่องว่างบนแป้น = ย้ายเบี้ยไปช่องว่างนั้น
+      if (state.selectedRackIdx !== null && !myRack[i]) {
+        const fromIdx = state.selectedRackIdx;
+        if (fromIdx !== i && myRack[fromIdx]) {
+          myRack[i] = myRack[fromIdx];
+          myRack[fromIdx] = null;
+          state.selectedRackIdx = null;
+          playTone(580, 0.05);
+          renderRack();
+          renderBoardAndSubGrid();
+        }
+        return;
+      }
+
+      if (!state.selectedBoardTemp) return;
       const { r, c } = state.selectedBoardTemp;
       const movingTile = state.board[r] && state.board[r][c];
       if (!movingTile || movingTile.locked) {
