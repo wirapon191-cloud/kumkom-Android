@@ -5923,7 +5923,58 @@ function startTilePointerDrag(ev, tile, sourceInfo) {
         } else {
           commitDrop();
         }
+      } else if (targetCellTile && !targetCellTile.locked) {
+        // กรณีที่ 1: ลากเบี้ยบนแป้นไปวางใส่เบี้ย (ที่ยังไม่ล็อก) บนกระดาน -> สลับกัน
+        if (sourceInfo.type === 'rack') {
+          const rackIdx = sourceInfo.idx;
+          const rackTile = myRack[rackIdx];
+          if (!rackTile) return;
+
+          const performDragSwapFromRack = () => {
+            const restoredOld = targetCellTile.replacedOldTile || null;
+            targetCellTile.assignedGlyph = '';
+            targetCellTile.replacedOldTile = null;
+
+            rackTile.replacedOldTile = restoredOld;
+            state.board[tr][tc] = rackTile;
+            myRack[rackIdx] = targetCellTile;
+
+            state.selectedRackIdx = null;
+            state.selectedBoardTemp = null;
+            state.selectedSubCoord = { r: tr, c: tc, slot: 'upper' };
+            updateSelectedCoordLabel();
+            playTone(620, 0.05);
+            renderAll();
+          };
+
+          if (rackTile.blank || isSlashPairTile(rackTile)) {
+            promptAssignTileChoice(rackTile, performDragSwapFromRack, targetCellTile.replacedOldTile || null);
+          } else {
+            performDragSwapFromRack();
+          }
+        } else if (sourceInfo.type === 'board' && (sourceInfo.r !== tr || sourceInfo.c !== tc)) {
+          // กรณีที่ 2: ลากเบี้ยบนกระดานไปวางใส่เบี้ย (ที่ยังไม่ล็อก) บนกระดาน -> สลับกัน
+          const fromTile = state.board[sourceInfo.r][sourceInfo.c];
+          if (!fromTile || fromTile.locked) return;
+
+          const oldUnderFrom = fromTile.replacedOldTile || null;
+          const oldUnderTo = targetCellTile.replacedOldTile || null;
+
+          fromTile.replacedOldTile = oldUnderTo;
+          targetCellTile.replacedOldTile = oldUnderFrom;
+
+          state.board[tr][tc] = fromTile;
+          state.board[sourceInfo.r][sourceInfo.c] = targetCellTile;
+
+          state.selectedRackIdx = null;
+          state.selectedBoardTemp = null;
+          state.selectedSubCoord = { r: tr, c: tc, slot: 'upper' };
+          updateSelectedCoordLabel();
+          playTone(620, 0.05);
+          renderAll();
+        }
       }
+
     } else if (targetRackSlot) {
       const targetIdx = Number(targetRackSlot.dataset.rackIdx);
       if (sourceInfo.type === 'board') {
