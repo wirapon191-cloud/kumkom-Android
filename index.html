@@ -1333,6 +1333,31 @@ body.theme-christmas .snow-layer {
     bottom: 1px !important;     /* ระยะห่างจากขอบล่าง */
     line-height: 1 !important;
   }
+  /* จัดตัวหนังสือในช่องคูณคะแนนบนกระดานให้กระชับ ไม่ตัดทีละพยางค์จนยืดสูง */
+.board-cell.dl,
+.board-cell.tl,
+.board-cell.ql,
+.board-cell.pl,
+.board-cell.dw,
+.board-cell.tw,
+body.theme-christmas .board-cell.dl,
+body.theme-christmas .board-cell.tl,
+body.theme-christmas .board-cell.ql,
+body.theme-christmas .board-cell.pl,
+body.theme-christmas .board-cell.dw,
+body.theme-christmas .board-cell.tw {
+  font-size: clamp(8px, 1.8vw, 11px) !important;
+  line-height: 1.05 !important;
+  letter-spacing: -0.02em !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  padding: 1px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
 </style>
 </head>
 <body>
