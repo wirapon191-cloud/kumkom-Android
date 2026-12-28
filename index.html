@@ -5118,7 +5118,27 @@ function renderRack() {
       });
       slot.appendChild(tileEl);
     }
-
+// ถ้าเลือกเบี้ยบนกระดานอยู่ แล้วกดที่แป้น 1 ครั้ง ให้ดึงเบี้ยกลับแป้น
+    slot.addEventListener('click', () => {
+      if (state.isAiThinking || !state.selectedBoardTemp) return;
+      const { r, c } = state.selectedBoardTemp;
+      const movingTile = state.board[r] && state.board[r][c];
+      if (!movingTile || movingTile.locked) {
+        state.selectedBoardTemp = null;
+        return;
+      }
+      const targetIdx = !myRack[i] ? i : myRack.findIndex((t) => !t);
+      if (targetIdx === -1) return;
+      const restoredOld = movingTile.replacedOldTile || null;
+      movingTile.assignedGlyph = '';
+      movingTile.replacedOldTile = null;
+      myRack[targetIdx] = movingTile;
+      state.board[r][c] = restoredOld;
+      state.selectedBoardTemp = null;
+      state.selectedRackIdx = null;
+      playTone(480, 0.05);
+      renderAll();
+    });
     container.appendChild(slot);
   }
 }
@@ -5130,6 +5150,27 @@ function handleRackTileClick(idx) {
     return;
   }
   const myRack = getActiveLocalRack();
+  // ถ้าเลือกเบี้ยบนกระดานอยู่ แล้วกดที่เบี้ยบนแป้น ให้ดึงเบี้ยกลับแป้นแทน
+  if (state.selectedBoardTemp) {
+    const { r, c } = state.selectedBoardTemp;
+    const movingTile = state.board[r] && state.board[r][c];
+    if (movingTile && !movingTile.locked) {
+      const emptyIdx = myRack.findIndex((t) => !t);
+      if (emptyIdx !== -1) {
+        const restoredOld = movingTile.replacedOldTile || null;
+        movingTile.assignedGlyph = '';
+        movingTile.replacedOldTile = null;
+        myRack[emptyIdx] = movingTile;
+        state.board[r][c] = restoredOld;
+        state.selectedBoardTemp = null;
+        state.selectedRackIdx = null;
+        playTone(480, 0.05);
+        renderAll();
+        return;
+      }
+    }
+  }
+
   const tile = myRack[idx];
   if (!tile) return;
   if (state.selectedRackIdx === idx) {
