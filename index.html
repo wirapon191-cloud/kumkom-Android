@@ -5331,6 +5331,37 @@ function handleBoardCellClick(r, c) {
   }
   const myRack = getActiveLocalRack();
   const existing = state.board[r][c];
+  // กรณีเลือกเบี้ยบนกระดานอยู่แล้ว แล้วกดเบี้ยอีกตัวบนกระดาน (ยังไม่ล็อก) -> สลับที่กันทันที
+  if (state.selectedBoardTemp) {
+    const { r: fromR, c: fromC } = state.selectedBoardTemp;
+    const fromTile = state.board[fromR] && state.board[fromR][fromC];
+    const toTile = state.board[r] && state.board[r][c];
+
+    // กดตัวเดิมซ้ำ = ยกเลิกการเลือก
+    if (fromR === r && fromC === c) {
+      state.selectedBoardTemp = null;
+      renderBoardAndSubGrid();
+      return;
+    }
+
+    // ถ้าทั้งต้นทางและปลายทางเป็นเบี้ยที่ยังไม่ล็อก (วางในตานี้) ให้สลับที่กัน
+    if (fromTile && !fromTile.locked && toTile && !toTile.locked) {
+      const oldUnderFrom = fromTile.replacedOldTile || null;
+      const oldUnderTo = toTile.replacedOldTile || null;
+
+      fromTile.replacedOldTile = oldUnderTo;
+      toTile.replacedOldTile = oldUnderFrom;
+
+      state.board[r][c] = fromTile;
+      state.board[fromR][fromC] = toTile;
+
+      state.selectedBoardTemp = null;
+      state.selectedRackIdx = null;
+      playTone(620, 0.05);
+      renderAll();
+      return;
+    }
+  }
   if (existing && existing.locked) {
     if (state.selectedRackIdx !== null && myRack[state.selectedRackIdx]) {
       const posCheck = canReplaceBoardTileAt(r, c);
