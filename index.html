@@ -1139,19 +1139,19 @@ body.theme-christmas .side-panel {
     will-change: left, top;
   }
 
-  /* ตัวเลขคะแนนมุมขวาล่างสีดำเข้มอ่านง่าย + ปรับตำแหน่งได้ */
+  /* ตัวเลขคะแนนมุมขวาล่างสีดำเข้มอ่านง่าย + ปรับตำแหน่งได้จริง */
+  body.theme-christmas .tile-piece .tile-pts,
   body.theme-christmas .tile-piece .tile-score,
   body.theme-christmas .tile-piece small {
     position: absolute !important;
-    right: 1px !important;     /* เพิ่ม = ขยับซ้าย, ลด = ชิดขวา */
+    right: 2px !important;     /* เพิ่ม = ขยับซ้าย, ลด = ชิดขวา */
     bottom: 2px !important;    /* เพิ่ม = ขยับขึ้น, ลด = ชิดล่าง */
-    font-size: 8px !important; /* ขนาดตัวเลขคะแนน */
+    font-size: 8.5px !important; /* ขนาดตัวเลขคะแนน */
     line-height: 1 !important;
     color: #111827 !important;
     font-weight: 800;
     pointer-events: none;
   }
-
   /* เฉพาะเบี้ยที่วางบนกระดาน: ปรับตำแหน่งตัวอักษรขึ้นนิดนึง โดยเลขคะแนนอยู่ที่เดิม */
   .board-stage .tile-piece,
   #board .tile-piece {
