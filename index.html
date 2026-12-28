@@ -1418,7 +1418,35 @@ body.theme-christmas .board-cell.tw {
   word-break: keep-all !important;
   overflow-wrap: normal !important;
 }
-  
+  /* จัดตัวหนังสือช่องคูณคะแนน (ไม่ตัดขอบบน-ล่าง) */
+.board-cell.cell-dl,
+.board-cell.cell-tl,
+.board-cell.cell-ql,
+.board-cell.cell-pl,
+.board-cell.cell-dw,
+.board-cell.cell-tw {
+  padding: 1px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+.board-cell.cell-dl .cell-mult-label,
+.board-cell.cell-tl .cell-mult-label,
+.board-cell.cell-ql .cell-mult-label,
+.board-cell.cell-pl .cell-mult-label,
+.board-cell.cell-dw .cell-mult-label,
+.board-cell.cell-tw .cell-mult-label {
+  display: inline-block !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.02em !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  white-space: nowrap !important;
+  transform-origin: center center !important;
+}
 </style>
 </head>
 <body>
@@ -5058,35 +5086,25 @@ function openGameOverModal() {
   modal.classList.add('open');
 }
 function fitBonusCellTexts() {
-  const selector = '.cell-dl, .cell-tl, .cell-ql, .cell-pl, .cell-dw, .cell-tw';
-  const cells = document.querySelectorAll(selector);
-
+  const cells = document.querySelectorAll(
+    '.board-cell.cell-dl, .board-cell.cell-tl, .board-cell.cell-ql, .board-cell.cell-pl, .board-cell.cell-dw, .board-cell.cell-tw'
+  );
   cells.forEach((cell) => {
-    cell.style.setProperty('overflow', 'hidden', 'important');
-    cell.style.setProperty('padding', '1px', 'important');
+    const label = cell.querySelector('.cell-mult-label');
+    if (!label) return;
 
-    const targets = [cell, ...cell.querySelectorAll('*')];
-    targets.forEach((el) => {
-      el.style.setProperty('white-space', 'normal', 'important');
-      el.style.setProperty('word-break', 'keep-all', 'important');
-      el.style.setProperty('overflow-wrap', 'normal', 'important');
-      el.style.setProperty('line-height', '1.12', 'important');     /* เพิ่มจาก 0.95 -> 1.12 กันสระ/วรรณยุกต์ชน */
-      el.style.setProperty('letter-spacing', '-0.02em', 'important'); /* ผ่อนจาก -0.05em -> -0.02em กันตัวอักษรเบียด */
-    });
+    // ตั้งค่าฐานให้อ่านง่าย สระไม่ชนกันก่อน
+    label.style.fontSize = '10px';
+    label.style.transform = 'scale(1)';
 
-    let size = Math.max(5.5, Math.min(cell.clientWidth * 0.25, 9));
-    const applySize = (px) => {
-      targets.forEach((el) => {
-        el.style.setProperty('font-size', `${px}px`, 'important');
-      });
-    };
+    const availW = cell.clientWidth - 3;
+    const availH = cell.clientHeight - 3;
+    const rectW = label.scrollWidth || label.offsetWidth;
+    const rectH = label.scrollHeight || label.offsetHeight;
 
-    applySize(size);
-    let guard = 0;
-    while ((cell.scrollHeight > cell.clientHeight || cell.scrollWidth > cell.clientWidth) && size > 4.5 && guard < 24) {
-      size -= 0.4;
-      applySize(size);
-      guard++;
+    if (rectW > 0 && rectH > 0 && availW > 0 && availH > 0) {
+      const scale = Math.min(availW / rectW, availH / rectH, 1);
+      label.style.transform = `scale(${scale.toFixed(3)})`;
     }
   });
 }
