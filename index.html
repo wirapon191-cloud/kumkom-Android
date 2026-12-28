@@ -5978,15 +5978,47 @@ function startTilePointerDrag(ev, tile, sourceInfo) {
     } else if (targetRackSlot) {
       const targetIdx = Number(targetRackSlot.dataset.rackIdx);
       if (sourceInfo.type === 'board') {
-        const movingTile = state.board[sourceInfo.r][sourceInfo.c];
-        if (!myRack[targetIdx]) {
-          const restoredOld = movingTile.replacedOldTile || null;
-          movingTile.assignedGlyph = '';
-          movingTile.replacedOldTile = null;
-          myRack[targetIdx] = movingTile;
-          state.board[sourceInfo.r][sourceInfo.c] = restoredOld;
-          renderAll();
-        }
+     const movingTile = state.board[sourceInfo.r][sourceInfo.c];
+     if (!movingTile || movingTile.locked) return;
+
+     if (!myRack[targetIdx]) {
+       // ช่องบนแป้นว่าง -> ย้ายเบี้ยจากกระดานลงแป้น
+       const restoredOld = movingTile.replacedOldTile || null;
+       movingTile.assignedGlyph = '';
+       movingTile.replacedOldTile = null;
+       myRack[targetIdx] = movingTile;
+       state.board[sourceInfo.r][sourceInfo.c] = restoredOld;
+       state.selectedBoardTemp = null;
+       state.selectedRackIdx = null;
+       playTone(480, 0.05);
+       renderAll();
+     } else {
+       // ช่องบนแป้นมีเบี้ยอยู่ -> สลับเบี้ยระหว่างกระดานกับแป้น
+       const rackTile = myRack[targetIdx];
+       const restoredOld = movingTile.replacedOldTile || null;
+
+       const performSwapBoardToRack = () => {
+         movingTile.assignedGlyph = '';
+         movingTile.replacedOldTile = null;
+
+         rackTile.replacedOldTile = restoredOld;
+         state.board[sourceInfo.r][sourceInfo.c] = rackTile;
+         myRack[targetIdx] = movingTile;
+
+         state.selectedBoardTemp = null;
+         state.selectedRackIdx = null;
+         state.selectedSubCoord = { r: sourceInfo.r, c: sourceInfo.c, slot: 'upper' };
+         updateSelectedCoordLabel();
+         playTone(620, 0.05);
+         renderAll();
+       };
+
+       if (rackTile.blank || isSlashPairTile(rackTile)) {
+         promptAssignTileChoice(rackTile, performSwapBoardToRack, restoredOld);
+       } else {
+         performSwapBoardToRack();
+       }
+     }
       } else if (sourceInfo.type === 'rack' && sourceInfo.idx !== targetIdx) {
         const tmp = myRack[targetIdx];
         myRack[targetIdx] = myRack[sourceInfo.idx];
