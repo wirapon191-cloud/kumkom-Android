@@ -1447,6 +1447,36 @@ body.theme-christmas .board-cell.tw {
   white-space: nowrap !important;
   transform-origin: center center !important;
 }
+  /* จัดตัวหนังสือช่องคูณคะแนน (ไม่ตัดขอบบน-ล่าง) */
+.board-cell.cell-dl,
+.board-cell.cell-tl,
+.board-cell.cell-ql,
+.board-cell.cell-pl,
+.board-cell.cell-dw,
+.board-cell.cell-tw {
+  padding: 1px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+.board-cell.cell-dl .cell-mult-label,
+.board-cell.cell-tl .cell-mult-label,
+.board-cell.cell-ql .cell-mult-label,
+.board-cell.cell-pl .cell-mult-label,
+.board-cell.cell-dw .cell-mult-label,
+.board-cell.cell-tw .cell-mult-label {
+  display: inline-block !important;
+  line-height: 1.02 !important;       /* กระชับบรรทัดขึ้นนิดนึงเพื่อให้ตัวหนังสือขยายได้ใหญ่ขึ้น */
+  letter-spacing: -0.02em !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  white-space: nowrap !important;
+  transform-origin: center center !important;
+}
+
 </style>
 </head>
 <body>
@@ -5094,16 +5124,19 @@ function fitBonusCellTexts() {
     if (!label) return;
 
     // ตั้งค่าฐานให้อ่านง่าย สระไม่ชนกันก่อน
-    label.style.fontSize = '10px';
+    label.style.fontSize = '12px';
+    label.style.lineHeight = '1.02';
     label.style.transform = 'scale(1)';
 
-    const availW = cell.clientWidth - 3;
-    const availH = cell.clientHeight - 3;
+    // พื้นที่ด้านในกรอบ (หักขอบแค่ 2px เพื่อให้ขยายเต็มกรอบสีเขียวเข้มที่สุด)
+    const availW = cell.clientWidth - 2;
+    const availH = cell.clientHeight - 2;
     const rectW = label.scrollWidth || label.offsetWidth;
     const rectH = label.scrollHeight || label.offsetHeight;
 
     if (rectW > 0 && rectH > 0 && availW > 0 && availH > 0) {
-      const scale = Math.min(availW / rectW, availH / rectH, 1);
+      // ปลดล็อกให้ขยายได้สูงสุดถึง 1.5 เท่า แต่ไม่ล้นกรอบ
+      const scale = Math.min(availW / rectW, availH / rectH, 1.5);
       label.style.transform = `scale(${scale.toFixed(3)})`;
     }
   });
