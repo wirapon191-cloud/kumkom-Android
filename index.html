@@ -1288,7 +1288,21 @@ body.theme-christmas .snow-layer {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   vertical-align: middle;
 }
+/* ล็อกขนาดช่องกระดานไม่ให้ขยับเมื่อวางเบี้ย */
+  .board-cell {
+    position: relative !important;
+    aspect-ratio: 1 / 1 !important;
+    overflow: hidden !important; /* หรือ visible ถ้าต้องการให้เบี้ยที่กดเลือกไม่โดนตัดหัว */
+  }
 
+  /* ให้เบี้ยบนกระดานวางพอดีช่องแบบไม่ดันความกว้าง/ความสูงของแถว */
+  .board-cell .tile-piece {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    box-sizing: border-box !important;
+  }
 </style>
 </head>
 <body>
