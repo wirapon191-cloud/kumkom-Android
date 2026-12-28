@@ -5416,11 +5416,11 @@ function handleBoardCellClick(r, c) {
     const fromTile = state.board[fromR] && state.board[fromR][fromC];
     const toTile = state.board[r] && state.board[r][c];
 
-    // กดเบี้ยตัวเดิมซ้ำ -> แยกกรณีดับเบิลคลิก (ส่งกลับแป้น) กับกดช้าๆ (ยกเลิกการเลือก)
+   // กดเบี้ยตัวเดิมซ้ำ -> แยกกรณีดับเบิลคลิก (ส่งกลับแป้น) กับกดช้าๆ (ยกเลิกการเลือก)
     if (fromR === r && fromC === c) {
       const now = Date.now();
       const last = window._lastBoardTileTap;
-      const isDoubleTap = last && last.r === r && last.c === c && (now - last.time <= 350);
+      const isDoubleTap = last && last.r === r && last.c === c && (now - last.time <= 450);
 
       if (isDoubleTap) {
         // กรณีที่ 1: ดับเบิลคลิก (2 ครั้งติดกันเร็วๆ) -> ส่งเบี้ยกลับแป้น
@@ -5597,6 +5597,7 @@ function handleBoardCellClick(r, c) {
         renderAll();
       }
     } else {
+      window._lastBoardTileTap = { r, c, time: Date.now() };
       state.selectedBoardTemp = { r, c };
       state.selectedRackIdx = null;
       state.selectedSubCoord = { r, c, slot: 'upper' };
