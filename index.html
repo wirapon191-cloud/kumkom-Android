@@ -5174,27 +5174,35 @@ function handleRackTileClick(idx) {
     return;
   }
   const myRack = getActiveLocalRack();
-  // ถ้าเลือกเบี้ยบนกระดานอยู่ แล้วกดที่เบี้ยบนแป้น ให้ดึงเบี้ยกลับแป้นแทน
+  // ถ้าเลือกเบี้ยบนกระดานอยู่ แล้วกดที่เบี้ยบนแป้น ให้ "สลับเบี้ย" กัน
   if (state.selectedBoardTemp) {
     const { r, c } = state.selectedBoardTemp;
-    const movingTile = state.board[r] && state.board[r][c];
-    if (movingTile && !movingTile.locked) {
-      const emptyIdx = myRack.findIndex((t) => !t);
-      if (emptyIdx !== -1) {
-        const restoredOld = movingTile.replacedOldTile || null;
-        movingTile.assignedGlyph = '';
-        movingTile.replacedOldTile = null;
-        myRack[emptyIdx] = movingTile;
-        state.board[r][c] = restoredOld;
+    const boardTile = state.board[r] && state.board[r][c];
+    const rackTile = myRack[idx];
+    if (boardTile && !boardTile.locked && rackTile) {
+      const performSwap = () => {
+        const restoredOld = boardTile.replacedOldTile || null;
+        boardTile.assignedGlyph = '';
+        boardTile.replacedOldTile = null;
+
+        rackTile.replacedOldTile = restoredOld;
+        state.board[r][c] = rackTile;
+        myRack[idx] = boardTile;
+
         state.selectedBoardTemp = null;
         state.selectedRackIdx = null;
-        playTone(480, 0.05);
+        playTone(620, 0.05);
         renderAll();
-        return;
+      };
+
+      if (rackTile.blank || isSlashPairTile(rackTile)) {
+        promptAssignTileChoice(rackTile, performSwap, boardTile.replacedOldTile || null);
+      } else {
+        performSwap();
       }
+      return;
     }
   }
-
   const tile = myRack[idx];
   if (!tile) return;
   if (state.selectedRackIdx === idx) {
