@@ -5205,13 +5205,25 @@ function handleRackTileClick(idx) {
   }
   const tile = myRack[idx];
   if (!tile) return;
+
   if (state.selectedRackIdx === idx) {
+    // กดเบี้ยตัวเดิมซ้ำ = ยกเลิกการเลือก
     state.selectedRackIdx = null;
+  } else if (state.selectedRackIdx !== null) {
+    // เลือกเบี้ยบนแป้นไว้แล้ว ไปกดเบี้ยอีกตัวบนแป้น = สลับที่กันทันที
+    const fromIdx = state.selectedRackIdx;
+    const tmp = myRack[idx];
+    myRack[idx] = myRack[fromIdx];
+    myRack[fromIdx] = tmp;
+    state.selectedRackIdx = null;
+    playTone(620, 0.05);
   } else {
+    // กดเลือกเบี้ยบนแป้นครั้งแรก
     state.selectedRackIdx = idx;
     state.selectedBoardTemp = null;
+    playTone(540, 0.04);
   }
-  playTone(540, 0.04);
+
   renderRack();
   renderBoardAndSubGrid();
 }
