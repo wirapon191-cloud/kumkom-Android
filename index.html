@@ -567,10 +567,15 @@
     cursor: grabbing;
   }
 
-  .tile-piece.selected {
-    outline: 2.5px solid #38bdf8;
-    transform: translateY(-2px);
-    z-index: 6;
+  /* ยกตัวเบี้ยลอยขึ้น + ขยายเล็กน้อย + เพิ่มเงา โดยไม่เปลี่ยนสีพื้นและสีขอบเดิม */
+  .tile-piece.selected,
+  body.theme-christmas .tile-piece.selected,
+  body.theme-christmas .tile-rack .tile-piece.selected,
+  body.theme-christmas .rack .tile-piece.selected {
+    transform: translateY(-6px) scale(1.08);
+    box-shadow: 0 10px 18px rgba(0, 0, 0, 0.55) !important;
+    z-index: 20;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
   }
 
   .tile-piece.locked-tile {
