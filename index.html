@@ -5136,7 +5136,10 @@ function renderRack() {
       const tileEl = createTileElement(tile, {
         isSelected: state.selectedRackIdx === i
       });
-      tileEl.addEventListener('click', () => handleRackTileClick(i));
+      tileEl.addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  handleRackTileClick(i);
+});
       tileEl.addEventListener('pointerdown', (ev) => {
         startTilePointerDrag(ev, tile, { type: 'rack', idx: i });
       });
@@ -5211,7 +5214,8 @@ function handleRackTileClick(idx) {
         renderAll();
       };
 
-      if (rackTile.blank || isSlashPairTile(rackTile)) {
+    if (rackTile.blank || isSlashPairTile(rackTile)) {
+        rackTile.assignedGlyph = '';
         promptAssignTileChoice(rackTile, performSwap, boardTile.replacedOldTile || null);
       } else {
         performSwap();
