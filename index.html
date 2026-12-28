@@ -1306,12 +1306,22 @@ body.theme-christmas .snow-layer {
     height: 100% !important;
     box-sizing: border-box !important;
   }
-   /* พื้นหลังกระดานและช่องว่างโทนสีนุ่มนวล สบายตา */
+/* เอาขอบขาว-แดงรอบกระดานกลับมา แต่ให้พื้นหลังด้านในช่องยังเป็นสีนุ่มตา */
   body.theme-christmas .board-stage,
+  .board-stage {
+    background: repeating-linear-gradient(
+      -45deg,
+      #dc2626,
+      #dc2626 12px,
+      #ffffff 12px,
+      #ffffff 24px
+    ) !important;
+  }
+
+  /* เปลี่ยนเฉพาะพื้นหลังช่องตารางด้านใน (#board) เป็นสีครีมนุ่มตา */
   body.theme-christmas #board,
-  .board-stage,
   #board {
-    background: #eae3d2 !important;       /* สีพื้นหลังช่องว่างระหว่างเบี้ย */
+    background: #eae3d2 !important;
   }
   /* ช่องสระบน-ล่าง (แถวเล็ก) */
   .sub-cell,
