@@ -1412,9 +1412,9 @@ body.theme-christmas .board-cell.tw {
 .board-cell.cell-pl .cell-mult-label,
 .board-cell.cell-dw .cell-mult-label,
 .board-cell.cell-tw .cell-mult-label {
-  font-size: clamp(6.5px, 1.5vw, 9px) !important;
-  line-height: 0.98 !important;
-  letter-spacing: -0.04em !important;
+  font-size: clamp(6px, 1.4vw, 8.5px) !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.02em !important;
   word-break: keep-all !important;
   overflow-wrap: normal !important;
 }
@@ -5070,11 +5070,11 @@ function fitBonusCellTexts() {
       el.style.setProperty('white-space', 'normal', 'important');
       el.style.setProperty('word-break', 'keep-all', 'important');
       el.style.setProperty('overflow-wrap', 'normal', 'important');
-      el.style.setProperty('line-height', '0.95', 'important');
-      el.style.setProperty('letter-spacing', '-0.05em', 'important');
+      el.style.setProperty('line-height', '1.12', 'important');     /* เพิ่มจาก 0.95 -> 1.12 กันสระ/วรรณยุกต์ชน */
+      el.style.setProperty('letter-spacing', '-0.02em', 'important'); /* ผ่อนจาก -0.05em -> -0.02em กันตัวอักษรเบียด */
     });
 
-    let size = Math.max(6, Math.min(cell.clientWidth * 0.28, 10));
+    let size = Math.max(5.5, Math.min(cell.clientWidth * 0.25, 9));
     const applySize = (px) => {
       targets.forEach((el) => {
         el.style.setProperty('font-size', `${px}px`, 'important');
@@ -5083,8 +5083,8 @@ function fitBonusCellTexts() {
 
     applySize(size);
     let guard = 0;
-    while ((cell.scrollHeight > cell.clientHeight || cell.scrollWidth > cell.clientWidth) && size > 5 && guard < 24) {
-      size -= 0.5;
+    while ((cell.scrollHeight > cell.clientHeight || cell.scrollWidth > cell.clientWidth) && size > 4.5 && guard < 24) {
+      size -= 0.4;
       applySize(size);
       guard++;
     }
