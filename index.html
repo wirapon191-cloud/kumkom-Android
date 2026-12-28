@@ -621,6 +621,15 @@
     font-size: clamp(0.6rem, 3vw, 1rem) !important; /* ขนาดเบี้ยคู่: ตัวที่ 1 = ต่ำสุด, ตัวที่ 2 = ตามสัดส่วนจอ, ตัวที่ 3 = สูงสุด */
     letter-spacing: -0.05em; /* ช่องไฟระหว่างตัวอักษรเบี้ยคู่: ติดลบมาก = เบียดชิดกันมากขึ้น */
   }
+  /* ปรับขนาดและตำแหน่งตัวเลขคะแนนเบี้ยเฉพาะในราง */
+  .rack-grid .tile-pts,
+  body.theme-christmas .rack-grid .tile-pts {
+    font-size: 12px !important; /* ขนาดตัวเลขคะแนนในราง: ลองปรับเป็น 10px (เล็ก), 12px (กลาง), 14px (ใหญ่) */
+    right: 2px !important;      /* ระยะห่างจากขอบขวา: เพิ่ม = ขยับซ้าย, ลด = ชิดขวา */
+    bottom: 1px !important;     /* ระยะห่างจากขอบล่าง: เพิ่ม = ขยับขึ้น, ลด = ชิดล่าง */
+    line-height: 1 !important;  /* ความสูงบรรทัดตัวเลขคะแนน */
+  }
+
 
   .tile-pts {
     position: absolute;
