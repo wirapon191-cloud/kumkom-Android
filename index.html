@@ -1391,7 +1391,34 @@ body.theme-christmas .board-cell.tw {
   letter-spacing: -0.04em !important;
   max-width: 100%;
 }
+/* จัดตัวหนังสือช่องคูณคะแนน (ใช้ชื่อคลาสจริงจากบรรทัด 5156) */
+.board-cell.cell-dl,
+.board-cell.cell-tl,
+.board-cell.cell-ql,
+.board-cell.cell-pl,
+.board-cell.cell-dw,
+.board-cell.cell-tw {
+  padding: 1px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
 
+.board-cell.cell-dl .cell-mult-label,
+.board-cell.cell-tl .cell-mult-label,
+.board-cell.cell-ql .cell-mult-label,
+.board-cell.cell-pl .cell-mult-label,
+.board-cell.cell-dw .cell-mult-label,
+.board-cell.cell-tw .cell-mult-label {
+  font-size: clamp(6.5px, 1.5vw, 9px) !important;
+  line-height: 0.98 !important;
+  letter-spacing: -0.04em !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+}
+  
 </style>
 </head>
 <body>
@@ -5031,11 +5058,10 @@ function openGameOverModal() {
   modal.classList.add('open');
 }
 function fitBonusCellTexts() {
-  const selector = '.board-cell.dl, .board-cell.tl, .board-cell.ql, .board-cell.pl, .board-cell.dw, .board-cell.tw';
+  const selector = '.cell-dl, .cell-tl, .cell-ql, .cell-pl, .cell-dw, .cell-tw';
   const cells = document.querySelectorAll(selector);
 
   cells.forEach((cell) => {
-    // ล้างค่าเดิมบนตัวช่องและลูกทุกชั้น
     cell.style.setProperty('overflow', 'hidden', 'important');
     cell.style.setProperty('padding', '1px', 'important');
 
@@ -5048,7 +5074,6 @@ function fitBonusCellTexts() {
       el.style.setProperty('letter-spacing', '-0.05em', 'important');
     });
 
-    // เริ่มจากขนาดเล็กพอดี แล้วค่อยๆ ลดจนไม่ล้นแนวตั้ง/แนวนอน
     let size = Math.max(6, Math.min(cell.clientWidth * 0.28, 10));
     const applySize = (px) => {
       targets.forEach((el) => {
@@ -5065,6 +5090,7 @@ function fitBonusCellTexts() {
     }
   });
 }
+
 function closeGameOverModal() {
   const modal = document.getElementById('gameOverModal');
   if (modal) modal.classList.remove('open');
