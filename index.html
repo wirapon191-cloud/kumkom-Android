@@ -5416,28 +5416,39 @@ function handleBoardCellClick(r, c) {
     const fromTile = state.board[fromR] && state.board[fromR][fromC];
     const toTile = state.board[r] && state.board[r][c];
 
-    // กดเบี้ยตัวเดิมซ้ำ (ครั้งที่ 2) -> ส่งเบี้ยกลับแป้นทันที
+    // กดเบี้ยตัวเดิมซ้ำ -> แยกกรณีดับเบิลคลิก (ส่งกลับแป้น) กับกดช้าๆ (ยกเลิกการเลือก)
     if (fromR === r && fromC === c) {
-      if (fromTile && !fromTile.locked) {
-        const emptyIdx = myRack.findIndex((t) => !t);
-        if (emptyIdx !== -1) {
-          const restoredOld = fromTile.replacedOldTile || null;
-          fromTile.assignedGlyph = '';
-          fromTile.replacedOldTile = null;
-          myRack[emptyIdx] = fromTile;
-          state.board[fromR][fromC] = restoredOld;
-          state.selectedBoardTemp = null;
-          state.selectedRackIdx = null;
-          playTone(480, 0.05);
-          renderAll();
-          return;
-        }
-      }
-      state.selectedBoardTemp = null;
-      renderBoardAndSubGrid();
-      return;
-    }
+      const now = Date.now();
+      const last = window._lastBoardTileTap;
+      const isDoubleTap = last && last.r === r && last.c === c && (now - last.time <= 350);
 
+      if (isDoubleTap) {
+        // กรณีที่ 1: ดับเบิลคลิก (2 ครั้งติดกันเร็วๆ) -> ส่งเบี้ยกลับแป้น
+        window._lastBoardTileTap = null;
+        if (fromTile && !fromTile.locked) {
+          const emptyIdx = myRack.findIndex((t) => !t);
+          if (emptyIdx !== -1) {
+            const restoredOld = fromTile.replacedOldTile || null;
+            fromTile.assignedGlyph = '';
+            fromTile.replacedOldTile = null;
+            myRack[emptyIdx] = fromTile;
+            state.board[fromR][fromC] = restoredOld;
+            state.selectedBoardTemp = null;
+            state.selectedRackIdx = null;
+            playTone(480, 0.05);
+            renderAll();
+            return;
+          }
+        }
+      } else {
+        // กรณีที่ 2: กดซ้ำช้าๆ -> ยกเลิกการเลือก (เบี้ยยังอยู่บนกระดาน)
+        window._lastBoardTileTap = { r, c, time: now };
+        state.selectedBoardTemp = null;
+        playTone(420, 0.04);
+        renderBoardAndSubGrid();
+        return;
+      }
+    }
     // ถ้าทั้งต้นทางและปลายทางเป็นเบี้ยที่ยังไม่ล็อก (วางในตานี้) ให้สลับที่กัน
     if (fromTile && !fromTile.locked && toTile && !toTile.locked) {
       const oldUnderFrom = fromTile.replacedOldTile || null;
