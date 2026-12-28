@@ -5030,7 +5030,22 @@ function openGameOverModal() {
   `;
   modal.classList.add('open');
 }
+function fitBonusCellTexts() {
+  const cells = document.querySelectorAll('.board-cell.dl, .board-cell.tl, .board-cell.ql, .board-cell.pl, .board-cell.dw, .board-cell.tw');
+  cells.forEach((cell) => {
+    const target = cell.firstElementChild || cell;
+    let size = Math.min(cell.clientWidth * 0.34, 12);
+    target.style.fontSize = size + 'px';
+    target.style.lineHeight = '0.98';
 
+    let guard = 0;
+    while ((cell.scrollHeight > cell.clientHeight || cell.scrollWidth > cell.clientWidth) && size > 5.5 && guard < 20) {
+      size -= 0.5;
+      target.style.fontSize = size + 'px';
+      guard++;
+    }
+  });
+}
 function closeGameOverModal() {
   const modal = document.getElementById('gameOverModal');
   if (modal) modal.classList.remove('open');
@@ -8734,6 +8749,7 @@ function renderAll() {
   updatePreviewBox();
   renderScoreAndHistory();
   updateSolverFeatureUI();
+  fitBonusCellTexts();
 }
 
 function updateSolverFeatureUI() {
