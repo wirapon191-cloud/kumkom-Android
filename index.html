@@ -1292,7 +1292,10 @@ body.theme-christmas .snow-layer {
   .board-cell {
     position: relative !important;
     aspect-ratio: 1 / 1 !important;
-    overflow: hidden !important; /* หรือ visible ถ้าต้องการให้เบี้ยที่กดเลือกไม่โดนตัดหัว */
+    overflow: visible !important; /* หรือ visible ถ้าต้องการให้เบี้ยที่กดเลือกไม่โดนตัดหัว */
+  }
+  .board-cell .tile-piece.selected {
+    transform: translateY(-2px) scale(1.04) !important;
   }
 
   /* ให้เบี้ยบนกระดานวางพอดีช่องแบบไม่ดันความกว้าง/ความสูงของแถว */
