@@ -1538,7 +1538,26 @@ body.theme-christmas .snow-layer {
     </div>
   </div>
 </div>
-
+<!-- หน้าต่างเด้งแจ้งให้ผู้เล่นกดเริ่มเกมเอง -->
+<div class="modal-backdrop" id="welcomeStartModal" style="z-index: 260;">
+  <div class="modal-card" style="max-width: 360px; text-align: center; padding: 18px 16px;">
+    <div style="font-size: 2.2rem; margin-bottom: 4px;">🏆</div>
+    <div class="modal-title" id="welcomeStartTitle" style="font-size: 1.25rem; margin-bottom: 6px; color: #fde047;">
+      ยินดีต้อนรับสู่เกมคำคม
+    </div>
+    <div class="modal-body" id="welcomeStartBody" style="font-size: 0.88rem; color: #cbd5e1; margin-bottom: 14px;">
+      พร้อมแล้วหรือยังครับ?<br>กดปุ่มด้านล่างเพื่อเริ่มเกมและเริ่มจับเวลา
+    </div>
+    <div class="modal-footer-row" style="justify-content: center; gap: 10px;">
+      <button type="button" id="welcomeContinueBtn" class="act-btn btn-confirm" style="padding: 10px 22px; font-size: 0.95rem; display: none;" onclick="startGameFromWelcome(false)">
+        ▶ เล่นต่อจากเดิม
+      </button>
+      <button type="button" id="welcomeNewGameBtn" class="modal-ack-btn" style="padding: 10px 24px; font-size: 0.95rem;" onclick="startGameFromWelcome(true)">
+        ▶ เริ่มเกม
+      </button>
+    </div>
+  </div>
+</div>
 <div class="toast-banner" id="toastBanner"></div>
 
 <button type="button" class="scroll-top-fab" id="scrollTopFab" onclick="scrollToPageTop()" title="เลื่อนกลับขึ้นบนสุด" aria-label="เลื่อนกลับขึ้นบนสุด">▲</button>
@@ -9038,7 +9057,44 @@ function initGameState() {
     stopGameClock();
   }
 }
+function openWelcomeStartModal(hasSavedSession = false) {
+  const modal = document.getElementById('welcomeStartModal');
+  const titleEl = document.getElementById('welcomeStartTitle');
+  const bodyEl = document.getElementById('welcomeStartBody');
+  const contBtn = document.getElementById('welcomeContinueBtn');
+  const newBtn = document.getElementById('welcomeNewGameBtn');
+  if (!modal) return;
 
+  if (hasSavedSession) {
+    if (titleEl) titleEl.textContent = 'พบเกมเดิมที่เล่นค้างไว้';
+    if (bodyEl) bodyEl.innerHTML = `ตาที่ <b>${state.turnCount}</b> • คะแนน คุณ <b>${state.humanScore}</b> : <b>${state.aiScore}</b> AI<br>เลือกเล่นต่อจากเดิม หรือเริ่มเกมใหม่ได้เลยครับ`;
+    if (contBtn) contBtn.style.display = 'inline-block';
+    if (newBtn) newBtn.textContent = '🔄 เริ่มเกมใหม่';
+  } else {
+    if (titleEl) titleEl.textContent = 'ยินดีต้อนรับสู่เกมคำคม';
+    if (bodyEl) bodyEl.innerHTML = 'พร้อมแล้วหรือยังครับ?<br>กดปุ่มด้านล่างเพื่อเริ่มเกมและเริ่มจับเวลา';
+    if (contBtn) contBtn.style.display = 'none';
+    if (newBtn) newBtn.textContent = '▶ เริ่มเกม';
+  }
+  modal.classList.add('open');
+}
+
+function startGameFromWelcome(startFresh = true) {
+  const modal = document.getElementById('welcomeStartModal');
+  if (modal) modal.classList.remove('open');
+
+  if (startFresh) {
+    resetNewGame();
+  } else {
+    if (state.useTimer) {
+      startGameClock();
+    }
+    renderAll();
+    showToast('เล่นต่อจากเดิมได้เลยครับ!');
+  }
+}
+window.openWelcomeStartModal = openWelcomeStartModal;
+window.startGameFromWelcome = startGameFromWelcome;
 function resetNewGame() {
     if (window.proAccess && !window.proAccess.canStartNewGame()) {
     window.proAccess.openPaywallModal();
@@ -9504,13 +9560,22 @@ window.addEventListener('DOMContentLoaded', () => {
   try { loadCachedAiTacticWeights(); } catch (e) {} try { loadAiAutoTuningWeights(); } catch (e) {}try { loadCachedBackupBundleToAi(); } catch (e) {}
   try { bindSafeModalControls(); } catch (e) {}
   try { initScrollTopFab(); } catch (e) {}
+  let _hasSavedSession = false;
   try {
-    if (!restoreMatchSessionFromStorage()) {
+    _hasSavedSession = restoreMatchSessionFromStorage();
+    if (!_hasSavedSession) {
       initGameState();
-    } else {
-      startGameClock();
     }
-  } catch (e) { initGameState(); }
+    // หยุดเวลารอไว้ก่อน จนกว่าผู้เล่นจะกดปุ่มเริ่มเกมเอง
+    stopGameClock();
+  } catch (e) {
+    initGameState();
+    stopGameClock();
+  }
+  setTimeout(() => {
+    try { openWelcomeStartModal(_hasSavedSession); } catch (e) {}
+  }, 80);
+
   try { applyChristmasTheme(localStorage.getItem(CHRISTMAS_THEME_KEY) !== '0', false); } catch (e) {}
   try {
   if (document.body.classList.contains('theme-christmas') && typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') {
