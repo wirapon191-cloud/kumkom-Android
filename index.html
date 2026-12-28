@@ -5377,6 +5377,35 @@ function handleBoardCellClick(r, c) {
       return;
     }
   }
+
+  // กรณีเลือกเบี้ยบนแป้นอยู่แล้ว (ครั้งที่ 1) แล้วกดเบี้ยที่ยังไม่ล็อกบนกระดาน (ครั้งที่ 2) -> สลับที่กันทันที
+  if (state.selectedRackIdx !== null && existing && !existing.locked) {
+    const rackIdx = state.selectedRackIdx;
+    const rackTile = myRack[rackIdx];
+    if (rackTile) {
+      const performSwapFromRack = () => {
+        const restoredOld = existing.replacedOldTile || null;
+        existing.assignedGlyph = '';
+        existing.replacedOldTile = null;
+
+        rackTile.replacedOldTile = restoredOld;
+        state.board[r][c] = rackTile;
+        myRack[rackIdx] = existing;
+
+        state.selectedBoardTemp = null;
+        state.selectedRackIdx = null;
+        playTone(620, 0.05);
+        renderAll();
+      };
+
+      if (rackTile.blank || isSlashPairTile(rackTile)) {
+        promptAssignTileChoice(rackTile, performSwapFromRack, existing.replacedOldTile || null);
+      } else {
+        performSwapFromRack();
+      }
+      return;
+    }
+  }
   if (existing && existing.locked) {
     if (state.selectedRackIdx !== null && myRack[state.selectedRackIdx]) {
       const posCheck = canReplaceBoardTileAt(r, c);
