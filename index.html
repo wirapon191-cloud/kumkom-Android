@@ -1256,7 +1256,7 @@ body.theme-christmas .snow-layer {
 <div class="app-shell">
   <div class="top-header-wrap collapsed" id="topHeaderWrap">
     <div class="collapsed-bar" id="collapsedBar">
-      <span id="collapsedBarTitle" onclick="toggleHeaderCollapse(false)" style="flex:1;text-align:center;"><span class="expand-pill-btn">▼ กางเมนู</span> • คำคม • ⏱️ 20:00</span>
+      <span id="collapsedBarTitle" onclick="toggleHeaderCollapse(false)" style="flex:1;text-align:center;"><span class="expand-pill-btn">▼ กางเมนู</span> • คำคม • ⏱️ 22:00</span>
       <button type="button" class="mini-pill-btn" onclick="event.stopPropagation(); resetNewGame();" style="background:rgba(21,128,61,0.35);border-color:#86efac;color:#dcfce7;">🔄 เริ่มใหม่</button>
     </div>
     <div class="top-header">
@@ -1264,7 +1264,7 @@ body.theme-christmas .snow-layer {
       <div class="top-actions">
         <button type="button" class="mini-pill-btn" id="christmasThemeBtn" onclick="toggleChristmasTheme()">🎄 ธีมคริสต์มาส</button>
         <button type="button" class="mini-pill-btn" id="dictStatusBadge" onclick="loadDictionaryFromClientDevice(true)">📖 กำลังโหลดพจนานุกรม ราชบัณฑิตฯ...</button>
-        <button type="button" class="mini-pill-btn timer-mode-timed" id="timerModeToggleBtn" onclick="toggleTimerMode()" title="กดเพื่อสลับระหว่างโหมดใช้เวลา 20:00 และโหมดไม่ใช้เวลา">⏱️ โหมดเวลา: ใช้เวลา 20:00</button>
+        <button type="button" class="mini-pill-btn timer-mode-timed" id="timerModeToggleBtn" onclick="toggleTimerMode()" title="กดเพื่อสลับระหว่างโหมดใช้เวลา 22:00 และโหมดไม่ใช้เวลา">⏱️ โหมดเวลา: ใช้เวลา 22:00</button>
         <button type="button" class="mini-pill-btn timer-mode-unlimited" id="solverFeatureToggleBtn" onclick="toggleSolverFeatureEnabled()" title="กดเพื่อเปิดหรือปิดการใช้งานปุ่มหาทุกความเป็นไปได้">🚫 ตัวช่วย: ปิด</button>
         <button type="button" class="mini-pill-btn" id="multiplayerMenuBtn" onclick="openMultiplayerModal()" style="background:rgba(168,85,247,0.22);border-color:#c084fc;color:#f3e8ff;">👥 เล่น 2 เครื่อง</button>
         <button type="button" class="mini-pill-btn" id="cloudHistoryMenuBtn" onclick="openCloudHistoryModal()" style="background:rgba(14,165,233,0.22);border-color:#38bdf8;color:#e0f2fe;">🌐 ประวัติออนไลน์</button>
@@ -1320,7 +1320,7 @@ body.theme-christmas .snow-layer {
           <div>
             <div id="humanPlayerLabel" style="font-size:0.78rem;font-weight:800;">🏆 ผู้เข้าแข่งขัน</div>
             <div id="humanPassText" style="font-size:0.68rem;color:var(--text-muted);">ผ่าน: 0/3</div>
-            <div class="timer-pill" id="humanTimerVal" onclick="toggleTimerMode()" title="กดเพื่อสลับโหมดใช้เวลา / ไม่ใช้เวลา">⏱️ 20:00</div>
+            <div class="timer-pill" id="humanTimerVal" onclick="toggleTimerMode()" title="กดเพื่อสลับโหมดใช้เวลา / ไม่ใช้เวลา">⏱️ 22:00</div>
           </div>
           <div class="score-num" id="humanScoreVal">0</div>
         </div>
@@ -1334,7 +1334,7 @@ body.theme-christmas .snow-layer {
           <div>
             <div id="aiPlayerLabel" style="font-size:0.78rem;font-weight:800;">🤖 AI</div>
             <div id="aiPassText" style="font-size:0.68rem;color:var(--text-muted);">ผ่าน: 0/3</div>
-            <div class="timer-pill" id="aiTimerVal" onclick="toggleTimerMode()" title="กดเพื่อสลับโหมดใช้เวลา / ไม่ใช้เวลา">⏱️ 20:00</div>
+            <div class="timer-pill" id="aiTimerVal" onclick="toggleTimerMode()" title="กดเพื่อสลับโหมดใช้เวลา / ไม่ใช้เวลา">⏱️ 22:00</div>
           </div>
           <div class="score-num" id="aiScoreVal">0</div>
         </div>
@@ -1426,7 +1426,7 @@ body.theme-christmas .snow-layer {
   <div class="modal-card">
     <div class="modal-title">📜 กติกาคำคม &amp; แก้บิงโก</div>
     <div class="modal-body" style="line-height:1.6;">
-      <div>• <b>เวลาแข่งขัน:</b> สามารถเลือกได้ทั้งแบบ <b>ใช้เวลาฝ่ายละ 20 นาที (20:00)</b> (นาฬิกาจะนับถอยหลังเฉพาะในตาของฝ่ายนั้น หากฝ่ายใดหมดเวลาก่อนจะยุติการแข่งขันทันที) หรือแบบ <b>ไม่ใช้เวลา (♾️ ไม่จำกัดเวลา)</b> โดยกดสลับได้ที่เมนูด้านบนหรือที่ป้ายเวลาในกล่องคะแนน</div>
+      <div>• <b>เวลาแข่งขัน:</b> สามารถเลือกได้ทั้งแบบ <b>ใช้เวลาฝ่ายละ 20 นาที (22:00)</b> (นาฬิกาจะนับถอยหลังเฉพาะในตาของฝ่ายนั้น หากฝ่ายใดหมดเวลาก่อนจะยุติการแข่งขันทันที) หรือแบบ <b>ไม่ใช้เวลา (♾️ ไม่จำกัดเวลา)</b> โดยกดสลับได้ที่เมนูด้านบนหรือที่ป้ายเวลาในกล่องคะแนน</div>
       <div>• <b>กระดาน:</b> 9 แถว × 15 คอลัมน์ พร้อมแถวสระบน-ล่าง/วรรณยุกต์/การันต์ 10 แถว ช่องกลางกระดาน <b>(5,8) ★</b> เป็น <b>2 เท่าของทั้งคำ (DW)</b> ทั้งในตาแรกและตาต่อ ๆ ไปที่วางเบี้ยใหม่ลงทับ</div>
       <div>• <b>พจนานุกรม:</b> อ้างอิงพจนานุกรม ฉบับราชบัณฑิตยสถาน พ.ศ. ๒๕๕๔ (ดึงจาก <code>chameleonTK/thai-dictionary</code> ผ่าน jsDelivr)</div>
       <div>• <b>กฎหนึ่งคำหนึ่งแนว (ลงเชื่อมกับคำเก่า):</b> ลงได้ครั้งละ 1 แนว (ตั้งหรือนอน) นับคะแนนทุกคำใหม่ที่เกิดขึ้น แล้วคงไว้เฉพาะ<b>คำหลักแนวเดียว</b> และยกเบี้ยเก่าส่วนที่เหลือออกจากกระดาน (เช่น มี <b>ดารา</b> ลง <b>ป, อ, ท</b> เชื่อม <b>ร</b> เป็น <b>ปรอท</b> แล้วจะยก <b>ด, า, า</b> ออกจากกระดาน)</div>
@@ -1951,7 +1951,7 @@ function scheduleRecomputeAiTacticWeights() {
 
 const ROWS = 9;
 const COLS = 15;
-const MATCH_TIME_SECONDS = 20 * 60;
+const MATCH_TIME_SECONDS = 22 * 60;
 const MULTIPLIER_MAP = {
   '1,1': 'TW', '1,5': 'DL', '1,8': 'TL', '1,11': 'DL', '1,15': 'TW',
   '2,2': 'DW', '2,7': 'TL', '2,9': 'TL', '2,14': 'DW',
@@ -4709,7 +4709,7 @@ function updateClockDisplayOnly() {
       modeToggleBtn.classList.add('timer-mode-unlimited');
       modeToggleBtn.classList.remove('timer-mode-timed');
     }
-    return; // สำคัญ: หยุดตรงนี้เพื่อไม่ให้โค้ดด้านล่างเขียนทับกลับเป็นตัวเลข 20:00
+    return; // สำคัญ: หยุดตรงนี้เพื่อไม่ให้โค้ดด้านล่างเขียนทับกลับเป็นตัวเลข 22:00
   }
 
   const hFormatted = formatTimerClock(state.humanTimeLeft);
@@ -4730,7 +4730,7 @@ function updateClockDisplayOnly() {
     collapsedTitleEl.innerHTML = `<span class="expand-pill-btn">▼ กางเมนู</span> • คำคม • ⏱️ ${activeClock}`;
   }
   if (modeToggleBtn) {
-    modeToggleBtn.textContent = '⏱️ โหมดเวลา: ใช้เวลา 20:00';
+    modeToggleBtn.textContent = '⏱️ โหมดเวลา: ใช้เวลา 22:00';
     modeToggleBtn.classList.remove('timer-mode-unlimited');
     modeToggleBtn.classList.add('timer-mode-timed');
   }
