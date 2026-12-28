@@ -9567,6 +9567,15 @@ Object.assign(window, {
   joinMultiplayerGuestRoom,
   disconnectMultiplayerRoom
 });
+// กดพื้นที่อื่นที่ไม่ใช่แป้น/เบี้ย/กระดาน/ป๊อปอัป ให้ยกเลิกการเลือกเบี้ยครั้งแรกทันที
+document.addEventListener('click', (e) => {
+  if (state.selectedRackIdx === null && !state.selectedBoardTemp) return;
+  if (e.target.closest('#rackContainer, .rack-slot, .board-cell, #tileChoiceModal, .modal-backdrop.open')) return;
+  state.selectedRackIdx = null;
+  state.selectedBoardTemp = null;
+  renderRack();
+  renderBoardAndSubGrid();
+});
 
 window.addEventListener('DOMContentLoaded', () => {
   try { loadAiLearningMemory(); } catch (e) {}
