@@ -4448,13 +4448,13 @@ window.memberSystem = {
 
   // เข้าสู่ระบบด้วย Username + Password
   async login(usernameInput, passwordInput) {
-    const username = String(usernameInput || '').trim().toLowerCase();
+    const username = String(usernameInput || '').trim();
     const password = String(passwordInput || '');
     if (!username || !password) {
       if (typeof showToast === 'function') showToast('กรุณากรอกชื่อผู้ใช้และรหัสผ่านให้ครบครับ');
       return;
     }
-    if (!/^[a-z0-9_]+$/.test(username)) {
+    if (!/^[a-zA-Z0-9_]+$/.test(username)) {
       if (typeof showToast === 'function') showToast('ชื่อผู้ใช้ใช้ได้เฉพาะ a-z, 0-9 และ _');
       return;
     }
@@ -4628,11 +4628,11 @@ window.memberSystem = {
 
   async adminAddMember() {
     if (!requireDictAdminPassword()) return;
-    const username = String(document.getElementById('adminNewMemberUser')?.value || '').trim().toLowerCase();
+    const username = String(document.getElementById('adminNewMemberUser')?.value || '').trim();
     const password = String(document.getElementById('adminNewMemberPass')?.value || '');
     const days = Number(document.getElementById('adminNewMemberDays')?.value) || 0;
 
-    if (!username || !/^[a-z0-9_]+$/.test(username)) {
+    if (!username || !/^[a-zA-Z0-9_]+$/.test(username)) {
       if (typeof showToast === 'function') showToast('Username ใช้ได้เฉพาะ a-z, 0-9 และ _');
       return;
     }
