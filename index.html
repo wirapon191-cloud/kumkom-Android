@@ -3355,27 +3355,6 @@ window.proAccess = {
     }
   }
 };
-<!-- ... existing code ... -->
-        </button>
-        <div style="text-align:center;">
-          <button type="button" onclick="document.getElementById('proPaywallModal').style.display='none'" style="background:none;border:none;color:#9ca3af;font-size:0.8rem;cursor:pointer;text-decoration:underline;">
-            ไว้พรุ่งนี้ค่อยมาเล่นฟรีใหม่
-          </button>
-        </div>
-      </div>
-    `;
-    modal.style.display = 'flex';
-  },
-
-  handleSubscribeClick() {
-    // หมายเหตุ: เมื่อนำขึ้น Google Play จะเปลี่ยนตรงนี้ไปเรียก Google Play Billing / RevenueCat
-    alert('เตรียมเชื่อมต่อระบบชำระเงิน Google Play (30 บาท/เดือน)\n(โหมดทดสอบ: กดเปิดสิทธิ์ Pro ชั่วคราวให้ใน F12 ได้ด้วย window.proAccess.setPro(true))');
-  },
-
-  handleSubscribeAnnualClick() {
-    alert('เตรียมเชื่อมต่อระบบชำระเงิน Google Play (249 บาท/ปี)');
-  }
-};
   // =========================================================================
 // Meta-AI: ผู้ตรวจสอบ สังเคราะห์ และเสนอแนะระบบ AI แบบ Dynamic (ตรวจได้ทุกตัว)
 // =========================================================================
