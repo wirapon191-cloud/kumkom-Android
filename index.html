@@ -3256,6 +3256,106 @@ window.proAccess = {
         </button>
          <button type="button" onclick="document.getElementById('proPaywallModal').style.display='none'; window.memberSystem && window.memberSystem.openMemberModal();" style="width:100%;background:rgba(234,179,8,0.2);border:1.5px solid #fde047;border-radius:10px;padding:9px;color:#fef9c3;font-size:0.85rem;font-weight:800;cursor:pointer;margin-bottom:10px;">
           👤 สมาชิก (เข้าสู่ระบบ)
+      </button>
+      <button type="button" onclick="window.proAccess && window.proAccess.restorePurchases()" style="width:100%;background:rgba(59,130,246,0.18);border:1px solid #93c5fd;border-radius:10px;padding:8px;color:#dbeafe;font-size:0.8rem;font-weight:800;cursor:pointer;margin-bottom:10px;">
+        🔄 กู้คืนการซื้อ (Restore Purchases)
+      </button>
+      <div style="text-align:center;">ไว้พรุ่งนี้ค่อยมาเล่นฟรีใหม่</button></div></div>
+    `;modal.style.display = 'flex';
+  },
+
+  REVENUECAT_API_KEY: 'goog_lGprTHRUbaEgOZQWxQjQSvMFYXY',
+  ENTITLEMENT_ID: 'pro',
+  _billingConfigured: false,
+
+  getPurchasesPlugin() {
+    try {
+      return window.Capacitor?.Plugins?.Purchases || null;
+    } catch (e) {
+      return null;
+    }
+  },
+
+  async initBilling() {
+    const Purchases = this.getPurchasesPlugin();
+    if (!Purchases) return;
+    if (!this.REVENUECAT_API_KEY || this.REVENUECAT_API_KEY.includes('ใส่_API_KEY')) return;
+    try {
+      if (!this._billingConfigured) {
+        await Purchases.configure({ apiKey: this.REVENUECAT_API_KEY });
+        this._billingConfigured = true;
+      }
+      const { customerInfo } = await Purchases.getCustomerInfo();
+      const isActive = Boolean(customerInfo?.entitlements?.active?.[this.ENTITLEMENT_ID]);
+      if (isActive) this.setPro(true);
+    } catch (e) {
+      console.warn('initBilling error:', e);
+    }
+  },
+
+  async purchasePackageByType(packageType) {
+    const Purchases = this.getPurchasesPlugin();
+    if (!Purchases) {
+      if (typeof showToast === 'function') showToast('รองรับการชำระเงินผ่าน Google Play บนแอป Android ครับ');
+      return;
+    }
+    try {
+      await this.initBilling();
+      const offerings = await Purchases.getOfferings();
+      const packages = offerings?.current?.availablePackages || [];
+      const pkg = packages.find((p) => {
+        if (packageType === 'ANNUAL') {
+          return p.packageType === 'ANNUAL' || /annual|year|249/i.test(String(p.identifier || ''));
+        }
+        return p.packageType === 'MONTHLY' || /month|30/i.test(String(p.identifier || ''));
+      });
+      if (!pkg) {
+        if (typeof showToast === 'function') showToast('ยังไม่พบแพ็กเกจสมาชิกใน Google Play');
+        return;
+      }
+      const { customerInfo } = await Purchases.purchasePackage({ aPackage: pkg });
+      const isActive = Boolean(customerInfo?.entitlements?.active?.[this.ENTITLEMENT_ID]);
+      if (isActive) {
+        this.setPro(true);
+        const modal = document.getElementById('proPaywallModal');
+        if (modal) modal.style.display = 'none';
+        if (typeof showToast === 'function') showToast('🎉 สมัคร คำคม AI Pro สำเร็จแล้ว!');
+      }
+    } catch (e) {
+      if (!e?.userCancelled && typeof showToast === 'function') {
+        showToast('❌ ชำระเงินไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+      }
+    }
+  },
+
+  async handleSubscribeClick() {
+    await this.purchasePackageByType('MONTHLY');
+  },
+
+  async handleSubscribeAnnualClick() {
+    await this.purchasePackageByType('ANNUAL');
+  },
+
+  async restorePurchases() {
+    const Purchases = this.getPurchasesPlugin();
+    if (!Purchases) {
+      if (typeof showToast === 'function') showToast('กู้คืนการซื้อได้เฉพาะบนแอป Android ครับ');
+      return;
+    }
+    try {
+      await this.initBilling();
+      const { customerInfo } = await Purchases.restorePurchases();
+      const isActive = Boolean(customerInfo?.entitlements?.active?.[this.ENTITLEMENT_ID]);
+      this.setPro(isActive);
+      if (typeof showToast === 'function') {
+        showToast(isActive ? '✅ กู้คืนสิทธิ์ Pro สำเร็จแล้ว!' : 'ไม่พบประวัติการสมัคร Pro ในบัญชีนี้');
+      }
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('❌ กู้คืนสิทธิ์ไม่สำเร็จ ลองใหม่อีกครั้งครับ');
+    }
+  }
+};
+<!-- ... existing code ... -->
         </button>
         <div style="text-align:center;">
           <button type="button" onclick="document.getElementById('proPaywallModal').style.display='none'" style="background:none;border:none;color:#9ca3af;font-size:0.8rem;cursor:pointer;text-decoration:underline;">
