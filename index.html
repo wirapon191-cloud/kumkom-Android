@@ -1876,7 +1876,8 @@ body.theme-christmas .board-cell.cell-tw {
 </div>
 <!-- หน้าต่างเด้งแจ้งให้ผู้เล่นกดเริ่มเกมเอง -->
 <div class="modal-backdrop" id="welcomeStartModal" style="z-index: 260;">
-  <div class="modal-card" style="max-width: 360px; text-align: center; padding: 18px 16px;">
+  <div class="modal-card" style="position: relative; max-width: 360px; text-align: center; padding: 18px 16px;">
+    <button type="button" onclick="document.getElementById('welcomeStartModal').classList.remove('open')" style="position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;border:1px solid #fda4af;background:#be123c;color:#fff;font-size:0.9rem;font-weight:900;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>
     <div style="font-size: 2.2rem; margin-bottom: 4px;">🏆</div>
     <div class="modal-title" id="welcomeStartTitle" style="font-size: 1.25rem; margin-bottom: 6px; color: #fde047;">
       ยินดีต้อนรับสู่เกมคำคม
