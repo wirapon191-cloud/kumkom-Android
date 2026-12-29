@@ -4367,6 +4367,299 @@ window.rejectWordSuggestion = async function(id) {
     if (typeof showToast === 'function') showToast('❌ ดำเนินการไม่สำเร็จ');
   }
 };
+  // =========================================================================
+// ระบบสมาชิก (User / Password) เก็บใน Firebase Firestore + เชื่อมระบบ Pro เดิม
+// =========================================================================
+window.memberSystem = {
+  SESSION_KEY: 'kumkom_member_session_v1',
+  currentUser: null,
+
+  // แปลงรหัสผ่านเป็น SHA-256 เพื่อไม่เก็บรหัสผ่านจริงแบบเปิดเผยใน Firestore
+  async hashPassword(password) {
+    const data = new TextEncoder().encode(String(password || ''));
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hashBuffer))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  },
+
+  updateMenuButton() {
+    const btn = document.getElementById('memberMenuBtn');
+    if (!btn) return;
+    if (this.currentUser) {
+      btn.textContent = `👑 ${this.currentUser.username}`;
+      btn.style.background = 'rgba(34,197,94,0.24)';
+      btn.style.borderColor = '#86efac';
+      btn.style.color = '#dcfce7';
+    } else {
+      btn.textContent = '👤 สมาชิก';
+      btn.style.background = 'rgba(234,179,8,0.2)';
+      btn.style.borderColor = '#fde047';
+      btn.style.color = '#fef9c3';
+    }
+  },
+
+  // โหลดสถานะล็อกอินเดิมตอนเปิดเกม
+  restoreSession() {
+    try {
+      const raw = localStorage.getItem(this.SESSION_KEY);
+      if (!raw) return;
+      const sess = JSON.parse(raw);
+      if (!sess || !sess.username) return;
+      if (sess.expireAt && Number(sess.expireAt) > 0 && Date.now() > Number(sess.expireAt)) {
+        this.logout(true);
+        return;
+      }
+      this.currentUser = sess;
+      if (sess.isPro && window.proAccess) window.proAccess.setPro(true);
+      this.updateMenuButton();
+    } catch (e) {}
+  },
+
+  saveSession(memberData) {
+    this.currentUser = {
+      username: memberData.username,
+      isPro: Boolean(memberData.isPro),
+      expireAt: Number(memberData.expireAt) || 0
+    };
+    try {
+      localStorage.setItem(this.SESSION_KEY, JSON.stringify(this.currentUser));
+    } catch (e) {}
+    if (this.currentUser.isPro && window.proAccess) {
+      window.proAccess.setPro(true);
+    }
+    this.updateMenuButton();
+  },
+
+  logout(silent = false) {
+    this.currentUser = null;
+    try { localStorage.removeItem(this.SESSION_KEY); } catch (e) {}
+    if (window.proAccess) window.proAccess.setPro(false);
+    this.updateMenuButton();
+    if (!silent) {
+      if (typeof showToast === 'function') showToast('ออกจากระบบเรียบร้อยแล้ว');
+      this.openMemberModal();
+    }
+  },
+
+  // เข้าสู่ระบบด้วย Username + Password
+  async login(usernameInput, passwordInput) {
+    const username = String(usernameInput || '').trim().toLowerCase();
+    const password = String(passwordInput || '');
+    if (!username || !password) {
+      if (typeof showToast === 'function') showToast('กรุณากรอกชื่อผู้ใช้และรหัสผ่านให้ครบครับ');
+      return;
+    }
+    if (!/^[a-z0-9_]+$/.test(username)) {
+      if (typeof showToast === 'function') showToast('ชื่อผู้ใช้ใช้ได้เฉพาะ a-z, 0-9 และ _');
+      return;
+    }
+
+    const connected = await ensureCloudConnected();
+    if (!connected || !cloudDb || !cloudUser) {
+      if (typeof showToast === 'function') showToast('กรุณาเชื่อมต่ออินเทอร์เน็ตก่อนเข้าสู่ระบบ');
+      return;
+    }
+
+    try {
+      const colRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members');
+      const snap = await getDocs(colRef);
+      let found = null;
+      snap.forEach((docSnap) => {
+        if (docSnap.id === username) found = docSnap.data();
+      });
+
+      if (!found) {
+        if (typeof showToast === 'function') showToast('❌ ไม่พบชื่อผู้ใช้นี้ในระบบ');
+        return;
+      }
+      if (found.active === false) {
+        if (typeof showToast === 'function') showToast('⚠️ บัญชีนี้ถูกระงับการใช้งาน');
+        return;
+      }
+
+      const inputHash = await this.hashPassword(password);
+      if (found.passwordHash !== inputHash) {
+        if (typeof showToast === 'function') showToast('❌ รหัสผ่านไม่ถูกต้อง');
+        return;
+      }
+
+      const exp = Number(found.expireAt) || 0;
+      if (exp > 0 && Date.now() > exp) {
+        if (typeof showToast === 'function') showToast('⚠️ สมาชิกหมดอายุแล้ว กรุณาติดต่อผู้ดูแล');
+        return;
+      }
+
+      this.saveSession(found);
+      if (typeof playTone === 'function') playTone(760, 0.08);
+      if (typeof showToast === 'function') showToast(`✅ เข้าสู่ระบบสำเร็จ ยินดีต้อนรับ ${username}!`);
+      this.openMemberModal();
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('❌ เข้าสู่ระบบไม่สำเร็จ ลองใหม่อีกครั้งครับ');
+    }
+  },
+
+  // เปิดหน้าต่างสมาชิก (สำหรับผู้เล่นทั่วไป)
+  openMemberModal() {
+    let modal = document.getElementById('memberSystemModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'memberSystemModal';
+      modal.className = 'modal-backdrop';
+      modal.style.zIndex = '270';
+      document.body.appendChild(modal);
+    }
+
+    const user = this.currentUser;
+    const expText = user
+      ? (user.expireAt > 0 ? new Date(user.expireAt).toLocaleDateString('th-TH') : 'ถาวร')
+      : '';
+
+    modal.innerHTML = `
+      <div class="modal-card" style="max-width:420px;">
+        <div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>👤 ระบบสมาชิก &amp; Pro</span>
+          <button type="button" class="mini-pill-btn" onclick="document.getElementById('memberSystemModal').classList.remove('open')" style="background:#be123c;border-color:#fda4af;color:#fff;padding:3px 9px;">✕ ปิด</button>
+        </div>
+        <div class="modal-body" id="memberModalBody">
+          ${
+            user
+              ? `
+                <div style="background:rgba(34,197,94,0.14);border:1.5px solid #86efac;border-radius:10px;padding:12px;text-align:center;">
+                  <div style="font-size:1.1rem;font-weight:900;color:#86efac;">👑 ${user.username}</div>
+                  <div style="font-size:0.82rem;color:#fde68a;margin-top:4px;">สถานะ: <b>${user.isPro ? 'สมาชิก Pro (เล่นไม่จำกัด)' : 'สมาชิกทั่วไป'}</b></div>
+                  <div style="font-size:0.76rem;color:#cbd5e1;margin-top:2px;">วันหมดอายุ: <b>${expText}</b></div>
+                  <button type="button" onclick="window.memberSystem.logout()" style="margin-top:12px;background:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:7px 16px;color:#fff;font-size:0.82rem;font-weight:800;cursor:pointer;">ออกจากระบบ</button>
+                </div>
+              `
+              : `
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <div style="font-size:0.78rem;color:#cbd5e1;">เข้าสู่ระบบด้วย User / Password ที่ได้รับจากผู้ดูแลเพื่อเปิดสิทธิ์ Pro</div>
+                  <input id="memberLoginUser" type="text" placeholder="ชื่อผู้ใช้ (a-z, 0-9, _)" style="background:#071912;border:1px solid #fde047;border-radius:8px;padding:8px 10px;color:#fff;font-size:16px;font-weight:700;" />
+                  <input id="memberLoginPass" type="password" placeholder="รหัสผ่าน" style="background:#071912;border:1px solid #fde047;border-radius:8px;padding:8px 10px;color:#fff;font-size:16px;font-weight:700;" />
+                  <button type="button" onclick="window.memberSystem.login(document.getElementById('memberLoginUser').value, document.getElementById('memberLoginPass').value)" style="background:#15803d;border:1px solid #86efac;border-radius:8px;padding:9px;color:#fff;font-size:0.88rem;font-weight:800;cursor:pointer;">🔑 เข้าสู่ระบบ</button>
+                </div>
+              `
+          }
+          <div style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,255,255,0.2);">
+            <button type="button" onclick="window.memberSystem.openAdminMembersPanel()" style="width:100%;background:#1e3a8a;border:1px solid #93c5fd;border-radius:8px;padding:7px 10px;color:#fff;font-size:0.78rem;font-weight:800;cursor:pointer;">🔒 จัดการสมาชิก เพิ่ม / ลบ (แอดมิน)</button>
+          </div>
+        </div>
+      </div>
+    `;
+    modal.classList.add('open');
+  },
+
+  // หน้าต่างเพิ่ม/ลบสมาชิก (สำหรับแอดมินเท่านั้น)
+  async openAdminMembersPanel() {
+    if (!requireDictAdminPassword()) return;
+    const connected = await ensureCloudConnected();
+    if (!connected || !cloudDb || !cloudUser) {
+      if (typeof showToast === 'function') showToast('กรุณาเชื่อมต่ออินเทอร์เน็ตก่อนครับ');
+      return;
+    }
+
+    const bodyEl = document.getElementById('memberModalBody');
+    if (!bodyEl) return;
+    bodyEl.innerHTML = `<div style="padding:14px;text-align:center;color:#fde047;font-weight:700;">⏳ กำลังโหลดรายชื่อสมาชิก...</div>`;
+
+    try {
+      const colRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members');
+      const snap = await getDocs(colRef);
+      const list = [];
+      snap.forEach((docSnap) => {
+        list.push({ id: docSnap.id, ...docSnap.data() });
+      });
+      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const rowsHtml = list.length === 0
+        ? `<div style="text-align:center;color:#94a3b8;padding:10px;">ยังไม่มีสมาชิกในระบบ</div>`
+        : list.map((m) => {
+            const expStr = m.expireAt > 0 ? new Date(m.expireAt).toLocaleDateString('th-TH') : 'ถาวร';
+            const isExpired = m.expireAt > 0 && Date.now() > m.expireAt;
+            return `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(15,45,34,0.85);border:1px solid rgba(255,255,255,0.16);border-radius:8px;padding:6px 8px;margin-bottom:5px;">
+                <div style="font-size:0.78rem;">
+                  <b style="color:${isExpired ? '#fca5a5' : '#fde68a'};">${m.username || m.id}</b>
+                  <span style="color:#a6c4b6;font-size:0.7rem;"> • หมดอายุ: ${expStr}</span>
+                </div>
+                <button type="button" onclick="window.memberSystem.adminToggleActive('${m.id}', ${m.active === false ? 'true' : 'false'})" style="background:${m.active === false ? '#15803d' : '#991b1b'};border:1px solid ${m.active === false ? '#86efac' : '#fca5a5'};border-radius:6px;padding:3px 7px;color:#fff;font-size:0.7rem;font-weight:800;cursor:pointer;">
+                  ${m.active === false ? 'เปิดใช้' : 'ลบ/ระงับ'}
+                </button>
+              </div>`;
+          }).join('');
+
+      bodyEl.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <b style="color:#fde047;font-size:0.86rem;">📋 จัดการสมาชิก (${list.length} คน)</b>
+          <button type="button" onclick="window.memberSystem.openMemberModal()" style="background:#334155;border:1px solid #94a3b8;border-radius:6px;padding:3px 8px;color:#fff;font-size:0.72rem;font-weight:700;cursor:pointer;">⬅ กลับ</button>
+        </div>
+        <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(250,204,21,0.35);border-radius:8px;padding:8px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px;">
+          <input id="adminNewMemberUser" type="text" placeholder="Username ใหม่ (a-z, 0-9, _)" style="background:#071912;border:1px solid #86efac;border-radius:6px;padding:6px 8px;color:#fff;font-size:0.8rem;font-weight:700;" />
+          <input id="adminNewMemberPass" type="text" placeholder="Password ใหม่" style="background:#071912;border:1px solid #86efac;border-radius:6px;padding:6px 8px;color:#fff;font-size:0.8rem;font-weight:700;" />
+          <select id="adminNewMemberDays" style="background:#071912;border:1px solid #86efac;border-radius:6px;padding:6px 8px;color:#fff;font-size:0.8rem;font-weight:700;">
+            <option value="30">Pro 30 วัน</option>
+            <option value="90">Pro 90 วัน</option>
+            <option value="365">Pro 1 ปี (365 วัน)</option>
+            <option value="0">Pro ถาวร</option>
+          </select>
+          <button type="button" onclick="window.memberSystem.adminAddMember()" style="background:#15803d;border:1px solid #86efac;border-radius:6px;padding:6px;color:#fff;font-size:0.8rem;font-weight:800;cursor:pointer;">➕ เพิ่มสมาชิกใหม่</button>
+        </div>
+        <div style="max-height:190px;overflow-y:auto;">${rowsHtml}</div>
+      `;
+    } catch (e) {
+      bodyEl.innerHTML = `<div style="padding:14px;text-align:center;color:#fca5a5;">❌ โหลดรายชื่อสมาชิกไม่สำเร็จ</div>`;
+    }
+  },
+
+  async adminAddMember() {
+    if (!requireDictAdminPassword()) return;
+    const username = String(document.getElementById('adminNewMemberUser')?.value || '').trim().toLowerCase();
+    const password = String(document.getElementById('adminNewMemberPass')?.value || '');
+    const days = Number(document.getElementById('adminNewMemberDays')?.value) || 0;
+
+    if (!username || !/^[a-z0-9_]+$/.test(username)) {
+      if (typeof showToast === 'function') showToast('Username ใช้ได้เฉพาะ a-z, 0-9 และ _');
+      return;
+    }
+    if (!password || password.length < 4) {
+      if (typeof showToast === 'function') showToast('กรุณาตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร');
+      return;
+    }
+
+    try {
+      const passwordHash = await this.hashPassword(password);
+      const expireAt = days > 0 ? Date.now() + days * 24 * 60 * 60 * 1000 : 0;
+      const ref = doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members', username);
+      await setDoc(ref, {
+        username,
+        passwordHash,
+        isPro: true,
+        expireAt,
+        active: true,
+        createdAt: Date.now()
+      }, { merge: true });
+      if (typeof showToast === 'function') showToast(`✅ เพิ่มสมาชิก "${username}" เรียบร้อยแล้ว`);
+      this.openAdminMembersPanel();
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('❌ เพิ่มสมาชิกไม่สำเร็จ');
+    }
+  },
+
+  async adminToggleActive(username, nextActive) {
+    if (!requireDictAdminPassword()) return;
+    try {
+      const ref = doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members', username);
+      await setDoc(ref, { active: Boolean(nextActive), updatedAt: Date.now() }, { merge: true });
+      if (typeof showToast === 'function') {
+        showToast(nextActive ? `✅ เปิดใช้งาน "${username}" แล้ว` : `🗑️ ระงับ/ลบสิทธิ์ "${username}" แล้ว`);
+      }
+      this.openAdminMembersPanel();
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('❌ ดำเนินการไม่สำเร็จ');
+    }
+  }
+};
 window.openCloudHistoryModal = async function() {
   const modal = document.getElementById('cloudHistoryModal');
   const bodyEl = document.getElementById('cloudHistoryModalBody');
@@ -10310,6 +10603,7 @@ window.addEventListener('DOMContentLoaded', () => {
   try { loadCachedAiTacticWeights(); } catch (e) {} try { loadAiAutoTuningWeights(); } catch (e) {}try { loadCachedBackupBundleToAi(); } catch (e) {}
   try { bindSafeModalControls(); } catch (e) {}
   try { initScrollTopFab(); } catch (e) {}
+  try { window.memberSystem && window.memberSystem.restoreSession(); } catch (e) {}
   let _hasSavedSession = false;
   try {
     _hasSavedSession = restoreMatchSessionFromStorage();
