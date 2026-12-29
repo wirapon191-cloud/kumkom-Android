@@ -1901,7 +1901,7 @@ body.theme-christmas .board-cell.cell-tw {
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, addDoc, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, addDoc, getDocs, onSnapshot, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 // =========================================================================
 // ตั้งค่า Firebase Config ของคุณตรงนี้ (หากนำไปขึ้นเว็บจริงของตัวเอง)
@@ -4597,10 +4597,14 @@ window.memberSystem = {
                   <b style="color:${isExpired ? '#fca5a5' : '#fde68a'};">${m.username || m.id}</b>
                   <span style="color:#a6c4b6;font-size:0.7rem;"> • หมดอายุ: ${expStr}</span>
                 </div>
-                <button type="button" onclick="window.memberSystem.adminToggleActive('${m.id}', ${m.active === false ? 'true' : 'false'})" style="background:${m.active === false ? '#15803d' : '#991b1b'};border:1px solid ${m.active === false ? '#86efac' : '#fca5a5'};border-radius:6px;padding:3px 7px;color:#fff;font-size:0.7rem;font-weight:800;cursor:pointer;">
-                  ${m.active === false ? 'เปิดใช้' : 'ลบ/ระงับ'}
-                </button>
-              </div>`;
+                <div style="display:flex;gap:4px;flex-shrink:0;">
+                  <button type="button" onclick="window.memberSystem.adminToggleActive('${m.id}', ${m.active === false ? 'true' : 'false'})" style="background:${m.active === false ? '#15803d' : '#b45309'};border:1px solid ${m.active === false ? '#86efac' : '#fde047'};border-radius:6px;padding:3px 7px;color:#fff;font-size:0.7rem;font-weight:800;cursor:pointer;">
+                    ${m.active === false ? 'เปิดใช้' : 'ระงับ'}
+                  </button>
+                  <button type="button" onclick="window.memberSystem.adminDeleteMember('${m.id}')" style="background:#991b1b;border:1px solid #fca5a5;border-radius:6px;padding:3px 7px;color:#fff;font-size:0.7rem;font-weight:800;cursor:pointer;">
+                    ลบ
+                  </button>
+                </div>
           }).join('');
 
       bodyEl.innerHTML = `
@@ -4671,6 +4675,23 @@ window.memberSystem = {
       this.openAdminMembersPanel();
     } catch (e) {
       if (typeof showToast === 'function') showToast('❌ ดำเนินการไม่สำเร็จ');
+    }
+  },
+  async adminDeleteMember(username) {
+    if (!requireDictAdminPassword()) return;
+    if (!confirm(`⚠️ ยืนยันการลบสมาชิก "${username}" ออกจากระบบถาวร?\n(ไม่สามารถกู้คืนได้)`)) return;
+    try {
+      const ref = doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members', username);
+      await deleteDoc(ref);
+      if (this.currentUser && this.currentUser.username === username) {
+        this.logout(true);
+      }
+      if (typeof showToast === 'function') {
+        showToast(`🗑️ ลบสมาชิก "${username}" ออกจากระบบถาวรแล้ว`);
+      }
+      this.openAdminMembersPanel();
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('❌ ลบสมาชิกไม่สำเร็จ');
     }
   }
 };
