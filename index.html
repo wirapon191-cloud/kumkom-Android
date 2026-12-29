@@ -4063,8 +4063,28 @@ window.refreshCloudDataManual = async function() {
     showToast(`อัปเดตประวัติออนไลน์แล้ว • AI เรียนรู้คำใหม่เพิ่ม ${merged} คำ`);
   }
 };
+// รหัสผ่านสำหรับจัดการคำศัพท์ออนไลน์ (เปลี่ยนได้ตามต้องการ)
+const DICT_ADMIN_PASSWORD = '12345678';
+let _isDictAdminUnlocked = false;
+
+function requireDictAdminPassword() {
+  if (_isDictAdminUnlocked) return true;
+  const input = prompt('🔒 กรุณาใส่รหัสผ่านผู้ดูแลเพื่อเพิ่ม/ลบคำศัพท์:');
+  if (input === null) return false; // กดยกเลิก
+  if (input === DICT_ADMIN_PASSWORD) {
+    _isDictAdminUnlocked = true;
+    showToast('✅ ปลดล็อกสิทธิ์ผู้ดูแลเรียบร้อยแล้ว');
+    playTone(620, 0.06);
+    return true;
+  } else {
+    showToast('❌ รหัสผ่านไม่ถูกต้อง ไม่มีสิทธิ์แก้ไขคำศัพท์');
+    playTone(220, 0.15);
+    return false;
+  }
+}
 
 window.addCustomWordToCloud = async function() {
+  if (!requireDictAdminPassword()) return;
   const input = document.getElementById('cloudAddWordInput');
   const word = input ? input.value.trim() : '';
   if (!word || word.length < 2 || !/^[ก-๛]+$/.test(word)) {
@@ -4088,6 +4108,7 @@ window.addCustomWordToCloud = async function() {
 };
 
 window.removeCustomWordFromCloud = async function() {
+  if (!requireDictAdminPassword()) return;
   const input = document.getElementById('cloudRemoveWordInput');
   const word = input ? input.value.trim() : '';
   if (!word || word.length < 2 || !/^[ก-๛]+$/.test(word)) {
