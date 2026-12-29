@@ -1512,6 +1512,42 @@ body.theme-christmas .board-cell.tw {
   line-height: 1.05 !important;
   margin-top: 1px !important;
 }
+  /* จัดหน้าตาข้อความช่องคูณคะแนนให้เหมือนกระดานคำคมจริง */
+.cell-mult-label {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 0.92 !important;
+  white-space: nowrap !important;
+  transform-origin: center center !important;
+}
+
+.cell-mult-top {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: center !important;
+  gap: 1px !important;
+}
+
+.cell-mult-num {
+  font-size: 1.65em !important;   /* ขนาดเลขไทย (๒, ๓, ๔, ๕) ปรับใหญ่-เล็กได้ตรงนี้ */
+  font-weight: 800 !important;
+  line-height: 0.85 !important;
+}
+
+.cell-mult-unit {
+  font-size: 1.0em !important;    /* ขนาดคำว่า "เท่า" */
+  font-weight: 800 !important;
+  line-height: 0.9 !important;
+}
+
+.cell-mult-sub {
+  font-size: 0.62em !important;   /* ขนาดบรรทัดล่าง ("ของคำ" / "ตัวอักษร") */
+  font-weight: 700 !important;
+  line-height: 1.05 !important;
+  margin-top: 1px !important;
+}
 </style>
 </head>
 <body>
