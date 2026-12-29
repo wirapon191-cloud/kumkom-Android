@@ -10977,5 +10977,119 @@ window.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('load', patchPaywallButtons);
   })();
 </script>
+<script>
+  (function () {
+    const STORAGE_KEY = 'kumkom_member_profiles_v1';
+    function loadProfiles() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; } }
+    function saveProfiles(d) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch (e) {} }
+
+    function ensureProfileModal() {
+      let m = document.getElementById('kumkomMemberProfileModal');
+      if (m) return m;
+      m = document.createElement('div');
+      m.id = 'kumkomMemberProfileModal';
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.72);display:none;align-items:center;justify-content:center;z-index:999999;padding:16px;';
+      m.innerHTML = `<div style="width:100%;max-width:360px;background:#0f2e24;border:2px solid #eab308;border-radius:16px;padding:18px;color:#fff;position:relative;box-shadow:0 12px 32px rgba(0,0,0,0.5);">
+        <button type="button" id="kmCloseProfileBtn" style="position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:1px solid #fca5a5;background:#dc2626;color:#fff;font-size:18px;cursor:pointer;line-height:1;">×</button>
+        <div style="font-size:1.05rem;font-weight:800;color:#fde047;margin-bottom:4px;">ข้อมูลสมาชิก</div>
+        <div id="kmProfileUsername" style="font-size:0.85rem;color:#bbf7d0;margin-bottom:12px;"></div>
+        <label style="display:block;font-size:0.8rem;margin-bottom:4px;">ชื่อ-นามสกุล / ชื่อเล่น</label>
+        <input id="kmProfileName" type="text" placeholder="กรอกชื่อสมาชิก" style="width:100%;box-sizing:border-box;background:#091f18;border:1px solid rgba(255,255,255,0.25);border-radius:8px;padding:9px 10px;color:#fff;margin-bottom:10px;font-size:0.9rem;" />
+        <label style="display:block;font-size:0.8rem;margin-bottom:4px;">เบอร์โทร</label>
+        <input id="kmProfilePhone" type="tel" placeholder="เช่น 081-234-5678" style="width:100%;box-sizing:border-box;background:#091f18;border:1px solid rgba(255,255,255,0.25);border-radius:8px;padding:9px 10px;color:#fff;margin-bottom:10px;font-size:0.9rem;" />
+        <label style="display:block;font-size:0.8rem;margin-bottom:4px;">หมายเหตุ</label>
+        <input id="kmProfileNote" type="text" placeholder="ข้อมูลเพิ่มเติม (ถ้ามี)" style="width:100%;box-sizing:border-box;background:#091f18;border:1px solid rgba(255,255,255,0.25);border-radius:8px;padding:9px 10px;color:#fff;margin-bottom:14px;font-size:0.9rem;" />
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="kmSaveProfileBtn" style="flex:1;background:#16a34a;border:none;border-radius:10px;padding:10px;color:#fff;font-weight:800;font-size:0.92rem;cursor:pointer;">บันทึกข้อมูล</button>
+          <button type="button" id="kmCancelProfileBtn" style="background:#374151;border:none;border-radius:10px;padding:10px 14px;color:#fff;font-weight:700;cursor:pointer;">ยกเลิก</button>
+        </div></div>`;
+      document.body.appendChild(m);
+      const close = () => { m.style.display = 'none'; };
+      m.querySelector('#kmCloseProfileBtn').onclick = close;
+      m.querySelector('#kmCancelProfileBtn').onclick = close;
+      m.querySelector('#kmSaveProfileBtn').onclick = function () {
+        const u = m.dataset.username; if (!u) return;
+        const p = loadProfiles();
+        p[u] = { name: m.querySelector('#kmProfileName').value.trim(), phone: m.querySelector('#kmProfilePhone').value.trim(), note: m.querySelector('#kmProfileNote').value.trim() };
+        saveProfiles(p); close(); enhanceMemberList();
+      };
+      return m;
+    }
+
+    function openProfileModal(u) {
+      const m = ensureProfileModal(); const p = loadProfiles()[u] || {};
+      m.dataset.username = u;
+      m.querySelector('#kmProfileUsername').textContent = 'Username: ' + u;
+      m.querySelector('#kmProfileName').value = p.name || '';
+      m.querySelector('#kmProfilePhone').value = p.phone || '';
+      m.querySelector('#kmProfileNote').value = p.note || '';
+      m.style.display = 'flex';
+    }
+
+    function filterMemberRows(q) {
+      q = (q || '').trim().toLowerCase(); const profiles = loadProfiles();
+      document.querySelectorAll('[data-km-member-row]').forEach(function (row) {
+        const u = row.dataset.kmMemberRow || ''; const p = profiles[u] || {};
+        const hay = (u + ' ' + (p.name || '') + ' ' + (p.phone || '') + ' ' + (p.note || '')).toLowerCase();
+        row.style.display = (!q || hay.includes(q)) ? '' : 'none';
+      });
+    }
+
+    function enhanceMemberList() {
+      const profiles = loadProfiles(); let listContainer = null;
+      document.querySelectorAll('button').forEach(function (btn) {
+        const txt = (btn.textContent || '').trim();
+        if (txt === 'ระงับ' || txt === 'ยกเลิกระงับ') {
+          let row = btn.parentElement;
+          while (row && row !== document.body && !/หมดอายุ/.test(row.textContent || '')) row = row.parentElement;
+          if (!row || row === document.body) return;
+          listContainer = row.parentElement;
+          const m = (row.textContent || '').match(/^\s*([a-zA-Z0-9_.-]+)\s*[•·]/);
+          if (!m) return;
+          const u = m[1]; row.dataset.kmMemberRow = u; row.style.cursor = 'pointer';
+          let meta = row.querySelector('.km-profile-meta'); const p = profiles[u];
+          if (p && (p.name || p.phone || p.note)) {
+            if (!meta) { meta = document.createElement('div'); meta.className = 'km-profile-meta'; meta.style.cssText = 'width:100%;font-size:0.76rem;color:#fde68a;margin-top:4px;line-height:1.35;'; row.appendChild(meta); }
+            const parts = []; if (p.name) parts.push('👤 ' + p.name); if (p.phone) parts.push('📞 ' + p.phone); if (p.note) parts.push('📝 ' + p.note);
+            meta.textContent = parts.join('  •  ');
+          } else if (meta) meta.remove();
+          if (!row.dataset.kmBound) { row.dataset.kmBound = '1'; row.addEventListener('click', function (e) { if (e.target.closest('button')) return; openProfileModal(u); }); }
+        }
+      });
+
+      if (listContainer && !document.getElementById('kumkomMemberSearchInput')) {
+        const w = document.createElement('div'); w.style.cssText = 'margin:10px 0 8px 0;';
+        w.innerHTML = '<input id="kumkomMemberSearchInput" type="search" placeholder="🔍 ค้นหา Username, ชื่อ หรือเบอร์โทร..." style="width:100%;box-sizing:border-box;background:#091f18;border:1.5px solid #eab308;border-radius:10px;padding:9px 12px;color:#fff;font-size:0.88rem;outline:none;" />';
+        listContainer.parentElement.insertBefore(w, listContainer);
+        w.querySelector('#kumkomMemberSearchInput').addEventListener('input', function () { filterMemberRows(this.value); });
+      } else {
+        const si = document.getElementById('kumkomMemberSearchInput'); if (si && si.value) filterMemberRows(si.value);
+      }
+
+      if (listContainer) {
+        listContainer.style.setProperty('max-height', 'none', 'important');
+        listContainer.style.setProperty('height', 'auto', 'important');
+        listContainer.style.setProperty('overflow', 'visible', 'important');
+        let panel = listContainer.parentElement;
+        for (let i = 0; i < 4 && panel && panel !== document.body; i++) {
+          const st = getComputedStyle(panel);
+          if (st.position === 'fixed' || st.position === 'absolute') {
+            panel.style.setProperty('overflow-y', 'auto', 'important');
+            panel.style.setProperty('align-items', 'flex-start', 'important');
+            panel.style.setProperty('padding-top', '24px', 'important');
+            panel.style.setProperty('padding-bottom', '32px', 'important');
+          } else {
+            panel.style.setProperty('max-height', 'none', 'important');
+            panel.style.setProperty('height', 'auto', 'important');
+            panel.style.setProperty('overflow', 'visible', 'important');
+          }
+          panel = panel.parentElement;
+        }
+      }
+    }
+    setInterval(enhanceMemberList, 600);
+    window.addEventListener('load', enhanceMemberList);
+  })();
+</script>
 </body>
 </html>
