@@ -1898,6 +1898,11 @@ body.theme-christmas .board-cell.cell-tw {
         </button>
       </div>
     </div>
+    <div style="margin-bottom:12px;">
+      <button type="button" onclick="document.getElementById('welcomeStartModal').classList.remove('open'); if (typeof openMpModal === 'function') openMpModal();" style="width:100%;border-radius:9px;padding:8px 10px;font-size:0.82rem;font-weight:800;cursor:pointer;border:1.5px solid #93c5fd;background:rgba(30,58,138,0.55);color:#dbeafe;">
+        👥 เล่น 2 เครื่อง (สร้างห้อง / เข้าร่วม)
+      </button>
+    </div>
     <div class="modal-footer-row" style="justify-content: center; gap: 10px;">
       <button type="button" id="welcomeContinueBtn" class="act-btn btn-confirm" style="padding: 10px 22px; font-size: 0.95rem; display: none;" onclick="startGameFromWelcome(false)">
         ▶ เล่นต่อจากเดิม
