@@ -10891,5 +10891,26 @@ window.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('load', ensureCloseBtn);
   })();
 </script>
+<script>
+  (function () {
+    const bindLaterBtn = function () {
+      const modal = document.getElementById('proPaywallModal');
+      if (!modal) return;
+      const btns = modal.querySelectorAll('button');
+      btns.forEach(function (b) {
+        if (b.textContent && b.textContent.includes('ไว้พรุ่งนี้')) {
+          b.style.cursor = 'pointer';
+          b.onclick = function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            modal.style.display = 'none';
+          };
+        }
+      });
+    };
+    setInterval(bindLaterBtn, 500);
+    window.addEventListener('load', bindLaterBtn);
+  })();
+</script>
 </body>
 </html>
