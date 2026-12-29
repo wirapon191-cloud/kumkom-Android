@@ -1884,6 +1884,20 @@ body.theme-christmas .board-cell.cell-tw {
     <div class="modal-body" id="welcomeStartBody" style="font-size: 0.88rem; color: #cbd5e1; margin-bottom: 14px;">
       พร้อมแล้วหรือยังครับ?<br>กดปุ่มด้านล่างเพื่อเริ่มเกมและเริ่มจับเวลา
     </div>
+     <div id="aiDifficultySelector" style="margin-bottom:14px;">
+      <div style="font-size:0.78rem;color:#fde68a;font-weight:800;margin-bottom:6px;">🤖 เลือกระดับความเก่งของ AI</div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+        <button type="button" id="aiDiffEasyBtn" onclick="setAiDifficulty('easy')" style="border-radius:9px;padding:8px 4px;font-size:0.8rem;font-weight:800;cursor:pointer;border:1.5px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#e2e8f0;">
+          😊 อ่อน
+        </button>
+        <button type="button" id="aiDiffMediumBtn" onclick="setAiDifficulty('medium')" style="border-radius:9px;padding:8px 4px;font-size:0.8rem;font-weight:800;cursor:pointer;border:1.5px solid #fde047;background:rgba(234,179,8,0.25);color:#fef9c3;">
+          🙂 ปานกลาง
+        </button>
+        <button type="button" id="aiDiffHardBtn" onclick="setAiDifficulty('hard')" style="border-radius:9px;padding:8px 4px;font-size:0.8rem;font-weight:800;cursor:pointer;border:1.5px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#e2e8f0;">
+          🔥 เก่ง
+        </button>
+      </div>
+    </div>
     <div class="modal-footer-row" style="justify-content: center; gap: 10px;">
       <button type="button" id="welcomeContinueBtn" class="act-btn btn-confirm" style="padding: 10px 22px; font-size: 0.95rem; display: none;" onclick="startGameFromWelcome(false)">
         ▶ เล่นต่อจากเดิม
@@ -5478,6 +5492,7 @@ const state = {
   isAiThinking: false,
   aiSessionToken: 0,
   solverEnabled: false,
+  aiDifficulty: 'medium', // 'easy' | 'medium' | 'hard'
   mp: {
     active: false,
     role: null, // 'host' (ผู้เล่น 1) หรือ 'guest' (ผู้เล่น 2)
@@ -8939,9 +8954,23 @@ async function executeAiTurn() {
       return;
     }
 
-    const chosen = (window.aiCouncil && typeof window.aiCouncil.decide === 'function')
-      ? (window.aiCouncil.decide(topCandidates, state) || moves[0])
-      : moves[0];
+    let chosen = moves[0];
+    if (state.aiDifficulty === 'easy') {
+      // AI อ่อน: เรียงจากคะแนนน้อยไปมาก แล้วสุ่มจาก 6 อันดับแรก
+      const sortedLow = [...moves].sort((a, b) => (a.score || 0) - (b.score || 0));
+      const pool = sortedLow.slice(0, Math.min(6, sortedLow.length));
+      chosen = pool[Math.floor(Math.random() * pool.length)] || moves[0];
+    } else if (state.aiDifficulty === 'medium') {
+      // AI ปานกลาง: สุ่มจากคำที่แต้มดีระดับกลาง (อันดับ 2-8) ไม่โหดสุด
+      const midStart = moves.length > 3 ? 1 : 0;
+      const midPool = moves.slice(midStart, Math.min(8, moves.length));
+      chosen = midPool[Math.floor(Math.random() * midPool.length)] || moves[0];
+    } else {
+      // AI เก่ง: เปิดใช้ AI Council + 2-Ply เต็มกำลัง
+      chosen = (window.aiCouncil && typeof window.aiCouncil.decide === 'function')
+        ? (window.aiCouncil.decide(topCandidates, state) || moves[0])
+        : moves[0];
+    }
     for (const p of chosen.placements) {
       const t = state.aiRack[p.rackIdx];
       if (t) {
@@ -10127,6 +10156,29 @@ function initGameState() {
     stopGameClock();
   }
 }
+  function setAiDifficulty(level) {
+  const validLevel = level === 'easy' || level === 'hard' ? level : 'medium';
+  state.aiDifficulty = validLevel;
+  try { localStorage.setItem('kumkom_ai_difficulty_v1', validLevel); } catch (e) {}
+
+  const styles = {
+    easy: { el: document.getElementById('aiDiffEasyBtn'), bg: 'rgba(34,197,94,0.28)', border: '#86efac', color: '#dcfce7' },
+    medium: { el: document.getElementById('aiDiffMediumBtn'), bg: 'rgba(234,179,8,0.28)', border: '#fde047', color: '#fef9c3' },
+    hard: { el: document.getElementById('aiDiffHardBtn'), bg: 'rgba(239,68,68,0.28)', border: '#fca5a5', color: '#fee2e2' }
+  };
+
+  Object.entries(styles).forEach(([key, cfg]) => {
+    if (!cfg.el) return;
+    const active = key === validLevel;
+    cfg.el.style.background = active ? cfg.bg : 'rgba(255,255,255,0.08)';
+    cfg.el.style.borderColor = active ? cfg.border : 'rgba(255,255,255,0.2)';
+    cfg.el.style.color = active ? cfg.color : '#cbd5e1';
+    cfg.el.style.boxShadow = active ? `0 0 10px ${cfg.border}55` : 'none';
+  });
+
+  if (typeof playTone === 'function') playTone(validLevel === 'hard' ? 740 : validLevel === 'medium' ? 580 : 460, 0.05);
+}
+window.setAiDifficulty = setAiDifficulty;
 function openWelcomeStartModal(hasSavedSession = false) {
   const modal = document.getElementById('welcomeStartModal');
   const titleEl = document.getElementById('welcomeStartTitle');
@@ -10146,6 +10198,10 @@ function openWelcomeStartModal(hasSavedSession = false) {
     if (contBtn) contBtn.style.display = 'none';
     if (newBtn) newBtn.textContent = '▶ เริ่มเกม';
   }
+  try {
+    const savedDiff = localStorage.getItem('kumkom_ai_difficulty_v1') || state.aiDifficulty || 'medium';
+    setAiDifficulty(savedDiff);
+  } catch (e) {}
   modal.classList.add('open');
 }
 
@@ -10154,7 +10210,7 @@ function startGameFromWelcome(startFresh = true) {
   if (modal) modal.classList.remove('open');
 
   if (startFresh) {
-    resetNewGame();
+    resetNewGame(true);
   } else {
     if (state.useTimer) {
       startGameClock();
@@ -10165,7 +10221,11 @@ function startGameFromWelcome(startFresh = true) {
 }
 window.openWelcomeStartModal = openWelcomeStartModal;
 window.startGameFromWelcome = startGameFromWelcome;
-function resetNewGame() {
+function resetNewGame(skipWelcome = false) {
+  if (!skipWelcome && typeof openWelcomeStartModal === 'function') {
+    openWelcomeStartModal(false);
+    return;
+  }
     if (window.proAccess && !window.proAccess.canStartNewGame()) {
     window.proAccess.openPaywallModal();
     return;
