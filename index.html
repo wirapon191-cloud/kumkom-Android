@@ -10883,7 +10883,7 @@ window.addEventListener('DOMContentLoaded', () => {
       btn.className = 'pro-paywall-close-x';
       btn.textContent = '×';
       btn.setAttribute('aria-label', 'ปิด');
-      btn.style.cssText = 'position:absolute;top:10px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,0.25);background:rgba(0,0,0,0.35);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10;';
+      btn.style.cssText = 'position:absolute;top:10px;right:12px;width:32px;height:32px;border-radius:50%;border:1.5px solid #fca5a5;background:#dc2626;color:#fff;box-shadow:0 2px 8px rgba(220,38,38,0.5);font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10;';
       btn.onclick = function () { modal.style.display = 'none'; };
       box.appendChild(btn);
     };
@@ -10910,6 +10910,71 @@ window.addEventListener('DOMContentLoaded', () => {
     };
     setInterval(bindLaterBtn, 500);
     window.addEventListener('load', bindLaterBtn);
+  })();
+</script>
+<script>
+  (function () {
+    const forceClosePaywall = function (e) {
+      const modal = document.getElementById('proPaywallModal');
+      if (!modal) return;
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      modal.style.setProperty('display', 'none', 'important');
+      modal.style.setProperty('pointer-events', 'none', 'important');
+      modal.setAttribute('aria-hidden', 'true');
+    };
+
+    const patchPaywallButtons = function () {
+      const modal = document.getElementById('proPaywallModal');
+      if (!modal) return;
+
+      // ปลดล็อก pointer-events ตอน modal เปิดอยู่
+      if (getComputedStyle(modal).display !== 'none') {
+        modal.style.setProperty('pointer-events', 'auto', 'important');
+      }
+
+      // ปรับปุ่ม X ให้เป็นพื้นหลังสีแดงเสมอ
+      const closeX = modal.querySelector('.pro-paywall-close-x');
+      if (closeX) {
+        closeX.style.setProperty('background', '#dc2626', 'important');
+        closeX.style.setProperty('border', '1.5px solid #fca5a5', 'important');
+        closeX.style.setProperty('color', '#ffffff', 'important');
+        closeX.style.setProperty('box-shadow', '0 2px 8px rgba(220,38,38,0.5)', 'important');
+        closeX.style.setProperty('z-index', '99999', 'important');
+        closeX.onclick = forceClosePaywall;
+        closeX.ontouchend = forceClosePaywall;
+      }
+
+      // ปรับปุ่ม "ไว้พรุ่งนี้ค่อยมาเล่นฟรีใหม่" ให้กดปิดได้แน่นอนบนมือถือ
+      const allEls = modal.querySelectorAll('button, a, div');
+      allEls.forEach(function (el) {
+        if (el.children.length === 0 && el.textContent && el.textContent.includes('ไว้พรุ่งนี้')) {
+          el.style.setProperty('cursor', 'pointer', 'important');
+          el.style.setProperty('pointer-events', 'auto', 'important');
+          el.style.setProperty('position', 'relative', 'important');
+          el.style.setProperty('z-index', '99999', 'important');
+          el.style.setProperty('padding', '10px 20px', 'important');
+          el.onclick = forceClosePaywall;
+          el.ontouchend = forceClosePaywall;
+        }
+      });
+    };
+
+    // Event delegation กันกรณีปุ่มถูกสร้างใหม่ทีหลัง
+    document.addEventListener('click', function (e) {
+      const t = e.target;
+      if (!t) return;
+      if (t.classList && t.classList.contains('pro-paywall-close-x')) {
+        forceClosePaywall(e);
+      } else if (t.closest && t.closest('#proPaywallModal') && t.textContent && t.textContent.includes('ไว้พรุ่งนี้')) {
+        forceClosePaywall(e);
+      }
+    }, true);
+
+    setInterval(patchPaywallButtons, 400);
+    window.addEventListener('load', patchPaywallButtons);
   })();
 </script>
 </body>
