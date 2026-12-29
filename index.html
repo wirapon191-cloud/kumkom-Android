@@ -1585,6 +1585,65 @@ body.theme-christmas .board-cell.cell-tw {
   color: #ffffff !important;
 }
 </style>
+<style id="kmMemberRowBeautifyStyle">
+  /* จัดแถวสมาชิกให้ปุ่มอยู่ขวาบน และข้อมูลชื่อ/เบอร์โทรอยู่แถวล่างเต็มความกว้าง */
+  [data-km-member-row] {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px 10px !important;
+    padding: 12px 14px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, rgba(16, 56, 42, 0.95), rgba(9, 34, 26, 0.98)) !important;
+    border: 1px solid rgba(234, 179, 8, 0.28) !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22) !important;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
+    margin-bottom: 10px !important;
+  }
+
+  [data-km-member-row]:hover {
+    border-color: rgba(253, 224, 71, 0.65) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32) !important;
+  }
+
+  [data-km-member-row] > :first-child {
+    flex: 1 1 auto !important;
+    min-width: 140px !important;
+    line-height: 1.35 !important;
+  }
+
+  [data-km-member-row] > div:has(button),
+  [data-km-member-row] > button {
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+  }
+
+  [data-km-member-row] .km-profile-meta {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin-top: 2px !important;
+    padding: 7px 10px !important;
+    border-radius: 8px !important;
+    background: rgba(234, 179, 8, 0.10) !important;
+    border: 1px solid rgba(234, 179, 8, 0.25) !important;
+    color: #fef08a !important;
+    font-size: 0.78rem !important;
+    line-height: 1.4 !important;
+    letter-spacing: 0.1px !important;
+    word-break: break-word !important;
+  }
+
+  #kumkomMemberSearchInput {
+    background: rgba(9, 31, 24, 0.96) !important;
+    border: 1.5px solid rgba(234, 179, 8, 0.85) !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25) !important;
+    border-radius: 12px !important;
+    padding: 10px 14px !important;
+    font-size: 0.9rem !important;
+  }
+</style>
 </head>
 <body>
   <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
