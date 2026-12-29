@@ -4131,7 +4131,135 @@ window.removeCustomWordFromCloud = async function() {
   if (typeof showToast === 'function') showToast(`🚫 ลบคำว่า "${word}" ออกจากพจนานุกรมออนไลน์แล้ว`);
   if (typeof window.openCloudHistoryModal === 'function') window.openCloudHistoryModal();
 };
+window.submitWordSuggestion = async function(actionType) {
+  const inputId = actionType === 'add' ? 'cloudAddWordInput' : 'cloudRemoveWordInput';
+  const input = document.getElementById(inputId);
+  const word = input ? input.value.trim() : '';
 
+  if (!word || word.length < 2 || !/^[ก-๛]+$/.test(word)) {
+    if (typeof showToast === 'function') showToast('กรุณาพิมพ์คำศัพท์ภาษาไทยอย่างน้อย 2 ตัวอักษร');
+    return;
+  }
+
+  const connected = await ensureCloudConnected();
+  if (!connected || !cloudDb || !cloudUser) {
+    if (typeof showToast === 'function') showToast('กรุณาเชื่อมต่ออินเทอร์เน็ตก่อนส่งคำแจ้งครับ');
+    return;
+  }
+
+  try {
+    const id = `${actionType}_${word}_${Date.now()}`;
+    const ref = doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'dict_suggestions', id);
+    await setDoc(ref, {
+      word,
+      action: actionType,
+      status: 'pending',
+      createdAt: Date.now()
+    });
+    if (input) input.value = '';
+    if (typeof showToast === 'function') {
+      showToast(`📩 ส่งคำแจ้ง${actionType === 'add' ? 'เพิ่ม' : 'ลบ'}คำ "${word}" ให้ผู้ดูแลตรวจสอบแล้ว!`);
+    }
+    playTone(620, 0.06);
+  } catch (e) {
+    if (typeof showToast === 'function') showToast('❌ ส่งคำแจ้งไม่สำเร็จ ลองใหม่อีกครั้งครับ');
+  }
+};
+  // เปิดหน้าต่างจัดการคำแจ้ง (สำหรับแอดมินเท่านั้น)
+window.openDictSuggestionsModal = async function() {
+  if (!requireDictAdminPassword()) return;
+
+  const connected = await ensureCloudConnected();
+  if (!connected || !cloudDb || !cloudUser) {
+    if (typeof showToast === 'function') showToast('กรุณาเชื่อมต่ออินเทอร์เน็ตก่อนครับ');
+    return;
+  }
+
+  const bodyEl = document.getElementById('cloudHistoryModalBody');
+  if (!bodyEl) return;
+
+  bodyEl.innerHTML = `<div style="padding:14px;text-align:center;color:#fde047;font-weight:700;">⏳ กำลังโหลดรายการคำแจ้ง...</div>`;
+
+  try {
+    const colRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'dict_suggestions');
+    const snap = await getDocs(colRef);
+    const items = [];
+    snap.forEach((docSnap) => {
+      const d = docSnap.data();
+      if (d && d.status === 'pending') {
+        items.push({ id: docSnap.id, ...d });
+      }
+    });
+    items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    const listHtml = items.length === 0
+      ? `<div style="padding:14px;text-align:center;color:#cbd5e1;">🎉 ไม่มีรายการคำแจ้งที่รออนุมัติครับ</div>`
+      : items.map((item) => {
+          const isAdd = item.action === 'add';
+          const badge = isAdd
+            ? `<span style="color:#86efac;font-weight:800;">[แจ้งเพิ่ม]</span>`
+            : `<span style="color:#fda4af;font-weight:800;">[แจ้งลบ]</span>`;
+          return `
+            <div style="background:rgba(15,45,34,0.85);border:1px solid rgba(255,255,255,0.18);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <div style="font-size:0.85rem;">${badge} <b style="color:#fde68a;">${item.word}</b></div>
+              <div style="display:flex;gap:5px;">
+                <button type="button" onclick="window.approveWordSuggestion('${item.id}','${item.word}','${item.action}')" style="background:#15803d;border:1px solid #86efac;border-radius:6px;padding:4px 8px;color:#fff;font-size:0.74rem;font-weight:800;cursor:pointer;">✅ อนุมัติ</button>
+                <button type="button" onclick="window.rejectWordSuggestion('${item.id}')" style="background:#991b1b;border:1px solid #fca5a5;border-radius:6px;padding:4px 8px;color:#fff;font-size:0.74rem;font-weight:800;cursor:pointer;">🗑️ ปฏิเสธ</button>
+              </div>
+            </div>`;
+        }).join('');
+
+    bodyEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-size:0.9rem;font-weight:800;color:#fde047;">📋 รายการคำแจ้งรออนุมัติ (${items.length})</div>
+        <button type="button" onclick="window.openCloudHistoryModal()" style="background:#334155;border:1px solid #94a3b8;border-radius:6px;padding:4px 10px;color:#fff;font-size:0.75rem;font-weight:700;cursor:pointer;">⬅ กลับ</button>
+      </div>
+      <div>${listHtml}</div>
+    `;
+  } catch (e) {
+    bodyEl.innerHTML = `<div style="padding:14px;text-align:center;color:#fca5a5;">❌ โหลดรายการคำแจ้งไม่สำเร็จ</div>`;
+  }
+};
+
+// อนุมัติคำแจ้ง (เขียนเข้าคลังคำจริงทันที)
+window.approveWordSuggestion = async function(id, word, action) {
+  if (!requireDictAdminPassword()) return;
+  try {
+    if (action === 'add') {
+      if (typeof NON_RID_EXCLUDED_WORDS !== 'undefined') NON_RID_EXCLUDED_WORDS.delete(word);
+      if (typeof DICTIONARY_WORDS !== 'undefined') DICTIONARY_WORDS.add(word);
+    } else {
+      if (typeof NON_RID_EXCLUDED_WORDS !== 'undefined') NON_RID_EXCLUDED_WORDS.add(word);
+      if (typeof DICTIONARY_WORDS !== 'undefined') DICTIONARY_WORDS.delete(word);
+    }
+    if (typeof saveDictionaryCacheToStorage === 'function') saveDictionaryCacheToStorage();
+
+    const dictRef = doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'global_custom_dict', word);
+    await setDoc(dictRef, { word, action, updatedAt: Date.now() }, { merge: true });
+
+    const sugRef = doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'dict_suggestions', id);
+    await setDoc(sugRef, { status: 'approved', reviewedAt: Date.now() }, { merge: true });
+
+    if (typeof syncBackupBundlesToCloud === 'function') syncBackupBundlesToCloud();
+    if (typeof showToast === 'function') showToast(`✅ อนุมัติ${action === 'add' ? 'เพิ่ม' : 'ลบ'}คำ "${word}" เรียบร้อยแล้ว`);
+    window.openDictSuggestionsModal();
+  } catch (e) {
+    if (typeof showToast === 'function') showToast('❌ อนุมัติไม่สำเร็จ ลองใหม่อีกครั้งครับ');
+  }
+};
+
+// ปฏิเสธคำแจ้ง
+window.rejectWordSuggestion = async function(id) {
+  if (!requireDictAdminPassword()) return;
+  try {
+    const sugRef = doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'dict_suggestions', id);
+    await setDoc(sugRef, { status: 'rejected', reviewedAt: Date.now() }, { merge: true });
+    if (typeof showToast === 'function') showToast('🗑️ ปฏิเสธคำแจ้งเรียบร้อยแล้ว');
+    window.openDictSuggestionsModal();
+  } catch (e) {
+    if (typeof showToast === 'function') showToast('❌ ดำเนินการไม่สำเร็จ');
+  }
+};
 window.openCloudHistoryModal = async function() {
   const modal = document.getElementById('cloudHistoryModal');
   const bodyEl = document.getElementById('cloudHistoryModalBody');
@@ -4169,15 +4297,20 @@ window.openCloudHistoryModal = async function() {
       <div style="display:flex;gap:6px;margin-bottom:6px;">
         <input id="cloudAddWordInput" type="text" placeholder="พิมพ์คำศัพท์ใหม่ที่ต้องการเพิ่ม..." style="flex:1;min-width:0;background:#071912;border:1px solid #86efac;border-radius:7px;padding:6px 8px;color:#fff;font-size:0.8rem;font-weight:700;" />
         <button type="button" onclick="window.addCustomWordToCloud()" style="background:#15803d;border:1px solid #86efac;border-radius:7px;padding:6px 10px;color:#fff;font-size:0.78rem;font-weight:800;cursor:pointer;white-space:nowrap;">➕ เพิ่มคำ</button>
+        <button type="button" onclick="window.submitWordSuggestion('add')" style="background:#0369a1;border:1px solid #7dd3fc;border-radius:7px;padding:6px 8px;color:#fff;font-size:0.74rem;font-weight:800;cursor:pointer;white-space:nowrap;">📩 แจ้งเพิ่ม</button>
       </div>
       <div style="display:flex;gap:6px;margin-bottom:6px;">
         <input id="cloudRemoveWordInput" type="text" placeholder="พิมพ์คำศัพท์ที่ไม่มี/ต้องการลบ..." style="flex:1;min-width:0;background:#071912;border:1px solid #fda4af;border-radius:7px;padding:6px 8px;color:#fff;font-size:0.8rem;font-weight:700;" />
         <button type="button" onclick="window.removeCustomWordFromCloud()" style="background:#be123c;border:1px solid #fda4af;border-radius:7px;padding:6px 10px;color:#fff;font-size:0.78rem;font-weight:800;cursor:pointer;white-space:nowrap;">🚫 ลบคำ</button>
+        <button type="button" onclick="window.submitWordSuggestion('remove')" style="background:#9a3412;border:1px solid #fdba74;border-radius:7px;padding:6px 8px;color:#fff;font-size:0.74rem;font-weight:800;cursor:pointer;white-space:nowrap;">📩 แจ้งลบ</button>
       </div>
       <div style="font-size:0.72rem;color:#cbd5e1;display:flex;flex-direction:column;gap:3px;">
         <div>✅ <b>คำที่เพิ่มออนไลน์ (${addedList.length}):</b> <span style="color:#86efac;">${addedList.map((x) => x.word).join(', ') || 'ยังไม่มี'}</span></div>
         <div>❌ <b>คำที่ลบออนไลน์ (${removedList.length}):</b> <span style="color:#fda4af;">${removedList.map((x) => x.word).join(', ') || 'ยังไม่มี'}</span></div>
       </div>
+      <div style="margin-top:8px;">
+            <button type="button" onclick="window.openDictSuggestionsModal()" style="width:100%;background:#1e3a8a;border:1px solid #93c5fd;border-radius:7px;padding:6px 10px;color:#fff;font-size:0.76rem;font-weight:800;cursor:pointer;">🔒 ตรวจคำแจ้งรออนุมัติ (แอดมิน)</button>
+          </div>
     </div>
   `;
   const allWordsHtml = allWordsList.length > 0
