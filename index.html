@@ -1476,7 +1476,42 @@ body.theme-christmas .board-cell.tw {
   white-space: nowrap !important;
   transform-origin: center center !important;
 }
+/* จัดหน้าตาข้อความช่องคูณคะแนนให้เหมือนกระดานคำคมจริง */
+.cell-mult-label {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 0.92 !important;
+  white-space: nowrap !important;
+  transform-origin: center center !important;
+}
 
+.cell-mult-top {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: center !important;
+  gap: 1px !important;
+}
+
+.cell-mult-num {
+  font-size: 1.65em !important;   /* ขนาดเลขไทย (๒, ๓, ๔, ๕) ปรับใหญ่-เล็กได้ตรงนี้ */
+  font-weight: 800 !important;
+  line-height: 0.85 !important;
+}
+
+.cell-mult-unit {
+  font-size: 1.0em !important;    /* ขนาดคำว่า "เท่า" */
+  font-weight: 800 !important;
+  line-height: 0.9 !important;
+}
+
+.cell-mult-sub {
+  font-size: 0.62em !important;   /* ขนาดบรรทัดล่าง ("ของคำ" / "ตัวอักษร") */
+  font-weight: 700 !important;
+  line-height: 1.05 !important;
+  margin-top: 1px !important;
+}
 </style>
 </head>
 <body>
@@ -5270,27 +5305,40 @@ function openGameOverModal() {
   modal.classList.add('open');
 }
 function fitBonusCellTexts() {
+  const thaiDigits = { '2': '๒', '3': '๓', '4': '๔', '5': '๕' };
   const cells = document.querySelectorAll(
     '.board-cell.cell-dl, .board-cell.cell-tl, .board-cell.cell-ql, .board-cell.cell-pl, .board-cell.cell-dw, .board-cell.cell-tw'
   );
+
   cells.forEach((cell) => {
     const label = cell.querySelector('.cell-mult-label');
     if (!label) return;
 
-    // ตั้งค่าฐานให้อ่านง่าย สระไม่ชนกันก่อน
-    label.style.fontSize = '12px';
-    label.style.lineHeight = '1.02';
+    // แปลงข้อความเดิมเป็นโครงสร้าง เลขไทยใหญ่ + เท่า + บรรทัดล่างเล็ก (ทำครั้งเดียวต่อช่อง)
+    if (!label.dataset.thaiFormatted) {
+      const raw = (label.textContent || '').replace(/\s+/g, '');
+      const m = raw.match(/([2-5๒-๕])เท่า(.*)/);
+      if (m) {
+        const num = thaiDigits[m[1]] || m[1];
+        const sub = m[2] || '';
+        label.innerHTML =
+          `<span class="cell-mult-top"><span class="cell-mult-num">${num}</span><span class="cell-mult-unit">เท่า</span></span>` +
+          (sub ? `<span class="cell-mult-sub">${sub}</span>` : '');
+      }
+      label.dataset.thaiFormatted = '1';
+    }
+
+    // ตั้งค่าฐานแล้วคำนวณสเกลให้พอดีเต็มกรอบสี
+    label.style.fontSize = '10px';
     label.style.transform = 'scale(1)';
 
-    // พื้นที่ด้านในกรอบ (หักขอบแค่ 2px เพื่อให้ขยายเต็มกรอบสีเขียวเข้มที่สุด)
     const availW = cell.clientWidth - 2;
     const availH = cell.clientHeight - 2;
     const rectW = label.scrollWidth || label.offsetWidth;
     const rectH = label.scrollHeight || label.offsetHeight;
 
     if (rectW > 0 && rectH > 0 && availW > 0 && availH > 0) {
-      // ปลดล็อกให้ขยายได้สูงสุดถึง 1.5 เท่า แต่ไม่ล้นกรอบ
-      const scale = Math.min(availW / rectW, availH / rectH, 1.5);
+      const scale = Math.min(availW / rectW, availH / rectH, 1.8);
       label.style.transform = `scale(${scale.toFixed(3)})`;
     }
   });
