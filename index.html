@@ -10814,5 +10814,82 @@ window.addEventListener('DOMContentLoaded', () => {
   }, 50);
 });
 </script>
+<script>
+  // === ตัวเชื่อมปุ่ม "เริ่มใหม่" กับ Google Play Billing ===
+  (function () {
+    const PRODUCT_ID = "restart_match_pack";
+    let originalResetNewGame = null;
+    let isWaitingBilling = false;
+
+    // ฟังก์ชันรับผลลัพธ์กลับมาจาก MainActivity.java
+    window.onKumkomBillingResult = function (purchased, message) {
+      isWaitingBilling = false;
+      if (purchased) {
+        if (typeof showToast === "function") {
+          showToast("ชำระเงินสำเร็จ เริ่มเกมใหม่เรียบร้อยแล้ว!");
+        }
+        if (typeof originalResetNewGame === "function") {
+          originalResetNewGame();
+        }
+      } else {
+        if (typeof showToast === "function") {
+          showToast(message || "ยกเลิกการชำระเงิน หรือยังไม่สำเร็จ");
+        }
+      }
+    };
+
+    // ห่อฟังก์ชัน resetNewGame() หลังหน้าเว็บโหลดเสร็จ
+    window.addEventListener("load", function () {
+      if (typeof window.resetNewGame === "function" && !window.resetNewGame._kumkomWrapped) {
+        originalResetNewGame = window.resetNewGame;
+
+        const wrappedReset = function () {
+          const bridge = window.KumkomBillingBridge;
+          // ถ้าอยู่ในแอป Android ที่มี KumkomBillingBridge ให้เรียกเก็บเงินก่อน
+          if (bridge && typeof bridge.purchaseRestart === "function") {
+            if (isWaitingBilling) return;
+            isWaitingBilling = true;
+            try {
+              bridge.purchaseRestart(PRODUCT_ID);
+            } catch (e) {
+              isWaitingBilling = false;
+              if (typeof showToast === "function") {
+                showToast("เกิดข้อผิดพลาดในการเชื่อมต่อ Google Play");
+              }
+            }
+            return;
+          }
+          // ถ้าเปิดบนเว็บทั่วไป ให้เริ่มเกมใหม่ตามปกติ
+          return originalResetNewGame.apply(this, arguments);
+        };
+        wrappedReset._kumkomWrapped = true;
+        window.resetNewGame = wrappedReset;
+      }
+    });
+  })();
+</script>
+<script>
+  (function () {
+    const ensureCloseBtn = function () {
+      const modal = document.getElementById('proPaywallModal');
+      if (!modal) return;
+      const box = modal.firstElementChild;
+      if (!box || box.querySelector('.pro-paywall-close-x')) return;
+      if (getComputedStyle(box).position === 'static') {
+        box.style.position = 'relative';
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pro-paywall-close-x';
+      btn.textContent = '×';
+      btn.setAttribute('aria-label', 'ปิด');
+      btn.style.cssText = 'position:absolute;top:10px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,0.25);background:rgba(0,0,0,0.35);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10;';
+      btn.onclick = function () { modal.style.display = 'none'; };
+      box.appendChild(btn);
+    };
+    const origInterval = setInterval(ensureCloseBtn, 500);
+    window.addEventListener('load', ensureCloseBtn);
+  })();
+</script>
 </body>
 </html>
