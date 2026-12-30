@@ -13044,24 +13044,21 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 <script id="kmDoubleClickReturnTileScript">
   (function () {
-    let lastTapTile = null;
     let lastTapTime = 0;
+    let lastTapEl = null;
 
-    function returnTileToRack(tileEl) {
-      if (!tileEl) return;
+    function getBoardCell(el) {
+      if (!el || !el.closest) return null;
+      return el.closest('[data-r][data-c], [data-row][data-col], .board-cell, .cell');
+    }
 
-      // 1. เช็กก่อนว่าเป็นเบี้ยที่อยู่บนกระดาน (ไม่ใช่ในราง)
-      const board = tileEl.closest('.board, #board, .grid-board, [id*="board"]');
-      const rack = tileEl.closest('.rack, #rack, [id*="rack"]');
-      if (rack) return;
-
-      // 2. ลองเรียกฟังก์ชันคืนเบี้ยของตัวเกมเดิมถ้ามี หรือส่งดับเบิ้ลคลิก/คลิกซ้ำ
+    function sendTileBackToRack(cell) {
+      if (!cell) return;
       try {
-        const cell = tileEl.closest('[data-r][data-c], [data-row][data-col], .board-cell, .cell') || tileEl;
         const r = cell.getAttribute('data-r') || cell.getAttribute('data-row');
         const c = cell.getAttribute('data-c') || cell.getAttribute('data-col');
 
-        // คืนผ่านฟังก์ชันดึงเบี้ยทีละตัวถ้ามีในเกม
+        // 1. เรียกฟังก์ชันคืนเบี้ยทีละตัวของเกม (ถ้ามี)
         if (typeof returnTileFromBoard === 'function' && r !== null && c !== null) {
           returnTileFromBoard(Number(r), Number(c));
           return;
@@ -13071,37 +13068,37 @@ window.addEventListener('DOMContentLoaded', () => {
           return;
         }
 
-        // หรือจำลองการลากจากช่องกระดานกลับไปที่ราง (Drag & Drop)
-        const rackTarget = document.querySelector('#rack, .rack, [id*="rack"]');
-        if (rackTarget) {
+        // 2. กดดับเบิ้ลคลิก/จำลองคืนเบี้ยไปที่ช่องว่างในราง
+        const rackSlot = document.querySelector('#rack .empty, .rack .empty, #rack [draggable="false"], #rack, .rack');
+        const tile = cell.querySelector('.tile, [draggable="true"]') || cell;
+        if (rackSlot) {
           const dt = new DataTransfer();
-          tileEl.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: dt }));
-          rackTarget.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
-          rackTarget.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
-          tileEl.dispatchEvent(new DragEvent('dragend', { bubbles: true, cancelable: true, dataTransfer: dt }));
+          tile.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: dt }));
+          rackSlot.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+          rackSlot.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+          tile.dispatchEvent(new DragEvent('dragend', { bubbles: true, cancelable: true, dataTransfer: dt }));
         }
-      } catch (e) {}
+      } catch (err) {}
     }
 
+    // ดักจังหวะ "ดับเบิ้ลคลิก" (กด 2 ครั้งติดกันภายใน 0.4 วินาที) บนช่องกระดานที่มีเบี้ย
     document.addEventListener('click', function (e) {
-      const target = e.target;
-      if (!target || !target.closest) return;
-
-      // ตรวจจับเบี้ยที่วางอยู่บนกระดาน
-      const tileOnBoard = target.closest('.board-cell .tile, .cell .tile, .placed-tile, [data-r][data-c] [draggable="true"], [data-row][data-col] [draggable="true"]');
-      if (!tileOnBoard) return;
+      const cell = getBoardCell(e.target);
+      if (!cell) return;
+      // ข้ามถ้าอยู่ในราง
+      if (cell.closest('#rack, .rack, [id*="rack"]')) return;
 
       const now = Date.now();
-      if (lastTapTile === tileOnBoard && (now - lastTapTime) <= 380) {
-        // ดับเบิ้ลคลิก (แตะ 2 ครั้งติดกัน) -> ส่งเบี้ยคืนแป้น
-        lastTapTile = null;
+      if (lastTapEl === cell && (now - lastTapTime) <= 400) {
+        // กดครั้งที่ 2 แบบ 2 ครั้งติดกัน (ดับเบิ้ลคลิก) -> ส่งเบี้ยคืนแป้น
+        lastTapEl = null;
         lastTapTime = 0;
         e.preventDefault();
         e.stopPropagation();
-        returnTileToRack(tileOnBoard);
+        sendTileBackToRack(cell);
       } else {
-        // กดครั้งที่ 1: จำตัวเบี้ยและเวลาไว้
-        lastTapTile = tileOnBoard;
+        // จำตำแหน่งและเวลาที่กดครั้งล่าสุด (ไม่รบกวนการยกเบี้ย/วางเบี้ยปกติของเกม)
+        lastTapEl = cell;
         lastTapTime = now;
       }
     }, true);
