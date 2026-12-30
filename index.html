@@ -11594,7 +11594,7 @@ window.addEventListener('DOMContentLoaded', () => {
       const newPass = passInput.value.trim();
       if (!newPass) return;
 
-      const modalCard = passInput.closest('div[style*="border"]') || document;
+      const modalCard = document;
       const userLine = Array.from(modalCard.querySelectorAll('div,p,span')).find(function (el) {
         return (el.textContent || '').trim().startsWith('Username:');
       });
@@ -11660,7 +11660,7 @@ window.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('input', function (e) {
       const el = e.target;
       if (el && el.id === 'kmModalPassInput') {
-        const modalCard = el.closest('div[style*="border"]') || document;
+        const modalCard = document;
         const userLine = Array.from(modalCard.querySelectorAll('div,p,span')).find(function (node) {
           return (node.textContent || '').trim().startsWith('Username:');
         });
