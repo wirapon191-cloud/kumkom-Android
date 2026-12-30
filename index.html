@@ -4981,7 +4981,7 @@ window.openCloudHistoryModal = async function() {
     ? `
       <div style="margin-top:10px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.2);">
         <div style="font-size:0.8rem;font-weight:800;color:#86efac;margin-bottom:6px;">📝 คำศัพท์ที่กดยืนยันทั้งหมด (ล่าสุดอยู่บน) — ${allWordsList.length} รายการ</div>
-        <div style="display:flex;flex-direction:column;gap:4px;max-height:280px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;">
+        <div style="display:flex;flex-direction:column;gap:4px;max-height:55dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;">
           ${allWordsList.slice(0, 60).map((item) => `
             <div style="background:rgba(34,197,94,0.08);border:1px solid rgba(134,239,172,0.28);border-radius:7px;padding:5px 8px;font-size:0.74rem;display:flex;justify-content:space-between;align-items:center;gap:6px;">
               <div>
@@ -5001,7 +5001,7 @@ window.openCloudHistoryModal = async function() {
     ? `
       <div style="margin-top:10px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.2);">
         <div style="font-size:0.8rem;font-weight:800;color:#fde047;margin-bottom:6px;">🧠 บันทึกเทคนิคการลงล่าสุด (Real-Time) — ${tacticsList.length} รายการ</div>
-        <div style="display:flex;flex-direction:column;gap:5px;max-height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;">
+        <div style="display:flex;flex-direction:column;gap:5px;max-height:55dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;">
           ${tacticsList.slice(0, 20).map((t, idx) => `
             <div onclick="window.openCloudTacticDetail(${idx})" style="background:rgba(245,158,11,0.08);border:1px solid rgba(250,204,21,0.3);border-radius:8px;padding:6px 8px;font-size:0.74rem;cursor:pointer;" title="กดเพื่อดูรายละเอียดทั้งหมด">
               <div style="display:flex;justify-content:space-between;color:#fde68a;font-weight:800;">
@@ -5026,7 +5026,7 @@ window.openCloudHistoryModal = async function() {
     <div style="font-size:0.78rem;color:#86efac;margin-bottom:8px;margin-top:10px;">
       พบประวัติการแข่งขันออนไลน์ทั้งหมด <b>${matches.length} แมตช์</b> (เรียงจากล่าสุด) • AI เรียนรู้คำทำแต้มสูงแล้ว <b>${typeof aiLearningMemory !== 'undefined' ? aiLearningMemory.highScoringWords.size : 0} คำ</b>
     </div>
-    <div style="display:flex;flex-direction:column;gap:6px;max-height:480px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;">
+    <div style="display:flex;flex-direction:column;gap:6px;max-height:68dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;">
       ${matches.slice(0, 30).map((m, idx) => {
         const wordsPreview = (m.historyCompact || [])
           .filter((h) => h.pts > 0)
