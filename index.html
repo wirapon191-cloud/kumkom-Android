@@ -11624,5 +11624,73 @@ window.addEventListener('DOMContentLoaded', () => {
     }, true);
   })();
 </script>
+<script id="kmFixPassDisplaySyncScript">
+  (function () {
+    const PROFILE_KEY = 'kumkom_member_profiles_v1';
+
+    function loadProfiles() {
+      try {
+        return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function savePass(username, pass) {
+      if (!username) return;
+      const p = loadProfiles();
+      p[username] = Object.assign({}, p[username] || {}, { password: pass });
+      try {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+      } catch (e) {}
+      // เก็บสำรองไว้ใน window เพื่อให้หน้าจัดการสมาชิกเห็นทันทีแม้ในโหมด Incognito
+      window.__kmMemPassCache = window.__kmMemPassCache || {};
+      window.__kmMemPassCache[username] = pass;
+    }
+
+    function getPass(username) {
+      if (window.__kmMemPassCache && window.__kmMemPassCache[username]) {
+        return window.__kmMemPassCache[username];
+      }
+      const p = loadProfiles();
+      return (p[username] && p[username].password) ? p[username].password : '';
+    }
+
+    // ดักจับการพิมพ์ในช่องรหัสผ่านของหน้าต่าง "ข้อมูลสมาชิก" ให้เซฟทันทีทุกตัวอักษร
+    document.addEventListener('input', function (e) {
+      const el = e.target;
+      if (el && el.id === 'kmModalPassInput') {
+        const modalCard = el.closest('div[style*="border"]') || document;
+        const userLine = Array.from(modalCard.querySelectorAll('div,p,span')).find(function (node) {
+          return (node.textContent || '').trim().startsWith('Username:');
+        });
+        if (userLine) {
+          const u = userLine.textContent.replace('Username:', '').trim();
+          savePass(u, el.value.trim());
+        }
+      }
+    }, true);
+
+    // อัปเดตแถวสมาชิกด้านนอกให้ตรงกับรหัสผ่านล่าสุดทุก 300ms
+    setInterval(function () {
+      const rows = document.querySelectorAll('[data-km-member-row]');
+      rows.forEach(function (row) {
+        const text = (row.textContent || '').trim();
+        const match = text.match(/([A-Za-z0-9_]+)\s*•\s*หมดอายุ:/);
+        if (!match) return;
+        const u = match[1].trim();
+        const pass = getPass(u);
+
+        const badge = row.querySelector('.km-row-pass-badge');
+        if (badge && pass) {
+          const targetHtml = '<span>🔑 รหัสผ่าน: <b style="color:#fde047;">' + pass + '</b></span>';
+          if (badge.innerHTML !== targetHtml) {
+            badge.innerHTML = targetHtml;
+          }
+        }
+      });
+    }, 300);
+  })();
+</script>
 </body>
 </html>
