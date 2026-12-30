@@ -670,8 +670,7 @@
 
   .solver-panel {
     display: none;
-    max-height: 160px;
-    overflow-y: auto;
+    overflow-y:visible;
     background: #071912;
     border: 1px solid rgba(125, 211, 252, 0.4);
     border-radius: 8px;
@@ -3933,7 +3932,7 @@ answerQuestion(rawQuestion) {
           ${report.suggestedNewAiTypes.map((x) => `<li>${x}</li>`).join('')}
         </ul>
         <div style="font-size:0.78rem;font-weight:800;color:#86efac;margin-bottom:4px;">🧩 โมดูล AI ที่ตรวจพบทั้งหมด (${report.discovery.activeModules}/${report.discovery.totalModulesFound} ตัว)</div>
-        <div style="max-height:170px;overflow-y:auto;background:rgba(0,0,0,0.28);border-radius:8px;">
+        <div style="overflow-y:visible;background:rgba(0,0,0,0.28);border-radius:8px;">
           ${moduleRowsHtml}
         </div>
         <div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.22);">
@@ -3946,7 +3945,7 @@ answerQuestion(rawQuestion) {
             <button type="button" onclick="document.getElementById('aiAdvisorChatInput').value='จุดร้อน';window.aiMetaAdvisor.handleChatSubmit();" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:2px 8px;color:#fda4af;font-size:0.68rem;cursor:pointer;">จุดร้อน</button>
             <button type="button" onclick="document.getElementById('aiAdvisorChatInput').value='พจนานุกรม';window.aiMetaAdvisor.handleChatSubmit();" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:2px 8px;color:#fde047;font-size:0.68rem;cursor:pointer;">พจนานุกรม</button>
           </div>
-          <div id="aiAdvisorChatLog" style="max-height:140px;overflow-y:auto;background:rgba(0,0,0,0.34);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px;margin-bottom:6px;">
+          <div id="aiAdvisorChatLog" style="overflow-y:visible;background:rgba(0,0,0,0.34);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px;margin-bottom:6px;">
             <div style="font-size:0.72rem;color:#a6c4b6;">สวัสดีครับ! ถามผมได้ทุกเรื่องในโปรแกรม เช่น สถิติ, เบี้ยในถุง, สไตล์การเล่น, น้ำหนัก AI, จุดร้อน, พจนานุกรม หรือกดปุ่มลัดด้านบนได้เลยครับ</div>
           </div>
           <div style="display:flex;gap:6px;">
@@ -5024,7 +5023,6 @@ window.openCloudHistoryModal = async function() {
 
   bodyEl.innerHTML = `
     ${dictManageHtml}
-    ${allWordsHtml}
     <div style="font-size:0.78rem;color:#86efac;margin-bottom:8px;margin-top:10px;">
       พบประวัติการแข่งขันออนไลน์ทั้งหมด <b>${matches.length} แมตช์</b> (เรียงจากล่าสุด) • AI เรียนรู้คำทำแต้มสูงแล้ว <b>${typeof aiLearningMemory !== 'undefined' ? aiLearningMemory.highScoringWords.size : 0} คำ</b>
     </div>
@@ -5047,6 +5045,7 @@ window.openCloudHistoryModal = async function() {
       }).join('')}
     </div>
     ${tacticsHtml}
+    ${allWordsHtml}
   `;
 };
   
@@ -12800,13 +12799,21 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 </style>
 <style id="kmFillCloudModalContentStyle">
-  /* ปลดล็อก max-height ของกล่องรายการคำศัพท์ / แมตช์ / เทคนิค ให้แสดงข้อมูลเต็มพื้นที่ว่าง */
-  #cloudHistoryModal .modal-body div[style*="max-height"],
-  #cloudHistoryModal .modal-body div[style*="overflow-y:auto"],
-  #cloudHistoryModal .modal-body div[style*="overflow-y: auto"] {
+  #cloudHistoryModal.open .modal-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 6px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  #cloudHistoryModal.open .modal-body div[style*="max-height"] {
     max-height: none !important;
     height: auto !important;
-    overflow-y: visible !important;
+  }
+  #cloudHistoryModal.open .modal-footer-row {
+    margin-top: 4px !important;
+    padding: 6px 0 4px !important;
   }
 </style>
 </body>
