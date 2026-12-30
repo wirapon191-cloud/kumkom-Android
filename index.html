@@ -12990,5 +12990,57 @@ window.addEventListener('DOMContentLoaded', () => {
     setInterval(injectMiniBoardCloseBtn, 500);
   })();
 </script>
+<script id="kmFixRulesModalScript">
+  (function () {
+    function fixRulesModal() {
+      const headers = Array.from(document.querySelectorAll('div,span,p,li,h2,h3,h4')).filter(function (el) {
+        if (el.children.length !== 0) return false;
+        const t = el.textContent || '';
+        return t.includes('กฎหนึ่งคำหนึ่งแนว') || t.includes('กติกาการแทนที่ตัวอักษรเก่า') || t.includes('กติกา & แก้บิงโก');
+      });
+
+      headers.forEach(function (h) {
+        if (h.closest && h.closest('button')) return;
+        let el = h.parentElement;
+        while (el && el !== document.body && el !== document.documentElement) {
+          const st = getComputedStyle(el);
+          if (st.position === 'fixed' || st.position === 'absolute') {
+            if (st.display !== 'none' && st.visibility !== 'hidden') {
+              el.style.setProperty('position', 'fixed', 'important');
+              el.style.setProperty('inset', '0', 'important');
+              el.style.setProperty('width', '100vw', 'important');
+              el.style.setProperty('height', '100vh', 'important');
+              el.style.setProperty('height', '100dvh', 'important');
+              el.style.setProperty('display', 'flex', 'important');
+              el.style.setProperty('flex-direction', 'column', 'important');
+              el.style.setProperty('align-items', 'center', 'important');
+              el.style.setProperty('justify-content', 'flex-start', 'important');
+              el.style.setProperty('overflow-y', 'auto', 'important');
+              el.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
+              el.style.setProperty('padding', '16px 10px 28px', 'important');
+              el.style.setProperty('box-sizing', 'border-box', 'important');
+              el.style.setProperty('background-color', 'rgba(0, 0, 0, 0.85)', 'important');
+              el.style.setProperty('z-index', '999999', 'important');
+
+              const card = el.firstElementChild;
+              if (card) {
+                card.style.setProperty('max-height', 'none', 'important');
+                card.style.setProperty('margin', '0 auto', 'important');
+              }
+            }
+            break;
+          }
+          el = el.parentElement;
+        }
+      });
+    }
+
+    document.addEventListener('click', function () {
+      setTimeout(fixRulesModal, 60);
+      setTimeout(fixRulesModal, 250);
+    }, true);
+    window.addEventListener('resize', fixRulesModal);
+  })();
+</script>
 </body>
 </html>
