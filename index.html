@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>คำคม</title>
+<title>คำคม • เกมต่อคำศัพท์ภาษาไทย</title>
 <link rel="icon" type="image/png" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1644,6 +1644,20 @@ body.theme-christmas .board-cell.cell-tw {
     font-size: 0.9rem !important;
   }
 </style>
+<style id="kmHideAddRemoveWordBtnsStyle">
+  /* ซ่อนปุ่ม + เพิ่มคำ และ 🚫 ลบคำ ในหน้าประวัติการเล่นออนไลน์ */
+  button[onclick*="addCustomDictWord"],
+  button[onclick*="removeCustomDictWord"],
+  button[onclick*="addOnlineWord"],
+  button[onclick*="removeOnlineWord"] {
+    display: none !important;
+  }
+</style>
+  <meta name="description" content="คำคม กติกาตามศิลปหัตถกรรมนักเรียน แข่งกับ AI หรือเล่น 2 เครื่อง ฝึกสมอง ประลองคำศัพท์ภาษาไทยไปกับเกมกระดานคำคมรูปแบบดิจิทัลที่ครบเครื่องที่สุด" />
+  <meta property="og:title" content="คำคม • เกมต่อคำศัพท์ภาษาไทย" />
+  <meta property="og:description" content="คำคม กติกาตามศิลปหัตถกรรมนักเรียน แข่งกับ AI หรือเล่น 2 เครื่อง ฝึกสมอง ประลองคำศัพท์ภาษาไทยไปกับเกมกระดานคำคมรูปแบบดิจิทัลที่ครบเครื่องที่สุด" />
+  <meta name="twitter:title" content="คำคม • เกมต่อคำศัพท์ภาษาไทย" />
+  <meta name="twitter:description" content="คำคม กติกาตามศิลปหัตถกรรมนักเรียน แข่งกับ AI หรือเล่น 2 เครื่อง ฝึกสมอง ประลองคำศัพท์ภาษาไทยไปกับเกมกระดานคำคมรูปแบบดิจิทัลที่ครบเครื่องที่สุด" />
 </head>
 <body>
   <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
@@ -12066,6 +12080,20 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     setInterval(injectRenewButtons, 700);
+  })();
+</script>
+<script id="kmHideAddRemoveWordBtnsScript">
+  (function () {
+    function hideBtns() {
+      document.querySelectorAll('button').forEach(function (btn) {
+        const t = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+        if (t === '+ เพิ่มคำ' || t === 'เพิ่มคำ' || t === '🚫 ลบคำ' || t === 'ลบคำ') {
+          btn.style.setProperty('display', 'none', 'important');
+        }
+      });
+    }
+    setInterval(hideBtns, 400);
+    window.addEventListener('load', hideBtns);
   })();
 </script>
 </body>
