@@ -12887,5 +12887,58 @@ window.addEventListener('DOMContentLoaded', () => {
     setInterval(tuneAiCouncil, 3000);
   })();
 </script>
+<script id="kmFixAddDelWordModalScript">
+  (function () {
+    function bringWordModalToFront() {
+      const candidates = Array.from(document.querySelectorAll('div,span,h2,h3,h4')).filter(function (el) {
+        if (el.children.length !== 0) return false;
+        const t = (el.textContent || '').trim();
+        return t.includes('เพิ่ม-ลบคำศัพท์') || t.includes('จัดการคลังคำศัพท์') || t.includes('เพิ่มคำศัพท์') || t.includes('ลบคำศัพท์');
+      });
+
+      candidates.forEach(function (node) {
+        if (node.closest && node.closest('button')) return;
+        let el = node.parentElement;
+        while (el && el !== document.body && el !== document.documentElement) {
+          const st = getComputedStyle(el);
+          if (st.position === 'fixed' || st.position === 'absolute') {
+            el.classList.add('open', 'show');
+            el.style.setProperty('display', 'flex', 'important');
+            el.style.setProperty('visibility', 'visible', 'important');
+            el.style.setProperty('opacity', '1', 'important');
+            el.style.setProperty('position', 'fixed', 'important');
+            el.style.setProperty('inset', '0', 'important');
+            el.style.setProperty('width', '100vw', 'important');
+            el.style.setProperty('height', '100vh', 'important');
+            el.style.setProperty('height', '100dvh', 'important');
+            el.style.setProperty('align-items', 'flex-start', 'important');
+            el.style.setProperty('justify-content', 'center', 'important');
+            el.style.setProperty('overflow-y', 'auto', 'important');
+            el.style.setProperty('padding', '16px 10px 28px', 'important');
+            el.style.setProperty('box-sizing', 'border-box', 'important');
+            el.style.setProperty('background-color', 'rgba(0, 0, 0, 0.85)', 'important');
+            el.style.setProperty('z-index', '999999', 'important');
+            el.style.setProperty('pointer-events', 'auto', 'important');
+            if (el.parentElement !== document.body) {
+              document.body.appendChild(el);
+            }
+            break;
+          }
+          el = el.parentElement;
+        }
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn) return;
+      const t = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+      if (t.includes('เพิ่ม-ลบคำศัพท์')) {
+        setTimeout(bringWordModalToFront, 50);
+        setTimeout(bringWordModalToFront, 200);
+      }
+    }, true);
+  })();
+</script>
 </body>
 </html>
