@@ -12817,5 +12817,74 @@ window.addEventListener('DOMContentLoaded', () => {
     border-top: 1px solid rgba(244, 178, 67, 0.25) !important;
   }
 </style>
+<style id="kmAutoTopCloseBtnStyle">
+  .modal-card {
+    position: relative !important;
+  }
+  .km-auto-top-close-btn {
+    position: absolute !important;
+    top: 10px !important;
+    right: 10px !important;
+    z-index: 50 !important;
+    background: #be123c !important;
+    border: 1px solid #fda4af !important;
+    color: #fff !important;
+    border-radius: 999px !important;
+    padding: 4px 10px !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+  }
+  .km-auto-top-close-btn:active {
+    transform: scale(0.95);
+  }
+  .modal-card .modal-title {
+    padding-right: 68px !important;
+  }
+</style>
+<script id="kmAutoTopCloseBtnScript">
+  (function () {
+    function injectTopCloseButtons() {
+      var cards = document.querySelectorAll('.modal-backdrop .modal-card');
+      cards.forEach(function (card) {
+        var backdrop = card.closest('.modal-backdrop');
+        if (!backdrop) return;
+        // ข้ามหน้าต่างประวัติออนไลน์เพราะมีปุ่ม × ปิด อยู่แล้ว
+        if (backdrop.id === 'cloudHistoryModal') return;
+        if (card.querySelector('.km-auto-top-close-btn')) return;
+
+        var title = card.querySelector('.modal-title');
+        if (title && title.querySelector('button')) return;
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'km-auto-top-close-btn';
+        btn.textContent = '× ปิด';
+        btn.onclick = function (e) {
+          e.stopPropagation();
+          var ackBtn = card.querySelector('.modal-ack-btn, [id*="close"][id*="Btn" i], [id*="Close"][id*="Btn" i]');
+          if (ackBtn && typeof ackBtn.click === 'function') {
+            ackBtn.click();
+          } else {
+            backdrop.classList.remove('open');
+          }
+        };
+        card.appendChild(btn);
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', injectTopCloseButtons);
+    } else {
+      injectTopCloseButtons();
+    }
+    document.addEventListener('click', function () {
+      setTimeout(injectTopCloseButtons, 30);
+    }, true);
+  })();
+</script>
 </body>
 </html>
