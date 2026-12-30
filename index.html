@@ -13052,36 +13052,6 @@ window.addEventListener('DOMContentLoaded', () => {
       return el.closest('[data-r][data-c], [data-row][data-col], .board-cell, .cell');
     }
 
-    function sendTileBackToRack(cell) {
-      if (!cell) return;
-      try {
-        const r = cell.getAttribute('data-r') || cell.getAttribute('data-row');
-        const c = cell.getAttribute('data-c') || cell.getAttribute('data-col');
-
-        // 1. เรียกฟังก์ชันคืนเบี้ยทีละตัวของเกม (ถ้ามี)
-        if (typeof returnTileFromBoard === 'function' && r !== null && c !== null) {
-          returnTileFromBoard(Number(r), Number(c));
-          return;
-        }
-        if (typeof recallTile === 'function' && r !== null && c !== null) {
-          recallTile(Number(r), Number(c));
-          return;
-        }
-
-        // 2. กดดับเบิ้ลคลิก/จำลองคืนเบี้ยไปที่ช่องว่างในราง
-        const rackSlot = document.querySelector('#rack .empty, .rack .empty, #rack [draggable="false"], #rack, .rack');
-        const tile = cell.querySelector('.tile, [draggable="true"]') || cell;
-        if (rackSlot) {
-          const dt = new DataTransfer();
-          tile.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: dt }));
-          rackSlot.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
-          rackSlot.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
-          tile.dispatchEvent(new DragEvent('dragend', { bubbles: true, cancelable: true, dataTransfer: dt }));
-        }
-      } catch (err) {}
-    }
-
-    // ดักจังหวะ "ดับเบิ้ลคลิก" (กด 2 ครั้งติดกันภายใน 0.4 วินาที) บนช่องกระดานที่มีเบี้ย
     document.addEventListener('click', function (e) {
       const cell = getBoardCell(e.target);
       if (!cell) return;
@@ -13090,12 +13060,17 @@ window.addEventListener('DOMContentLoaded', () => {
 
       const now = Date.now();
       if (lastTapEl === cell && (now - lastTapTime) <= 400) {
-        // กดครั้งที่ 2 แบบ 2 ครั้งติดกัน (ดับเบิ้ลคลิก) -> ส่งเบี้ยคืนแป้น
+        // กดครั้งที่ 2 แบบ 2 ครั้งติดกัน (ดับเบิ้ลคลิก) -> เรียก recallTempTiles() คืนเบี้ยลงแป้นทันที
         lastTapEl = null;
         lastTapTime = 0;
         e.preventDefault();
         e.stopPropagation();
-        sendTileBackToRack(cell);
+        if (typeof recallTempTiles === 'function') {
+          recallTempTiles();
+        } else {
+          const btn = document.querySelector('.btn-recall');
+          if (btn) btn.click();
+        }
       } else {
         // จำตำแหน่งและเวลาที่กดครั้งล่าสุด (ไม่รบกวนการยกเบี้ย/วางเบี้ยปกติของเกม)
         lastTapEl = cell;
