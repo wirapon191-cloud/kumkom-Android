@@ -5735,7 +5735,7 @@ function toggleTimerMode() {
     playTone(680, 0.05);
     showToast(`สลับเป็นโหมด "ใช้เวลา" (คุณเหลือ ${formatTimerClock(state.humanTimeLeft)} • อีกฝ่ายเหลือ ${formatTimerClock(state.aiTimeLeft)})`);
   }
-  if (state.mp.active && state.mp.role === 'host') {
+  if (!state.mp.active || state.mp.role === 'host') {
     sendMultiplayerStateSync({ actionType: 'timer_mode' });
   }
 }
@@ -5814,7 +5814,7 @@ function handleTimeExpired(expiredSide) {
   if (typeof window.saveCompletedMatchToCloud === 'function') {
     window.saveCompletedMatchToCloud();
   }
-  if (state.mp.active && state.mp.role === 'host') {
+  if (!state.mp.active || state.mp.role === 'host') {
     sendMultiplayerStateSync({ actionType: 'game_over' });
   }
   return true;
@@ -10739,7 +10739,7 @@ function renderMultiplayerModalContent() {
     return;
   }
 
-  if (state.mp.active && state.mp.role === 'host') {
+  if (!state.mp.active || state.mp.role === 'host') {
     bodyEl.innerHTML = `
       <div style="background:rgba(168,85,247,0.16);border:1.5px solid #c084fc;border-radius:10px;padding:12px;text-align:center;">
         <div style="font-size:0.86rem;color:#e9d5ff;margin-bottom:6px;">ให้เครื่องที่ 2 (ผู้เล่น 2) กดเข้าร่วมด้วยรหัสนี้:</div>
