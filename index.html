@@ -12699,95 +12699,7 @@ window.addEventListener('DOMContentLoaded', () => {
   })();
 </script>
 
-<script id="kmOnlineMatchDetailScript">
-  (function () {
-    function findModalOverlayByKeyword(keyword) {
-      const headers = Array.from(document.querySelectorAll('div,span,h2,h3,h4')).filter(function (el) {
-        return el.children.length === 0 && (el.textContent || '').includes(keyword);
-      });
-      const results = [];
-      headers.forEach(function (h) {
-        let el = h.parentElement;
-        while (el && el !== document.body && el !== document.documentElement) {
-          const st = getComputedStyle(el);
-          if (st.position === 'fixed' || st.position === 'absolute') {
-            if (!results.includes(el)) results.push(el);
-            break;
-          }
-          el = el.parentElement;
-        }
-      });
-      return results;
-    }
 
-    function promoteOverlay(keyword, zIndex, fixTopCut) {
-      const overlays = findModalOverlayByKeyword(keyword);
-      overlays.forEach(function (el) {
-        // เช็กก่อนว่าหน้าต่างนี้ "เปิดอยู่จริง" หรือไม่ (ถ้าเกมปิดไปแล้ว เช่น display: none หรือไม่มีคลาส open ห้ามไปบังคับเปิดกลับมา!)
-        if (el.dataset.kmForceClosed === '1') return;
-        const st = getComputedStyle(el);
-        if (st.display === 'none' || st.visibility === 'hidden') return;
-
-        if (el.parentElement !== document.body) {
-          document.body.appendChild(el);
-        }
-        el.style.setProperty('position', 'fixed', 'important');
-        el.style.setProperty('inset', '0', 'important');
-        el.style.setProperty('width', '100vw', 'important');
-        el.style.setProperty('height', '100vh', 'important');
-        el.style.setProperty('height', '100dvh', 'important');
-        el.style.setProperty('z-index', String(zIndex), 'important');
-        el.style.setProperty('opacity', '1', 'important');
-        el.style.setProperty('pointer-events', 'auto', 'important');
-
-        if (fixTopCut) {
-          el.style.setProperty('flex-direction', 'column', 'important');
-          el.style.setProperty('align-items', 'center', 'important');
-          el.style.setProperty('justify-content', 'flex-start', 'important');
-          el.style.setProperty('overflow-y', 'auto', 'important');
-          el.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
-          el.style.setProperty('padding', '16px 10px 28px', 'important');
-          el.style.setProperty('box-sizing', 'border-box', 'important');
-          el.style.setProperty('background-color', 'rgba(0, 0, 0, 0.85)', 'important');
-          // ใช้ inline display เฉพาะตอนที่มันเปิดอยู่เท่านั้น
-          el.style.display = 'flex';
-
-          const card = el.firstElementChild;
-          if (card) {
-            card.style.setProperty('max-height', 'none', 'important');
-            card.style.setProperty('margin', '0 auto', 'important');
-          }
-        }
-      });
-    }
-
-    function syncModalLayers() {
-      promoteOverlay('ประวัติออนไลน์ (', 2000000, false);
-      promoteOverlay('ภาพกระดานตอนลงคำ', 3000000, true);
-    }
-
-    // ดักการกดปุ่ม "ปิด" ในหน้าต่างรายละเอียดตา / มินิกระดาน ให้ปิดได้ทันที 100%
-    document.addEventListener('click', function (e) {
-      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
-      if (btn && (btn.textContent || '').trim() === 'ปิด') {
-        let el = btn.parentElement;
-        while (el && el !== document.body) {
-          const st = getComputedStyle(el);
-          if (st.position === 'fixed' || st.position === 'absolute') {
-            el.classList.remove('open', 'show', 'active');
-            el.style.display = 'none';
-            break;
-          }
-          el = el.parentElement;
-        }
-        return;
-      }
-
-      setTimeout(syncModalLayers, 60);
-      setTimeout(syncModalLayers, 250);
-    }, true);
-  })();
-</script>
 <script id="kmAddProFeature2PScript">
   (function () {
     function addTwoPlayerBenefit() {
@@ -12937,6 +12849,93 @@ window.addEventListener('DOMContentLoaded', () => {
         setTimeout(bringWordModalToFront, 50);
         setTimeout(bringWordModalToFront, 200);
       }
+    }, true);
+  })();
+</script>
+<script id="kmOnlineMatchDetailScript">
+  (function () {
+    function findModalOverlayByKeyword(keyword) {
+      const headers = Array.from(document.querySelectorAll('div,span,h2,h3,h4')).filter(function (el) {
+        return el.children.length === 0 && (el.textContent || '').includes(keyword);
+      });
+      const results = [];
+      headers.forEach(function (h) {
+        let el = h.parentElement;
+        while (el && el !== document.body && el !== document.documentElement) {
+          const st = getComputedStyle(el);
+          if (st.position === 'fixed' || st.position === 'absolute') {
+            if (!results.includes(el)) results.push(el);
+            break;
+          }
+          el = el.parentElement;
+        }
+      });
+      return results;
+    }
+
+    function promoteOverlay(keyword, zIndex, fixTopCut) {
+      const overlays = findModalOverlayByKeyword(keyword);
+      overlays.forEach(function (el) {
+        // ลบ inline display ที่อาจค้างอยู่เพื่อให้เกมเปิดได้ทุกครั้ง
+        const st = getComputedStyle(el);
+        const isOpen = el.classList.contains('open') || el.classList.contains('show') || el.classList.contains('active') || st.display !== 'none';
+        if (!isOpen) return;
+
+        el.style.removeProperty('display');
+        if (el.parentElement !== document.body) {
+          document.body.appendChild(el);
+        }
+        el.style.setProperty('position', 'fixed', 'important');
+        el.style.setProperty('inset', '0', 'important');
+        el.style.setProperty('width', '100vw', 'important');
+        el.style.setProperty('height', '100vh', 'important');
+        el.style.setProperty('height', '100dvh', 'important');
+        el.style.setProperty('z-index', String(zIndex), 'important');
+        el.style.setProperty('opacity', '1', 'important');
+        el.style.setProperty('pointer-events', 'auto', 'important');
+
+        if (fixTopCut) {
+          el.style.setProperty('flex-direction', 'column', 'important');
+          el.style.setProperty('align-items', 'center', 'important');
+          el.style.setProperty('justify-content', 'flex-start', 'important');
+          el.style.setProperty('overflow-y', 'auto', 'important');
+          el.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
+          el.style.setProperty('padding', '16px 10px 28px', 'important');
+          el.style.setProperty('box-sizing', 'border-box', 'important');
+          el.style.setProperty('background-color', 'rgba(0, 0, 0, 0.85)', 'important');
+
+          const card = el.firstElementChild;
+          if (card) {
+            card.style.setProperty('max-height', 'none', 'important');
+            card.style.setProperty('margin', '0 auto', 'important');
+          }
+        }
+      });
+    }
+
+    function syncModalLayers() {
+      promoteOverlay('ประวัติออนไลน์ (', 2000000, false);
+      promoteOverlay('ภาพกระดานตอนลงคำ', 3000000, true);
+    }
+
+    document.addEventListener('click', function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (btn && (btn.textContent || '').trim() === 'ปิด') {
+        let el = btn.parentElement;
+        while (el && el !== document.body) {
+          const st = getComputedStyle(el);
+          if (st.position === 'fixed' || st.position === 'absolute') {
+            el.classList.remove('open', 'show', 'active');
+            el.style.removeProperty('display');
+            break;
+          }
+          el = el.parentElement;
+        }
+        return;
+      }
+
+      setTimeout(syncModalLayers, 60);
+      setTimeout(syncModalLayers, 250);
     }, true);
   })();
 </script>
