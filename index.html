@@ -12034,7 +12034,23 @@ window.addEventListener('DOMContentLoaded', () => {
             return;
           }
           try {
-            const newExpireAt = days > 0 ? Date.now() + days * 24 * 60 * 60 * 1000 : 0;
+            let baseTime = Date.now();
+            try {
+              const curSnap = await window.__kmCloud.getDoc ? await window.__kmCloud.getDoc(window.__kmCloud.doc(window.__kmCloud.db, 'artifacts', window.__kmCloud.appId, 'public', 'data', 'members', username)) : null;
+              if (curSnap && curSnap.exists && curSnap.exists()) {
+                const curExp = Number((curSnap.data() || {}).expireAt || 0);
+                if (curExp > baseTime) baseTime = curExp;
+              }
+            } catch (e) {}
+            if (baseTime === Date.now()) {
+              const mRow = Array.from(document.querySelectorAll('div')).find(el => (el.textContent || '').includes(username + ' • หมดอายุ:'));
+              const dm = mRow ? (mRow.textContent || '').match(/หมดอายุ:\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/) : null;
+              if (dm) {
+                const dObj = new Date(Number(dm[3]) - 543, Number(dm[2]) - 1, Number(dm[1]));
+                if (dObj.getTime() > baseTime) baseTime = dObj.getTime();
+              }
+            }
+            const newExpireAt = days > 0 ? baseTime + days * 24 * 60 * 60 * 1000 : 0;
             const ref = window.__kmCloud.doc(window.__kmCloud.db, 'artifacts', window.__kmCloud.appId, 'public', 'data', 'members', username);
             await window.__kmCloud.setDoc(ref, {
               expireAt: newExpireAt,
@@ -12043,7 +12059,15 @@ window.addEventListener('DOMContentLoaded', () => {
 
             overlay.remove();
             const label = days > 0 ? (days + ' วัน') : 'ถาวร';
-            showRenewToast('✅ ต่ออายุ ' + username + ' (' + label + ') เรียบร้อย!', false);
+            const newExpText = newExpireAt > 0
+              ? (new Date(newExpireAt).getDate() + '/' + (new Date(newExpireAt).getMonth() + 1) + '/' + (new Date(newExpireAt).getFullYear() + 543))
+              : 'ถาวร';
+            document.querySelectorAll('div,span').forEach(function (el) {
+              if (el.children.length === 0 && (el.textContent || '').includes(username) && (el.textContent || '').includes('หมดอายุ:')) {
+                el.textContent = username + ' • หมดอายุ: ' + newExpText;
+              }
+            });
+            showRenewToast('✅ ต่ออายุ ' + username + ' เป็น ' + newExpText + ' แล้ว!', false);
           } catch (err) {
             console.error('Renew error:', err);
             showRenewToast('❌ ต่ออายุไม่สำเร็จ: ' + (err.message || err), true);
