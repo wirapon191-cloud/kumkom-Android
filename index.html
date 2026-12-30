@@ -13079,5 +13079,35 @@ window.addEventListener('DOMContentLoaded', () => {
     }, true);
   })();
 </script>
+<style id="kmRestoreExpandMenuBtnStyle">
+  button:has(*):not(.btn-recall),
+  .btn-expand-menu,
+  .toggle-menu-btn,
+  .menu-toggle-btn {
+    /* ใช้สไตล์เฉพาะปุ่มกางเมนูผ่าน JS ด้านล่างเพื่อความแม่นยำ */
+  }
+</style>
+<script id="kmRestoreExpandMenuBtnScript">
+  (function () {
+    function restoreMenuBtn() {
+      const btns = document.querySelectorAll('button');
+      btns.forEach(function (btn) {
+        const t = (btn.textContent || '').trim();
+        if (t.includes('กางเมนู') || t.includes('พับเมนู')) {
+          btn.style.setProperty('background', 'linear-gradient(135deg, #f59e0b, #fbbf24)', 'important');
+          btn.style.setProperty('color', '#1a1a1a', 'important');
+          btn.style.setProperty('font-weight', '800', 'important');
+          btn.style.setProperty('border', '1.5px solid #fde68a', 'important');
+          btn.style.setProperty('text-shadow', 'none', 'important');
+        }
+      });
+    }
+    restoreMenuBtn();
+    setTimeout(restoreMenuBtn, 200);
+    document.addEventListener('click', function () {
+      setTimeout(restoreMenuBtn, 50);
+    }, true);
+  })();
+</script>
 </body>
 </html>
