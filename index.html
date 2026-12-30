@@ -1702,6 +1702,19 @@ body.theme-christmas .board-cell.cell-tw {
     box-sizing: border-box !important;
   }
 </style>
+
+<style id="kmOnlineMatchDetailStyle">
+  /* ดันหน้าต่างรายละเอียดแมตช์ของเกมเดิม (ที่มีประวัติตาที่ 1 ถึงตาสุดท้าย) ให้อยู่บนสุด ไม่โดนหน้าต่างประวัติออนไลน์บัง */
+  .modal-overlay,
+  [id*="MatchDetail"],
+  [id*="matchDetail"],
+  [id*="HistoryDetail"],
+  [id*="historyDetail"],
+  [id*="Replay"],
+  [id*="replay"] {
+    z-index: 1000005 !important;
+  }
+</style>
 </head>
 <body>
   <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
@@ -12559,6 +12572,38 @@ window.addEventListener('DOMContentLoaded', () => {
         };
       }
     });
+  })();
+</script>
+
+<script id="kmOnlineMatchDetailScript">
+  (function () {
+    function bringNativeMatchHistoryToFront() {
+      // ค้นหาหน้าต่างของเกมเดิมที่มีประวัติการเล่นรายตา เช่น "1. " หรือ "2. AI" หรือ "ผ่านตา"
+      const nodes = Array.from(document.querySelectorAll('div,section')).filter(function (el) {
+        if (el.children.length === 0) return false;
+        const txt = el.textContent || '';
+        return txt.includes('2. AI') || (txt.includes('ตาที่ 1') && txt.includes('ผ่านตา')) || (txt.includes('+12 (12)') && txt.includes('509'));
+      });
+
+      nodes.forEach(function (node) {
+        let el = node;
+        while (el && el !== document.body && el !== document.documentElement) {
+          const st = getComputedStyle(el);
+          if (st.position === 'fixed' || st.position === 'absolute') {
+            el.style.setProperty('z-index', '1000010', 'important');
+            el.style.setProperty('opacity', '1', 'important');
+            break;
+          }
+          el = el.parentElement;
+        }
+      });
+    }
+
+    document.addEventListener('click', function () {
+      setTimeout(bringNativeMatchHistoryToFront, 50);
+      setTimeout(bringNativeMatchHistoryToFront, 200);
+      setTimeout(bringNativeMatchHistoryToFront, 500);
+    }, true);
   })();
 </script>
 </body>
