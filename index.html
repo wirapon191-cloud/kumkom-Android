@@ -11965,5 +11965,47 @@ window.addEventListener('DOMContentLoaded', () => {
     setInterval(pullProfiles, 6000);
   })();
 </script>
+<script id="kmForceShowProfileOnRowScript">
+  (function () {
+    const PROFILE_KEY = 'kumkom_member_profiles_v1';
+
+    function loadProfiles() {
+      try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') || {}; }
+      catch (e) { return {}; }
+    }
+
+    function refreshProfileBadges() {
+      const profiles = loadProfiles();
+      const rows = document.querySelectorAll('[data-km-member-row]');
+      rows.forEach(function (row) {
+        const text = (row.textContent || '').trim();
+        const match = text.match(/([A-Za-z0-9_]+)\s*•\s*หมดอายุ:/);
+        if (!match) return;
+        const username = match[1].trim();
+        const info = profiles[username];
+        if (!info || (!info.name && !info.phone && !info.note)) return;
+
+        const parts = [];
+        if (info.name)  parts.push('👤 ' + info.name);
+        if (info.phone) parts.push('📞 ' + info.phone);
+        if (info.note)  parts.push('📝 ' + info.note);
+        const targetText = parts.join(' • ');
+
+        let box = row.querySelector('.km-force-profile-box');
+        if (!box) {
+          box = document.createElement('div');
+          box.className = 'km-force-profile-box';
+          box.style.cssText = 'margin-top:8px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(234,179,8,0.25);color:#fef08a;font-size:0.84rem;line-height:1.4;';
+          row.appendChild(box);
+        }
+        if (box.textContent !== targetText) {
+          box.textContent = targetText;
+        }
+      });
+    }
+
+    setInterval(refreshProfileBadges, 800);
+  })();
+</script>
 </body>
 </html>
