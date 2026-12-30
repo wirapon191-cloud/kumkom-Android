@@ -12575,23 +12575,34 @@ window.addEventListener('DOMContentLoaded', () => {
   })();
 </script>
 
+
 <script id="kmOnlineMatchDetailScript">
   (function () {
-    function bringNativeMatchHistoryToFront() {
-      // ค้นหาหน้าต่างของเกมเดิมที่มีประวัติการเล่นรายตา เช่น "1. " หรือ "2. AI" หรือ "ผ่านตา"
-      const nodes = Array.from(document.querySelectorAll('div,section')).filter(function (el) {
-        if (el.children.length === 0) return false;
-        const txt = el.textContent || '';
-        return txt.includes('2. AI') || (txt.includes('ตาที่ 1') && txt.includes('ผ่านตา')) || (txt.includes('+12 (12)') && txt.includes('509'));
+    function bringOnlineHistoryDetailToFront() {
+      // หาข้อความหัวข้อของหน้าต่างประวัติรายแมตช์ เช่น "ประวัติออนไลน์ (51 ตา) • ผู้เล่น 543 : 479 AI"
+      const headers = Array.from(document.querySelectorAll('div,span,h2,h3,h4')).filter(function (el) {
+        return el.children.length === 0 && (el.textContent || '').includes('ประวัติออนไลน์ (');
       });
 
-      nodes.forEach(function (node) {
-        let el = node;
+      headers.forEach(function (h) {
+        let el = h.parentElement;
         while (el && el !== document.body && el !== document.documentElement) {
           const st = getComputedStyle(el);
           if (st.position === 'fixed' || st.position === 'absolute') {
-            el.style.setProperty('z-index', '1000010', 'important');
-            el.style.setProperty('opacity', '1', 'important');
+            if (st.display !== 'none' && st.visibility !== 'hidden') {
+              // ย้ายมาอยู่ท้ายสุดของ document.body และดัน z-index ให้อยู่หน้าสุดเสมอ
+              if (el.parentElement !== document.body) {
+                document.body.appendChild(el);
+              }
+              el.style.setProperty('position', 'fixed', 'important');
+              el.style.setProperty('inset', '0', 'important');
+              el.style.setProperty('width', '100vw', 'important');
+              el.style.setProperty('height', '100vh', 'important');
+              el.style.setProperty('height', '100dvh', 'important');
+              el.style.setProperty('z-index', '2000000', 'important');
+              el.style.setProperty('opacity', '1', 'important');
+              el.style.setProperty('pointer-events', 'auto', 'important');
+            }
             break;
           }
           el = el.parentElement;
@@ -12600,10 +12611,11 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     document.addEventListener('click', function () {
-      setTimeout(bringNativeMatchHistoryToFront, 50);
-      setTimeout(bringNativeMatchHistoryToFront, 200);
-      setTimeout(bringNativeMatchHistoryToFront, 500);
+      setTimeout(bringOnlineHistoryDetailToFront, 60);
+      setTimeout(bringOnlineHistoryDetailToFront, 250);
+      setTimeout(bringOnlineHistoryDetailToFront, 500);
     }, true);
+    setInterval(bringOnlineHistoryDetailToFront, 500);
   })();
 </script>
 </body>
