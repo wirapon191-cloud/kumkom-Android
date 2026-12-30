@@ -12799,21 +12799,32 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 </style>
 <style id="kmFillCloudModalContentStyle">
+  #cloudHistoryModal.open > .modal-card {
+    display: flex !important;
+    flex-direction: column !important;
+    height: calc(100dvh - 16px) !important;
+    max-height: calc(100dvh - 16px) !important;
+    overflow: hidden !important;
+  }
   #cloudHistoryModal.open .modal-body {
-    flex: 1 1 auto !important;
+    flex: 1 1 0% !important;
+    height: 0 !important;
     min-height: 0 !important;
     margin-bottom: 0 !important;
-    padding-bottom: 6px !important;
+    padding-bottom: 10px !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
   }
   #cloudHistoryModal.open .modal-body div[style*="max-height"] {
     max-height: none !important;
     height: auto !important;
+    overflow-y: visible !important;
   }
   #cloudHistoryModal.open .modal-footer-row {
-    margin-top: 4px !important;
-    padding: 6px 0 4px !important;
+    flex: 0 0 auto !important;
+    margin-top: 0 !important;
+    padding: 8px 0 6px !important;
+    border-top: 1px solid rgba(244, 178, 67, 0.25) !important;
   }
 </style>
 </body>
