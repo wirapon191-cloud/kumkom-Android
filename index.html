@@ -11278,5 +11278,161 @@ window.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('load', injectAutoCredButtons);
   })();
 </script>
+<script id="kmModalCopyCredsScript">
+  (function () {
+    const PROFILE_KEY = 'kumkom_member_profiles_v1';
+
+    function loadProfiles() {
+      try {
+        return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveProfiles(data) {
+      try {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function copyText(text, onDone) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onDone).catch(function () {
+          fallbackCopy(text, onDone);
+        });
+      } else {
+        fallbackCopy(text, onDone);
+      }
+    }
+
+    function fallbackCopy(text, onDone) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (onDone) onDone();
+    }
+
+    function showToast(msg) {
+      let t = document.getElementById('kmMiniToast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'kmMiniToast';
+        t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:0.9rem;z-index:9999999;box-shadow:0 6px 20px rgba(0,0,0,0.4);transition:opacity 0.25s;';
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.opacity = '1';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(function () { t.style.opacity = '0'; }, 2200);
+    }
+
+    // 1. บันทึก Password อัตโนมัติเมื่อกดปุ่ม "+ เพิ่มสมาชิกใหม่"
+    document.addEventListener('click', function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn) return;
+      if ((btn.textContent || '').includes('เพิ่มสมาชิกใหม่')) {
+        const userInput = Array.from(document.querySelectorAll('input')).find(function (el) {
+          return (el.placeholder || '').includes('Username ใหม่');
+        });
+        const passInput = Array.from(document.querySelectorAll('input')).find(function (el) {
+          return (el.placeholder || '').includes('Password ใหม่');
+        });
+        const u = userInput ? userInput.value.trim() : '';
+        const p = passInput ? passInput.value.trim() : '';
+        if (u && p) {
+          const profiles = loadProfiles();
+          profiles[u] = Object.assign({}, profiles[u] || {}, { password: p });
+          saveProfiles(profiles);
+        }
+      }
+    }, true);
+
+    // 2. เพิ่มช่อง Password และปุ่ม "คัดลอก Username & Password" ในหน้าต่าง "ข้อมูลสมาชิก"
+    function enhanceMemberProfileModal() {
+      const modalTitle = Array.from(document.querySelectorAll('h1,h2,h3,h4,div')).find(function (el) {
+        return el.children.length === 0 && (el.textContent || '').trim() === 'ข้อมูลสมาชิก';
+      });
+      if (!modalTitle) return;
+
+      const modalCard = modalTitle.closest('div[style*="border"]') || modalTitle.parentElement;
+      if (!modalCard) return;
+
+      const userLine = Array.from(modalCard.querySelectorAll('div,p,span')).find(function (el) {
+        return (el.textContent || '').trim().startsWith('Username:');
+      });
+      if (!userLine) return;
+
+      const username = userLine.textContent.replace('Username:', '').trim();
+      if (!username) return;
+
+      if (modalCard.dataset.kmEnhancedUser === username && modalCard.querySelector('#kmModalCopyCredsBtn')) {
+        return;
+      }
+      modalCard.dataset.kmEnhancedUser = username;
+
+      const profiles = loadProfiles();
+      const savedPass = (profiles[username] && profiles[username].password) ? profiles[username].password : '';
+
+      let box = modalCard.querySelector('#kmModalCredsBox');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'kmModalCredsBox';
+        box.style.cssText = 'margin:10px 0 12px 0;padding:10px;border-radius:10px;background:rgba(37,99,235,0.14);border:1px solid rgba(96,165,250,0.45);';
+
+        const label = document.createElement('div');
+        label.textContent = 'รหัสผ่าน (Password) สำหรับคัดลอกส่งลูกค้า';
+        label.style.cssText = 'font-size:0.78rem;color:#bfdbfe;margin-bottom:5px;font-weight:700;';
+
+        const passField = document.createElement('input');
+        passField.id = 'kmModalPassInput';
+        passField.type = 'text';
+        passField.placeholder = 'กรอก/แก้ไข Password เพื่อบันทึกไว้คัดลอก';
+        passField.style.cssText = 'width:100%;box-sizing:border-box;background:#091f18;border:1px solid rgba(96,165,250,0.6);border-radius:8px;padding:8px 10px;color:#fff;font-size:0.9rem;margin-bottom:8px;outline:none;';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.id = 'kmModalCopyCredsBtn';
+        copyBtn.type = 'button';
+        copyBtn.textContent = '📋 คัดลอก Username & Password';
+        copyBtn.style.cssText = 'width:100%;background:#d97706;border:1px solid #fcd34d;border-radius:9px;padding:9px 12px;color:#fff;font-weight:800;font-size:0.86rem;cursor:pointer;';
+
+        box.appendChild(label);
+        box.appendChild(passField);
+        box.appendChild(copyBtn);
+
+        userLine.parentElement.insertBefore(box, userLine.nextSibling);
+      }
+
+      const passFieldEl = box.querySelector('#kmModalPassInput');
+      const copyBtnEl = box.querySelector('#kmModalCopyCredsBtn');
+      passFieldEl.value = savedPass;
+
+      passFieldEl.oninput = function () {
+        const cur = loadProfiles();
+        cur[username] = Object.assign({}, cur[username] || {}, { password: passFieldEl.value.trim() });
+        saveProfiles(cur);
+      };
+
+      copyBtnEl.onclick = function () {
+        const p = passFieldEl.value.trim();
+        const msg = '✅ บัญชีเข้าเล่นเกมคำคม\n'
+          + '👤 Username: ' + username + '\n'
+          + '🔑 Password: ' + (p || '(ยังไม่ได้ระบุ)') + '\n'
+          + '🌐 เข้าเล่นได้ที่: https://wirapon191-cloud.github.io';
+        copyText(msg, function () {
+          showToast('คัดลอก Username & Password แล้ว!');
+        });
+      };
+    }
+
+    setInterval(enhanceMemberProfileModal, 350);
+  })();
+</script>
 </body>
 </html>
