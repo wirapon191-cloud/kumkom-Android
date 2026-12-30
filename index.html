@@ -11523,7 +11523,7 @@ window.addEventListener('DOMContentLoaded', () => {
             copyBtn.addEventListener('click', function (e) {
               e.stopPropagation();
               const curProfiles = loadProfiles();
-              const p = (curProfiles[username] && curProfiles[username].password) ? curProfiles[username].password : '';
+              const p = (window.__kmMemPassCache && window.__kmMemPassCache[username]) || (curProfiles[username] && curProfiles[username].password) || '';
               const msg = '✅ บัญชีเข้าเล่นเกมคำคม\n'
                 + '👤 Username: ' + username + '\n'
                 + '🔑 Password: ' + (p || '(ยังไม่ได้ระบุ)') + '\n'
