@@ -1644,20 +1644,64 @@ body.theme-christmas .board-cell.cell-tw {
     font-size: 0.9rem !important;
   }
 </style>
-<style id="kmHideAddRemoveWordBtnsStyle">
-  /* ซ่อนปุ่ม + เพิ่มคำ และ 🚫 ลบคำ ในหน้าประวัติการเล่นออนไลน์ */
-  button[onclick*="addCustomDictWord"],
-  button[onclick*="removeCustomDictWord"],
-  button[onclick*="addOnlineWord"],
-  button[onclick*="removeOnlineWord"] {
-    display: none !important;
-  }
-</style>
+
   <meta name="description" content="คำคม กติกาตามศิลปหัตถกรรมนักเรียน แข่งกับ AI หรือเล่น 2 เครื่อง ฝึกสมอง ประลองคำศัพท์ภาษาไทยไปกับเกมกระดานคำคมรูปแบบดิจิทัลที่ครบเครื่องที่สุด" />
   <meta property="og:title" content="คำคม • เกมต่อคำศัพท์ภาษาไทย" />
   <meta property="og:description" content="คำคม กติกาตามศิลปหัตถกรรมนักเรียน แข่งกับ AI หรือเล่น 2 เครื่อง ฝึกสมอง ประลองคำศัพท์ภาษาไทยไปกับเกมกระดานคำคมรูปแบบดิจิทัลที่ครบเครื่องที่สุด" />
   <meta name="twitter:title" content="คำคม • เกมต่อคำศัพท์ภาษาไทย" />
   <meta name="twitter:description" content="คำคม กติกาตามศิลปหัตถกรรมนักเรียน แข่งกับ AI หรือเล่น 2 เครื่อง ฝึกสมอง ประลองคำศัพท์ภาษาไทยไปกับเกมกระดานคำคมรูปแบบดิจิทัลที่ครบเครื่องที่สุด" />
+
+
+
+
+
+
+
+
+
+
+<style id="kmFixModalBackdropFullScreenStyle">
+  /* 1. เพิ่มความยาวพื้นหลังสีดำให้คลุมเต็มลงมาสุดขอบล่างทุกความสูงหน้าจอ */
+  .modal-overlay,
+  [id*="ModalOverlay"],
+  [id*="modalOverlay"],
+  [id*="ModalBackdrop"] {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 100% !important;
+    background-color: rgba(0, 0, 0, 0.85) !important;
+    box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.85) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 16px 12px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    z-index: 999999 !important;
+  }
+
+  /* 2. กล่องหน้าต่างลอยขนาดพอดีจอ นิ่งสนิทไม่กระพริบ */
+  .modal-overlay > div,
+  [id*="ModalOverlay"] > div,
+  [id*="modalOverlay"] > div {
+    max-height: calc(100vh - 32px) !important;
+    max-height: calc(100dvh - 32px) !important;
+    height: auto !important;
+    width: min(720px, 100%) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+    border-radius: 16px !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+  }
+</style>
 </head>
 <body>
   <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
@@ -5749,7 +5793,7 @@ function toggleTimerMode() {
     playTone(680, 0.05);
     showToast(`สลับเป็นโหมด "ใช้เวลา" (คุณเหลือ ${formatTimerClock(state.humanTimeLeft)} • อีกฝ่ายเหลือ ${formatTimerClock(state.aiTimeLeft)})`);
   }
-  if (!state.mp.active || state.mp.role === 'host') {
+  if (state.mp.active && state.mp.role === 'host') {
     sendMultiplayerStateSync({ actionType: 'timer_mode' });
   }
 }
@@ -5828,7 +5872,7 @@ function handleTimeExpired(expiredSide) {
   if (typeof window.saveCompletedMatchToCloud === 'function') {
     window.saveCompletedMatchToCloud();
   }
-  if (!state.mp.active || state.mp.role === 'host') {
+  if (state.mp.active && state.mp.role === 'host') {
     sendMultiplayerStateSync({ actionType: 'game_over' });
   }
   return true;
@@ -10753,7 +10797,7 @@ function renderMultiplayerModalContent() {
     return;
   }
 
-  if (!state.mp.active || state.mp.role === 'host') {
+  if (state.mp.active && state.mp.role === 'host') {
     bodyEl.innerHTML = `
       <div style="background:rgba(168,85,247,0.16);border:1.5px solid #c084fc;border-radius:10px;padding:12px;text-align:center;">
         <div style="font-size:0.86rem;color:#e9d5ff;margin-bottom:6px;">ให้เครื่องที่ 2 (ผู้เล่น 2) กดเข้าร่วมด้วยรหัสนี้:</div>
@@ -12107,11 +12151,23 @@ window.addEventListener('DOMContentLoaded', () => {
     setInterval(injectRenewButtons, 700);
   })();
 </script>
+
+
 <script id="kmHideAddRemoveWordBtnsScript">
   (function () {
-    function hideBtns() {
+    function updateBtns() {
+      // บังคับแสดงปุ่ม เพิ่ม-ลบคำศัพท์ บนเมนูด้านบนเสมอ
+      const menuBtn = document.getElementById('manageDictMenuBtn');
+      if (menuBtn) {
+        menuBtn.style.removeProperty('display');
+      }
+
+      // ซ่อนเฉพาะปุ่ม "+ เพิ่มคำ" และ "🚫 ลบคำ" (ไม่ใช่ปุ่มแจ้งเพิ่ม/แจ้งลบ และไม่ใช่ปุ่มบนเมนู)
       document.querySelectorAll('button').forEach(function (btn) {
+        if (btn.id === 'manageDictMenuBtn') return;
+        if (btn.closest && btn.closest('.top-header')) return;
         const t = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+        if (t.includes('คำศัพท์')) return;
         const isAddBtn = t.includes('เพิ่มคำ') && !t.includes('แจ้ง');
         const isDelBtn = t.includes('ลบคำ') && !t.includes('แจ้ง');
         if (isAddBtn || isDelBtn) {
@@ -12119,8 +12175,390 @@ window.addEventListener('DOMContentLoaded', () => {
         }
       });
     }
-    setInterval(hideBtns, 300);
-    window.addEventListener('load', hideBtns);
+    setInterval(updateBtns, 300);
+    window.addEventListener('load', updateBtns);
+  })();
+</script>
+<script id="kmExpandAiTechniqueLogScript">
+  (function () {
+    function expandLogBox() {
+      const els = document.querySelectorAll('div,h3,h4,span,p');
+      for (const el of els) {
+        if ((el.textContent || '').includes('บันทึกเทคนิคการลงล่าสุด')) {
+          // หา element กล่องรายการที่อยู่ถัดไป (sibling) หรืออยู่ใน parent เดียวกันที่มี scrollbar
+          let box = el.nextElementSibling;
+          if (!box && el.parentElement) {
+            box = el.parentElement.nextElementSibling;
+          }
+          if (box && (getComputedStyle(box).overflowY === 'auto' || getComputedStyle(box).overflowY === 'scroll' || box.style.maxHeight)) {
+            box.style.setProperty('max-height', '520px', 'important');
+            box.style.setProperty('height', 'auto', 'important');
+          }
+          // กรณีมีกล่องย่อยข้างในที่จำกัด max-height
+          if (el.parentElement) {
+            el.parentElement.querySelectorAll('div').forEach(function (d) {
+              const st = getComputedStyle(d);
+              if (st.overflowY === 'auto' || st.overflowY === 'scroll') {
+                d.style.setProperty('max-height', '520px', 'important');
+                d.style.setProperty('height', 'auto', 'important');
+              }
+            });
+          }
+        }
+      }
+    }
+    setInterval(expandLogBox, 500);
+    window.addEventListener('load', expandLogBox);
+  })();
+</script>
+<script id="kmSmartBackgroundLoaderScript">
+  (function () {
+    const CACHE_KEY_PREFIX = 'kumkom_bg_cache_';
+    let isLoading = false;
+    let stopFlag = false;
+    let currentStep = 0;
+
+    // ตรวจสอบว่าตอนนี้ผู้เล่นเปิดหน้าต่าง/Modal อื่นค้างไว้อยู่หรือไม่
+    function isModalOpen() {
+      const modals = document.querySelectorAll('.modal-overlay, .modal, [id*="Modal"], [id*="Overlay"], [id*="Dialog"]');
+      for (const m of modals) {
+        const st = getComputedStyle(m);
+        if (st.display !== 'none' && st.visibility !== 'hidden' && Number(st.opacity || 1) > 0) {
+          // เช็กว่าเป็น element ที่กินพื้นที่หน้าจอจริง (ไม่ใช่ hidden placeholder)
+          const r = m.getBoundingClientRect();
+          if (r.width > 120 && r.height > 120) return true;
+        }
+      }
+      return false;
+    }
+
+    // ตรวจสอบเงื่อนไขว่า "อนุญาตให้ทยอยโหลดได้หรือไม่"
+    function canLoadNow() {
+      // เงื่อนไข 1: ขณะ AI กำลังเล่น
+      const isAiTurn = (typeof state !== 'undefined' && state && state.turn === 'ai');
+      // เงื่อนไข 2: ผู้เล่นกดเปิดฟังก์ชัน/หน้าต่างอื่นอยู่ (ไม่ได้อยู่ที่กระดาน)
+      const isAwayFromBoard = isModalOpen();
+      return isAiTurn || isAwayFromBoard;
+    }
+
+    // งานทยอยโหลดทีละก้อน (Chunked Tasks) เก็บลงเครื่องผู้เล่น
+    const tasks = [
+      async function loadOnlineDict() {
+        if (typeof fetchOnlineDict === 'function') await fetchOnlineDict();
+      },
+      async function loadClientDictCache() {
+        if (typeof loadDictionaryFromClientDevice === 'function') {
+          await loadDictionaryFromClientDevice(false);
+        }
+      },
+      async function loadCloudHistoryAndAi() {
+        if (!window.__kmCloud || !window.__kmCloud.db) return;
+        const db = window.__kmCloud.db;
+        const appId = window.__kmCloud.appId;
+        const col = window.__kmCloud.collection(db, 'artifacts', appId, 'public', 'data', 'ai_learning');
+        const snap = await window.__kmCloud.getDocs(col);
+        const items = [];
+        snap.forEach(function (d) { items.push({ id: d.id, data: d.data() }); });
+        try { localStorage.setItem(CACHE_KEY_PREFIX + 'ai_learning', JSON.stringify({ ts: Date.now(), items: items })); } catch (e) {}
+      },
+      async function loadCloudMatches() {
+        if (!window.__kmCloud || !window.__kmCloud.db) return;
+        const db = window.__kmCloud.db;
+        const appId = window.__kmCloud.appId;
+        const col = window.__kmCloud.collection(db, 'artifacts', appId, 'public', 'data', 'matches');
+        const snap = await window.__kmCloud.getDocs(col);
+        const items = [];
+        snap.forEach(function (d) { items.push({ id: d.id, data: d.data() }); });
+        try { localStorage.setItem(CACHE_KEY_PREFIX + 'matches', JSON.stringify({ ts: Date.now(), items: items })); } catch (e) {}
+      },
+      async function loadMemberProfilesCache() {
+        if (!window.__kmCloud || !window.__kmCloud.db) return;
+        const db = window.__kmCloud.db;
+        const appId = window.__kmCloud.appId;
+        const col = window.__kmCloud.collection(db, 'artifacts', appId, 'public', 'data', 'members');
+        const snap = await window.__kmCloud.getDocs(col);
+        const map = {};
+        snap.forEach(function (d) { map[d.id] = d.data(); });
+        try { localStorage.setItem(CACHE_KEY_PREFIX + 'members', JSON.stringify({ ts: Date.now(), map: map })); } catch (e) {}
+      }
+    ];
+
+    async function runNextChunk() {
+      if (isLoading) return;
+      if (!canLoadNow()) {
+        stopFlag = true;
+        return;
+      }
+      if (currentStep >= tasks.length) {
+        // โหลดครบทั้งหมดแล้ว พักไว้ 60 วินาทีค่อยวนเช็กใหม่เมื่อว่าง
+        currentStep = 0;
+        return;
+      }
+
+      isLoading = true;
+      stopFlag = false;
+      try {
+        await tasks[currentStep]();
+        currentStep += 1;
+      } catch (e) {
+        console.warn('BG loader step skipped:', currentStep, e);
+        currentStep += 1;
+      } finally {
+        isLoading = false;
+      }
+    }
+
+    // วนตรวจสอบสถานะทุก 800ms:
+    // - ถ้าเข้าเงื่อนไข (AI เล่น หรือเปิดหน้าต่างอื่น) -> ทยอยโหลดทีละก้อน
+    // - ถ้ากลับมาตาผู้เล่นและอยู่ที่กระดาน -> หยุดโหลดทันที!
+    setInterval(function () {
+      if (canLoadNow()) {
+        stopFlag = false;
+        runNextChunk();
+      } else if (!stopFlag) {
+        stopFlag = true;
+      }
+    }, 800);
+  })();
+</script>
+
+
+
+
+
+
+
+<script id="kmAutoStartTimerOnPlaceScript">
+  (function () {
+    let started = false;
+
+    function isTimerModeActive() {
+      const bodyText = document.body ? document.body.innerText : '';
+      return bodyText.includes('22:00') || bodyText.includes('โหมดเวลา') || (typeof state !== 'undefined' && state && state.timeLimit > 0);
+    }
+
+    function hasTilePlacedOnBoard() {
+      // เช็กจากตัวแปร state
+      if (typeof state !== 'undefined' && state) {
+        if (Array.isArray(state.pending) && state.pending.length > 0) return true;
+        if (Array.isArray(state.placedTiles) && state.placedTiles.length > 0) return true;
+        if (state.pendingTiles && typeof state.pendingTiles === 'object' && Object.keys(state.pendingTiles).length > 0) return true;
+      }
+      // เช็กจากหน้าจอจริง: ปุ่ม "ดึงกลับ" เปิดใช้งานแล้ว = มีเบี้ยวางบนกระดานแล้วแน่นอน
+      const recallBtn = Array.from(document.querySelectorAll('button')).find(function (b) {
+        return (b.textContent || '').includes('ดึงกลับ');
+      });
+      if (recallBtn && !recallBtn.disabled) return true;
+      return false;
+    }
+
+    function forceStartTimer() {
+      if (started) return;
+      if (!isTimerModeActive() || !hasTilePlacedOnBoard()) return;
+
+      started = true;
+
+      // 1. เรียกฟังก์ชันจับเวลาของตัวเกม (รองรับหลายชื่อฟังก์ชันที่เป็นไปได้)
+      const fnNames = ['startTimer', 'startTurnTimer', 'startGameTimer', 'startClock', 'resumeTimer', 'initTimer', 'toggleTimer'];
+      for (const name of fnNames) {
+        if (typeof window[name] === 'function') {
+          try {
+            window[name]();
+            break;
+          } catch (e) {}
+        }
+      }
+
+      // 2. อัปเดตตัวแปรสถานะใน state โดยตรง
+      if (typeof state !== 'undefined' && state) {
+        if ('timerRunning' in state) state.timerRunning = true;
+        if ('timerStarted' in state) state.timerStarted = true;
+        if ('gameStarted' in state) state.gameStarted = true;
+        if ('isPaused' in state) state.isPaused = false;
+      }
+
+      // 3. กรณีตัวเกมยังรอกดปุ่มเริ่มอยู่
+      const startBtn = Array.from(document.querySelectorAll('button')).find(function (b) {
+        const t = (b.textContent || '').replace(/\s+/g, ' ').trim();
+        return t === 'เริ่ม' || t === 'เริ่มจับเวลา' || t === 'เริ่มเกม' || t === 'เล่นต่อ';
+      });
+      if (startBtn) {
+        startBtn.click();
+      }
+    }
+
+    // รีเซ็ตสถานะเมื่อกดปุ่ม "เริ่มใหม่"
+    document.addEventListener('click', function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (btn && (btn.textContent || '').includes('เริ่มใหม่')) {
+        started = false;
+      }
+      setTimeout(forceStartTimer, 100);
+    }, true);
+
+    // ตรวจสอบทุก 400ms
+    setInterval(forceStartTimer, 400);
+  })();
+</script>
+
+
+
+<script id="kmExtendOverlayToBottomScript">
+  (function () {
+    function extendOnlineModalOverlay() {
+      // ใช้ .includes() แทน === เพราะในปุ่มมีไอคอนนำหน้า
+      const btns = Array.from(document.querySelectorAll('button')).filter(function (b) {
+        return (b.textContent || '').includes('ดึงข้อมูลล่าสุด');
+      });
+
+      btns.forEach(function (btn) {
+        let el = btn.parentElement;
+        while (el && el !== document.body && el !== document.documentElement) {
+          const st = getComputedStyle(el);
+          if (st.position === 'fixed' || st.position === 'absolute') {
+            if (st.display !== 'none' && st.visibility !== 'hidden') {
+              // ย้ายมาวางที่ document.body โดยตรง กัน div แม่ตัดขอบล่าง
+              if (el.parentElement !== document.body) {
+                document.body.appendChild(el);
+              }
+              el.style.setProperty('position', 'fixed', 'important');
+              el.style.setProperty('top', '0', 'important');
+              el.style.setProperty('left', '0', 'important');
+              el.style.setProperty('right', '0', 'important');
+              el.style.setProperty('bottom', '0', 'important');
+              el.style.setProperty('width', '100vw', 'important');
+              el.style.setProperty('height', '100vh', 'important');
+              el.style.setProperty('height', '100dvh', 'important');
+              el.style.setProperty('min-height', '100vh', 'important');
+              el.style.setProperty('overflow-y', 'auto', 'important');
+              el.style.setProperty('box-shadow', '0 0 0 300vmax rgba(0, 0, 0, 0.85)', 'important');
+              el.style.setProperty('background-color', 'rgba(0, 0, 0, 0.85)', 'important');
+              el.style.setProperty('z-index', '999999', 'important');
+            }
+            break;
+          }
+          el = el.parentElement;
+        }
+      });
+    }
+
+    document.addEventListener('click', function () {
+      setTimeout(extendOnlineModalOverlay, 80);
+      setTimeout(extendOnlineModalOverlay, 300);
+    }, true);
+    window.addEventListener('resize', extendOnlineModalOverlay);
+  })();
+</script>
+
+
+
+<script id="kmFixTwoPlayerModalScript">
+  (function () {
+    function fixTwoPlayerOverlayOnly() {
+      const headers = Array.from(document.querySelectorAll('h2,h3,div,span')).filter(function (el) {
+        return el.children.length === 0 && (el.textContent || '').includes('เล่น 2 คน ผ่านโทรศัพท์ 2 เครื่อง');
+      });
+
+      headers.forEach(function (h) {
+        let el = h.parentElement;
+        while (el && el !== document.body && el !== document.documentElement) {
+          const st = getComputedStyle(el);
+          if (st.position === 'fixed' || st.position === 'absolute') {
+            if (st.display !== 'none' && st.visibility !== 'hidden') {
+              if (el.parentElement !== document.body) {
+                document.body.appendChild(el);
+              }
+              el.style.setProperty('position', 'fixed', 'important');
+              el.style.setProperty('inset', '0', 'important');
+              el.style.setProperty('width', '100vw', 'important');
+              el.style.setProperty('height', '100vh', 'important');
+              el.style.setProperty('height', '100dvh', 'important');
+              el.style.setProperty('box-shadow', '0 0 0 300vmax rgba(0, 0, 0, 0.85)', 'important');
+              el.style.setProperty('background-color', 'rgba(0, 0, 0, 0.85)', 'important');
+              el.style.setProperty('z-index', '999999', 'important');
+            }
+            break;
+          }
+          el = el.parentElement;
+        }
+      });
+    }
+
+    document.addEventListener('click', function () {
+      setTimeout(fixTwoPlayerOverlayOnly, 80);
+      setTimeout(fixTwoPlayerOverlayOnly, 300);
+    }, true);
+    window.addEventListener('resize', fixTwoPlayerOverlayOnly);
+  })();
+</script>
+<script id="kmLockTwoPlayerForProScript">
+  (function () {
+    function isProMember() {
+      try {
+        if (typeof state !== 'undefined' && state) {
+          if (state.isPro === true || state.isAdmin === true) return true;
+          const m = state.member || state.user || state.currentUser || state.profile;
+          if (m) {
+            if (m.isPro === true || m.isAdmin === true) return true;
+            const roleStr = String(m.role || m.tier || m.plan || m.package || m.status || m.memberType || '').toLowerCase();
+            if (roleStr.includes('pro') || roleStr.includes('โปร') || roleStr.includes('admin') || roleStr.includes('แอดมิน') || roleStr.includes('vip')) {
+              return true;
+            }
+          }
+        }
+        const lsKeys = ['kumkom_member', 'member', 'currentUser', 'user', 'profile'];
+        for (const k of lsKeys) {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const lower = raw.toLowerCase();
+          if (lower.includes('"pro"') || lower.includes('โปร') || lower.includes('"admin"') || lower.includes('"vip"')) {
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function showProRequiredAlert() {
+      if (typeof showToast === 'function') {
+        showToast('โหมดเล่น 2 เครื่อง สำหรับสมาชิกโปร (Pro) เท่านั้นครับ');
+      } else {
+        alert('🔒 โหมดเล่น 2 เครื่อง เปิดให้ใช้งานเฉพาะ "สมาชิกโปร (Pro)" เท่านั้นครับ\nกรุณาสมัครหรืออัปเกรดเป็นสมาชิกโปรเพื่อใช้งาน');
+      }
+    }
+
+    // ดักจับการกดปุ่ม "เล่น 2 เครื่อง", "สร้างห้อง", "เข้าร่วม"
+    document.addEventListener('click', function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn) return;
+      const text = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+      const isTwoPlayerBtn =
+        text.includes('เล่น 2 เครื่อง') ||
+        text.includes('สร้างห้อง') ||
+        text.includes('เข้าร่วมห้อง');
+
+      if (isTwoPlayerBtn && !isProMember()) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        showProRequiredAlert();
+      }
+    }, true);
+
+    // ครอบฟังก์ชันเปิดหน้าต่างเล่น 2 เครื่องและสร้างห้องโดยตรง เผื่อถูกเรียกจากที่อื่น
+    const fnNames = ['openMultiplayerModal', 'createMultiplayerHostRoom', 'joinMultiplayerRoom'];
+    fnNames.forEach(function (name) {
+      const orig = window[name];
+      if (typeof orig === 'function') {
+        window[name] = function () {
+          if (!isProMember()) {
+            showProRequiredAlert();
+            return;
+          }
+          return orig.apply(this, arguments);
+        };
+      }
+    });
   })();
 </script>
 </body>
