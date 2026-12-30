@@ -2100,7 +2100,7 @@ async function loadBackupBundlesFromCloud() {
   if (!connected || !cloudDb || !cloudUser) return false;
   try {
     const colRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'backup_bundles');
-    const snap = await getDocs(colRef);
+    const snap = await window.__kmCloud.getDocs(colRef);
     const mergedBundle = { addedWords: [], removedWords: [], topWords: {} };
 
     snap.forEach((docSnap) => {
@@ -2494,7 +2494,7 @@ async function initCloudBackend() {
 
     if (!cloudDb || !cloudAuth) {
       const app = initializeApp(rawConfig);
-      cloudDb = getFirestore(app);
+      cloudDb = getFirestore(app); window.__kmCloud = { db: cloudDb, appId: (typeof cloudAppId !== 'undefined' ? cloudAppId : ''), doc, setDoc, collection, getDocs };
       cloudAuth = getAuth(app);
     }
 
@@ -3972,7 +3972,7 @@ window.syncGlobalAiWordsFromCloud = async function() {
   if (!connected || !cloudDb || !cloudUser) return 0;
   try {
     const colRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'global_ai_words');
-    const snap = await getDocs(colRef);
+    const snap = await window.__kmCloud.getDocs(colRef);
     let mergedCount = 0;
     snap.forEach((docSnap) => {
       const data = docSnap.data();
@@ -4001,7 +4001,7 @@ window.fetchCloudMatchesHistory = async function() {
   if (!connected || !cloudDb || !cloudUser) return [];
   try {
     const colRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'matches');
-    const snap = await getDocs(colRef);
+    const snap = await window.__kmCloud.getDocs(colRef);
     const list = [];
     snap.forEach((docSnap) => {
       const m = { id: docSnap.id, ...docSnap.data() };
@@ -4451,7 +4451,7 @@ window.openDictSuggestionsModal = async function() {
 
   try {
     const colRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'dict_suggestions');
-    const snap = await getDocs(colRef);
+    const snap = await window.__kmCloud.getDocs(colRef);
     const items = [];
     snap.forEach((docSnap) => {
       const d = docSnap.data();
@@ -4624,8 +4624,8 @@ window.memberSystem = {
     }
 
     try {
-      const colRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members');
-      const snap = await getDocs(colRef);
+      const colRef = window.__kmCloud.collection(window.__kmCloud.db, 'artifacts', window.__kmCloud.appId, 'public', 'data', 'members');
+      const snap = await window.__kmCloud.getDocs(colRef);
       let found = null;
       snap.forEach((docSnap) => {
         if (docSnap.id === username) found = docSnap.data();
@@ -4736,8 +4736,8 @@ window.memberSystem = {
     bodyEl.innerHTML = `<div style="padding:14px;text-align:center;color:#fde047;font-weight:700;">⏳ กำลังโหลดรายชื่อสมาชิก...</div>`;
 
     try {
-      const colRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members');
-      const snap = await getDocs(colRef);
+      const colRef = window.__kmCloud.collection(window.__kmCloud.db, 'artifacts', window.__kmCloud.appId, 'public', 'data', 'members');
+      const snap = await window.__kmCloud.getDocs(colRef);
       const list = [];
       snap.forEach((docSnap) => {
         list.push({ id: docSnap.id, ...docSnap.data() });
@@ -4807,7 +4807,7 @@ window.memberSystem = {
     try {
       const passwordHash = await this.hashPassword(password);
       const expireAt = days > 0 ? Date.now() + days * 24 * 60 * 60 * 1000 : 0;
-      const ref = doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members', username);
+      const ref = window.__kmCloud.doc(window.__kmCloud.db, 'artifacts', window.__kmCloud.appId, 'public', 'data', 'members', username);
       await setDoc(ref, {
         username,
         passwordHash,
@@ -4826,7 +4826,7 @@ window.memberSystem = {
   async adminToggleActive(username, nextActive) {
     if (!requireDictAdminPassword()) return;
     try {
-      const ref = doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members', username);
+      const ref = window.__kmCloud.doc(window.__kmCloud.db, 'artifacts', window.__kmCloud.appId, 'public', 'data', 'members', username);
       await setDoc(ref, { active: Boolean(nextActive), updatedAt: Date.now() }, { merge: true });
       if (typeof showToast === 'function') {
         showToast(nextActive ? `✅ เปิดใช้งาน "${username}" แล้ว` : `🗑️ ระงับ/ลบสิทธิ์ "${username}" แล้ว`);
@@ -4840,7 +4840,7 @@ window.memberSystem = {
     if (!requireDictAdminPassword()) return;
     if (!confirm(`⚠️ ยืนยันการลบสมาชิก "${username}" ออกจากระบบถาวร?\n(ไม่สามารถกู้คืนได้)`)) return;
     try {
-      const ref = doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members', username);
+      const ref = window.__kmCloud.doc(window.__kmCloud.db, 'artifacts', window.__kmCloud.appId, 'public', 'data', 'members', username);
       await deleteDoc(ref);
       if (this.currentUser && this.currentUser.username === username) {
         this.logout(true);
@@ -11609,10 +11609,10 @@ window.addEventListener('DOMContentLoaded', () => {
 
       // อัปเดต passwordHash จริงใน Firestore
       try {
-        if (typeof cloudDb !== 'undefined' && typeof cloudAppId !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
+        if (window.__kmCloud && window.__kmCloud.db) {
           const passwordHash = await sha256Hex(newPass);
-          const ref = doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members', username);
-          await setDoc(ref, { passwordHash: passwordHash, plainPassword: newPass }, { merge: true });
+          const ref = window.__kmCloud.doc(window.__kmCloud.db, 'artifacts', window.__kmCloud.appId, 'public', 'data', 'members', username);
+          await window.__kmCloud.setDoc(ref, { passwordHash: passwordHash, plainPassword: newPass }, { merge: true });
           showToastMsg('✅ อัปเดตรหัสผ่านใหม่ของ ' + username + ' ขึ้นระบบแล้ว!', false);
         } else {
           showToastMsg('บันทึกรหัสผ่านไว้คัดลอกแล้ว (ไม่พบการเชื่อมต่อ Firestore)', true);
@@ -11696,11 +11696,11 @@ window.addEventListener('DOMContentLoaded', () => {
   (function () {
     async function syncPlainPasswordsFromCloud() {
       try {
-        if (typeof cloudDb === 'undefined' || typeof cloudAppId === 'undefined' || typeof collection !== 'function' || typeof getDocs !== 'function') {
+        if (!window.__kmCloud || !window.__kmCloud.db) {
           return;
         }
-        const colRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members');
-        const snap = await getDocs(colRef);
+        const colRef = window.__kmCloud.collection(window.__kmCloud.db, 'artifacts', window.__kmCloud.appId, 'public', 'data', 'members');
+        const snap = await window.__kmCloud.getDocs(colRef);
         window.__kmMemPassCache = window.__kmMemPassCache || {};
         snap.forEach(function (d) {
           const data = d.data() || {};
@@ -11737,13 +11737,13 @@ window.addEventListener('DOMContentLoaded', () => {
 
     async function pullPasswordsFromFirestore() {
       try {
-        if (typeof cloudDb === 'undefined' || typeof cloudAppId === 'undefined' || typeof collection !== 'function' || typeof getDocs !== 'function') {
+        if (!window.__kmCloud || !window.__kmCloud.db) {
           showToastMsg('❌ ยังไม่พบการเชื่อมต่อ Firestore', true);
           return;
         }
         showToastMsg('⏳ กำลังดึงรหัสผ่านจากคลาวด์...', false);
-        const colRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members');
-        const snap = await getDocs(colRef);
+        const colRef = window.__kmCloud.collection(window.__kmCloud.db, 'artifacts', window.__kmCloud.appId, 'public', 'data', 'members');
+        const snap = await window.__kmCloud.getDocs(colRef);
 
         window.__kmMemPassCache = window.__kmMemPassCache || {};
         let profiles = {};
