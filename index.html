@@ -12939,5 +12939,56 @@ window.addEventListener('DOMContentLoaded', () => {
     }, true);
   })();
 </script>
+<script id="kmMiniBoardCloseBtnScript">
+  (function () {
+    function injectMiniBoardCloseBtn() {
+      const headers = Array.from(document.querySelectorAll('div,span,h2,h3,h4')).filter(function (el) {
+        if (el.children.length !== 0) return false;
+        const t = el.textContent || '';
+        return t.includes('รายละเอียดเทคนิคการลง') || t.includes('ภาพกระดานตอนลงคำ') || t.includes('รายละเอียดตาที่');
+      });
+
+      headers.forEach(function (h) {
+        let overlay = h.parentElement;
+        while (overlay && overlay !== document.body && overlay !== document.documentElement) {
+          const st = getComputedStyle(overlay);
+          if (st.position === 'fixed' || st.position === 'absolute') {
+            if (st.display === 'none' || st.visibility === 'hidden') return;
+
+            const card = overlay.firstElementChild || overlay;
+            if (getComputedStyle(card).position === 'static') {
+              card.style.position = 'relative';
+            }
+
+            if (!card.querySelector('.km-mini-close-top')) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'km-mini-close-top';
+              btn.textContent = '✕ ปิด';
+              btn.style.cssText = 'position:sticky;top:6px;float:right;z-index:99;background:#e11d48;color:#fff;border:none;border-radius:8px;padding:5px 12px;font-size:0.85rem;font-weight:800;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.45);margin:0 0 6px 8px;';
+              btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                overlay.classList.remove('open', 'show', 'active');
+                overlay.style.removeProperty('display');
+                if (getComputedStyle(overlay).display !== 'none') {
+                  overlay.style.display = 'none';
+                }
+              });
+              card.insertBefore(btn, card.firstChild);
+            }
+            break;
+          }
+          overlay = overlay.parentElement;
+        }
+      });
+    }
+
+    document.addEventListener('click', function () {
+      setTimeout(injectMiniBoardCloseBtn, 80);
+      setTimeout(injectMiniBoardCloseBtn, 250);
+    }, true);
+    setInterval(injectMiniBoardCloseBtn, 500);
+  })();
+</script>
 </body>
 </html>
