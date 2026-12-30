@@ -12799,5 +12799,15 @@ window.addEventListener('DOMContentLoaded', () => {
     -webkit-overflow-scrolling: touch !important;
   }
 </style>
+<style id="kmFillCloudModalContentStyle">
+  /* ปลดล็อก max-height ของกล่องรายการคำศัพท์ / แมตช์ / เทคนิค ให้แสดงข้อมูลเต็มพื้นที่ว่าง */
+  #cloudHistoryModal .modal-body div[style*="max-height"],
+  #cloudHistoryModal .modal-body div[style*="overflow-y:auto"],
+  #cloudHistoryModal .modal-body div[style*="overflow-y: auto"] {
+    max-height: none !important;
+    height: auto !important;
+    overflow-y: visible !important;
+  }
+</style>
 </body>
 </html>
