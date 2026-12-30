@@ -12704,6 +12704,9 @@ window.addEventListener('DOMContentLoaded', () => {
   })();
 </script>
 <style id="kmFullHeightCloudModalStyle">
+  #cloudHistoryModal {
+    padding: 0 !important;
+  }
   #cloudHistoryModal.open {
     position: fixed !important;
     top: 0 !important;
@@ -12711,49 +12714,56 @@ window.addEventListener('DOMContentLoaded', () => {
     right: 0 !important;
     bottom: 0 !important;
     width: 100vw !important;
-    height: 100vh !important;
-    height: 100dvh !important;
-    padding: 8px !important;
+    height: 100% !important;
+    padding: 6px !important;
     margin: 0 !important;
+    background: #061610 !important;
+    z-index: 9999999 !important;
     display: flex !important;
     flex-direction: column !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    background: #061610 !important;
     overflow: hidden !important;
-    z-index: 9999999 !important;
-    box-sizing: border-box !important;
   }
   #cloudHistoryModal.open > .modal-card {
-    position: relative !important;
     width: 100% !important;
     max-width: 600px !important;
     height: 100% !important;
-    min-height: 100% !important;
-    max-height: 100% !important;
+    max-height: none !important;
     margin: 0 auto !important;
     display: flex !important;
     flex-direction: column !important;
-    overflow: hidden !important;
-    box-sizing: border-box !important;
   }
   #cloudHistoryModal.open .modal-body {
-    flex: 1 1 0% !important;
+    flex: 1 1 auto !important;
     min-height: 0 !important;
-    height: 0 !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
-    padding-bottom: 12px !important;
   }
   #cloudHistoryModal.open .modal-body div[style*="max-height"] {
     max-height: none !important;
   }
-  #cloudHistoryModal.open .modal-footer-row {
-    flex: 0 0 auto !important;
-    margin-top: 0 !important;
-    padding: 10px 0 6px !important;
-    border-top: 1px solid rgba(244, 178, 67, 0.25) !important;
-  }
 </style>
+<script id="kmLockCloudModalFullHeightScript">
+  (function () {
+    function fixNow() {
+      var m = document.getElementById('cloudHistoryModal');
+      if (!m || !m.classList.contains('open')) return;
+      var card = m.querySelector('.modal-card');
+      m.style.setProperty('position', 'fixed', 'important');
+      m.style.setProperty('top', '0', 'important');
+      m.style.setProperty('left', '0', 'important');
+      m.style.setProperty('right', '0', 'important');
+      m.style.setProperty('bottom', '0', 'important');
+      m.style.setProperty('height', '100%', 'important');
+      m.style.setProperty('padding', '6px', 'important');
+      m.style.setProperty('background', '#061610', 'important');
+      if (card) {
+        card.style.setProperty('height', '100%', 'important');
+        card.style.setProperty('max-height', '100%', 'important');
+        card.style.setProperty('min-height', '100%', 'important');
+      }
+    }
+    setInterval(fixNow, 150);
+  })();
+</script>
 </body>
 </html>
