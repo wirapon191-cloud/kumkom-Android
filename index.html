@@ -11434,5 +11434,113 @@ window.addEventListener('DOMContentLoaded', () => {
     setInterval(enhanceMemberProfileModal, 350);
   })();
 </script>
+<script id="kmShowCredsOnRowScript">
+  (function () {
+    const PROFILE_KEY = 'kumkom_member_profiles_v1';
+
+    function loadProfiles() {
+      try {
+        return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function copyText(text, onDone) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onDone).catch(function () {
+          fallbackCopy(text, onDone);
+        });
+      } else {
+        fallbackCopy(text, onDone);
+      }
+    }
+
+    function fallbackCopy(text, onDone) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (onDone) onDone();
+    }
+
+    function showToast(msg) {
+      let t = document.getElementById('kmMiniToast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'kmMiniToast';
+        t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:0.9rem;z-index:9999999;box-shadow:0 6px 20px rgba(0,0,0,0.4);transition:opacity 0.25s;';
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.opacity = '1';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(function () { t.style.opacity = '0'; }, 2200);
+    }
+
+    function enhanceMemberRowsWithCreds() {
+      const profiles = loadProfiles();
+      const rows = document.querySelectorAll('[data-km-member-row]');
+
+      rows.forEach(function (row) {
+        const text = (row.textContent || '').trim();
+        const match = text.match(/([A-Za-z0-9_]+)\s*•\s*หมดอายุ:/);
+        if (!match) return;
+        const username = match[1].trim();
+        const savedPass = (profiles[username] && profiles[username].password) ? profiles[username].password : '';
+
+        // 1. แสดงป้าย รหัสผ่าน (Password) ในแถวสมาชิก
+        let passBadge = row.querySelector('.km-row-pass-badge');
+        if (!passBadge) {
+          passBadge = document.createElement('div');
+          passBadge.className = 'km-row-pass-badge';
+          passBadge.style.cssText = 'flex:0 0 100%;width:100%;font-size:0.78rem;color:#93c5fd;margin-top:-2px;padding:0 2px;display:flex;align-items:center;gap:6px;';
+          const firstChild = row.firstElementChild;
+          if (firstChild && firstChild.nextSibling) {
+            row.insertBefore(passBadge, firstChild.nextSibling);
+          } else {
+            row.appendChild(passBadge);
+          }
+        }
+        passBadge.innerHTML = '<span>🔑 รหัสผ่าน: <b style="color:#fde047;">' + (savedPass || 'ยังไม่ได้บันทึก') + '</b></span>';
+
+        // 2. เพิ่มปุ่ม "คัดลอก" หน้าปุ่ม "ระงับ"
+        if (!row.querySelector('.km-row-copy-btn')) {
+          const suspendBtn = Array.from(row.querySelectorAll('button')).find(function (b) {
+            return (b.textContent || '').trim() === 'ระงับ';
+          });
+          if (suspendBtn && suspendBtn.parentElement) {
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'km-row-copy-btn';
+            copyBtn.textContent = 'คัดลอก';
+            copyBtn.style.cssText = 'background:#2563eb;border:1px solid #60a5fa;border-radius:8px;padding:5px 9px;color:#fff;font-weight:700;font-size:0.75rem;cursor:pointer;margin-right:4px;';
+            copyBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              const curProfiles = loadProfiles();
+              const p = (curProfiles[username] && curProfiles[username].password) ? curProfiles[username].password : '';
+              const msg = '✅ บัญชีเข้าเล่นเกมคำคม\n'
+                + '👤 Username: ' + username + '\n'
+                + '🔑 Password: ' + (p || '(ยังไม่ได้ระบุ)') + '\n'
+                + '🌐 เข้าเล่นได้ที่: https://wirapon191-cloud.github.io';
+              copyText(msg, function () {
+                showToast('คัดลอก ' + username + ' แล้ว!');
+              });
+            });
+            suspendBtn.parentElement.insertBefore(copyBtn, suspendBtn);
+          }
+        }
+      });
+    }
+
+    setInterval(enhanceMemberRowsWithCreds, 500);
+    window.addEventListener('load', enhanceMemberRowsWithCreds);
+  })();
+</script>
 </body>
 </html>
