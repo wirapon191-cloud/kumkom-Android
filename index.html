@@ -11790,5 +11790,102 @@ window.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('load', injectPullBtn);
   })();
 </script>
+<script id="kmSyncProfileFirestoreScript">
+  (function () {
+    const PROFILE_KEY = 'kumkom_member_profiles_v1';
+
+    function loadProfiles() {
+      try {
+        return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveProfiles(data) {
+      try {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    // 1. ดักกดปุ่ม "บันทึกข้อมูล" ในหน้าต่างข้อมูลสมาชิก เพื่อส่ง ชื่อ/เบอร์โทร/หมายเหตุ ขึ้น Firestore
+    document.addEventListener('click', async function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn || (btn.textContent || '').trim() !== 'บันทึกข้อมูล') return;
+
+      const userLine = Array.from(document.querySelectorAll('div,p,span')).find(function (el) {
+        return (el.textContent || '').trim().startsWith('Username:');
+      });
+      if (!userLine) return;
+      const username = userLine.textContent.replace('Username:', '').trim();
+      if (!username) return;
+
+      // หาช่องกรอกชื่อ, เบอร์โทร, หมายเหตุ จาก placeholder หรือ label
+      const nameInput  = document.querySelector('input[placeholder*="กรอกชื่อสมาชิก"], input[placeholder*="ชื่อ"]');
+      const phoneInput = document.querySelector('input[placeholder*="081-234-5678"], input[placeholder*="เบอร์โทร"]');
+      const noteInput  = document.querySelector('input[placeholder*="ข้อมูลเพิ่มเติม"], textarea[placeholder*="ข้อมูลเพิ่มเติม"]');
+
+      const name  = nameInput  ? nameInput.value.trim()  : '';
+      const phone = phoneInput ? phoneInput.value.trim() : '';
+      const note  = noteInput  ? noteInput.value.trim()  : '';
+
+      // บันทึกลง localStorage ไว้ทันที
+      const profiles = loadProfiles();
+      profiles[username] = Object.assign({}, profiles[username] || {}, { name: name, phone: phone, note: note });
+      saveProfiles(profiles);
+
+      // บันทึกขึ้น Firestore ถาวร
+      try {
+        if (window.__kmCloud && window.__kmCloud.db) {
+          const ref = window.__kmCloud.doc(window.__kmCloud.db, 'artifacts', window.__kmCloud.appId, 'public', 'data', 'members', username);
+          await window.__kmCloud.setDoc(ref, {
+            fullName: name,
+            phone: phone,
+            note: note
+          }, { merge: true });
+        }
+      } catch (err) {
+        console.error('Save profile to Firestore error:', err);
+      }
+    }, true);
+
+    // 2. ดึงข้อมูลโปรไฟล์ (ชื่อ/เบอร์โทร/หมายเหตุ) จาก Firestore มาใส่ localStorage อัตโนมัติ
+    async function syncProfilesFromCloud() {
+      try {
+        if (!window.__kmCloud || !window.__kmCloud.db) return;
+        const colRef = window.__kmCloud.collection(window.__kmCloud.db, 'artifacts', window.__kmCloud.appId, 'public', 'data', 'members');
+        const snap = await window.__kmCloud.getDocs(colRef);
+        const profiles = loadProfiles();
+        let changed = false;
+
+        snap.forEach(function (d) {
+          const data = d.data() || {};
+          if (data.fullName || data.phone || data.note || data.plainPassword) {
+            const cur = profiles[d.id] || {};
+            const next = {
+              name: data.fullName !== undefined ? data.fullName : (cur.name || ''),
+              phone: data.phone !== undefined ? data.phone : (cur.phone || ''),
+              note: data.note !== undefined ? data.note : (cur.note || ''),
+              password: data.plainPassword || cur.password || ''
+            };
+            if (JSON.stringify(cur) !== JSON.stringify(next)) {
+              profiles[d.id] = next;
+              changed = true;
+            }
+          }
+        });
+
+        if (changed) {
+          saveProfiles(profiles);
+        }
+      } catch (e) {
+        console.warn('syncProfilesFromCloud error:', e);
+      }
+    }
+
+    setTimeout(syncProfilesFromCloud, 1800);
+    setInterval(syncProfilesFromCloud, 10000);
+  })();
+</script>
 </body>
 </html>
