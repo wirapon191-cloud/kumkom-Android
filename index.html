@@ -11980,6 +11980,21 @@ window.addEventListener('DOMContentLoaded', () => {
   })();
 </script>
 
+
+<script id="kmHideAddRemoveWordBtnsScript">
+  (function () {
+    function hideBtns() {
+      document.querySelectorAll('button').forEach(function (btn) {
+        const t = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+        if (t === '+ เพิ่มคำ' || t === 'เพิ่มคำ' || t === '🚫 ลบคำ' || t === 'ลบคำ') {
+          btn.style.setProperty('display', 'none', 'important');
+        }
+      });
+    }
+    setInterval(hideBtns, 400);
+    window.addEventListener('load', hideBtns);
+  })();
+</script>
 <script id="kmRenewMemberBtnScript">
   (function () {
     function showRenewToast(msg, isErr) {
@@ -11997,7 +12012,7 @@ window.addEventListener('DOMContentLoaded', () => {
       t._timer = setTimeout(function () { t.style.opacity = '0'; }, 2800);
     }
 
-    function openRenewModal(username) {
+    function openRenewModal(username, rowEl) {
       const old = document.getElementById('kmRenewModalOverlay');
       if (old) old.remove();
 
@@ -12035,21 +12050,16 @@ window.addEventListener('DOMContentLoaded', () => {
           }
           try {
             let baseTime = Date.now();
-            try {
-              const curSnap = await window.__kmCloud.getDoc ? await window.__kmCloud.getDoc(window.__kmCloud.doc(window.__kmCloud.db, 'artifacts', window.__kmCloud.appId, 'public', 'data', 'members', username)) : null;
-              if (curSnap && curSnap.exists && curSnap.exists()) {
-                const curExp = Number((curSnap.data() || {}).expireAt || 0);
-                if (curExp > baseTime) baseTime = curExp;
-              }
-            } catch (e) {}
-            if (baseTime === Date.now()) {
-              const mRow = Array.from(document.querySelectorAll('div')).find(el => (el.textContent || '').includes(username + ' • หมดอายุ:'));
-              const dm = mRow ? (mRow.textContent || '').match(/หมดอายุ:\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/) : null;
-              if (dm) {
-                const dObj = new Date(Number(dm[3]) - 543, Number(dm[2]) - 1, Number(dm[1]));
-                if (dObj.getTime() > baseTime) baseTime = dObj.getTime();
+            const rowText = (rowEl ? rowEl.textContent : '') || '';
+            const dm = rowText.match(/หมดอายุ\s*:\s*(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/);
+            if (dm) {
+              const year = Number(dm[3]) > 2400 ? Number(dm[3]) - 543 : Number(dm[3]);
+              const dObj = new Date(year, Number(dm[2]) - 1, Number(dm[1]), 23, 59, 59);
+              if (dObj.getTime() > baseTime) {
+                baseTime = dObj.getTime();
               }
             }
+
             const newExpireAt = days > 0 ? baseTime + days * 24 * 60 * 60 * 1000 : 0;
             const ref = window.__kmCloud.doc(window.__kmCloud.db, 'artifacts', window.__kmCloud.appId, 'public', 'data', 'members', username);
             await window.__kmCloud.setDoc(ref, {
@@ -12057,16 +12067,21 @@ window.addEventListener('DOMContentLoaded', () => {
               active: true
             }, { merge: true });
 
-            overlay.remove();
-            const label = days > 0 ? (days + ' วัน') : 'ถาวร';
+            const newDate = new Date(newExpireAt);
             const newExpText = newExpireAt > 0
-              ? (new Date(newExpireAt).getDate() + '/' + (new Date(newExpireAt).getMonth() + 1) + '/' + (new Date(newExpireAt).getFullYear() + 543))
+              ? (newDate.getDate() + '/' + (newDate.getMonth() + 1) + '/' + (newDate.getFullYear() + 543))
               : 'ถาวร';
-            document.querySelectorAll('div,span').forEach(function (el) {
-              if (el.children.length === 0 && (el.textContent || '').includes(username) && (el.textContent || '').includes('หมดอายุ:')) {
-                el.textContent = username + ' • หมดอายุ: ' + newExpText;
+
+            if (rowEl) {
+              const headerEl = Array.from(rowEl.querySelectorAll('div,span')).find(function (el) {
+                return el.children.length === 0 && (el.textContent || '').includes('หมดอายุ');
+              });
+              if (headerEl) {
+                headerEl.textContent = username + ' • หมดอายุ: ' + newExpText;
               }
-            });
+            }
+
+            overlay.remove();
             showRenewToast('✅ ต่ออายุ ' + username + ' เป็น ' + newExpText + ' แล้ว!', false);
           } catch (err) {
             console.error('Renew error:', err);
@@ -12077,15 +12092,14 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     function injectRenewButtons() {
-      const buttons = document.querySelectorAll('button');
-      buttons.forEach(function (btn) {
+      document.querySelectorAll('button').forEach(function (btn) {
         if ((btn.textContent || '').trim() !== 'คัดลอก') return;
         const wrap = btn.parentElement;
         if (!wrap || wrap.querySelector('.km-renew-btn')) return;
 
         const row = btn.closest('div[style*="border"]') || wrap.parentElement;
         const text = (row ? row.textContent : '') || '';
-        const match = text.match(/([A-Za-z0-9_]+)\s*•\s*หมดอายุ:/);
+        const match = text.match(/([A-Za-z0-9_]+)\s*•\s*หมดอายุ/);
         if (!match) return;
         const username = match[1].trim();
 
@@ -12096,7 +12110,7 @@ window.addEventListener('DOMContentLoaded', () => {
         renewBtn.style.cssText = 'background:#16a34a;color:#fff;border:1px solid #4ade80;border-radius:8px;padding:5px 10px;font-weight:700;font-size:0.78rem;cursor:pointer;margin-right:4px;';
         renewBtn.onclick = function (e) {
           e.stopPropagation();
-          openRenewModal(username);
+          openRenewModal(username, row);
         };
 
         wrap.insertBefore(renewBtn, btn);
@@ -12104,20 +12118,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     setInterval(injectRenewButtons, 700);
-  })();
-</script>
-<script id="kmHideAddRemoveWordBtnsScript">
-  (function () {
-    function hideBtns() {
-      document.querySelectorAll('button').forEach(function (btn) {
-        const t = (btn.textContent || '').replace(/\s+/g, ' ').trim();
-        if (t === '+ เพิ่มคำ' || t === 'เพิ่มคำ' || t === '🚫 ลบคำ' || t === 'ลบคำ') {
-          btn.style.setProperty('display', 'none', 'important');
-        }
-      });
-    }
-    setInterval(hideBtns, 400);
-    window.addEventListener('load', hideBtns);
   })();
 </script>
 </body>
