@@ -1959,7 +1959,7 @@ body.theme-christmas .board-cell.cell-tw {
       </div>
     </div>
     <div style="margin-bottom:12px;">
-      <button type="button" onclick="document.getElementById('welcomeStartModal').classList.remove('open'); if (typeof openMpModal === 'function') openMpModal();" style="width:100%;border-radius:9px;padding:8px 10px;font-size:0.82rem;font-weight:800;cursor:pointer;border:1.5px solid #93c5fd;background:rgba(30,58,138,0.55);color:#dbeafe;">
+      <button type="button" onclick="document.getElementById('welcomeStartModal').classList.remove('open'); if (typeof openMultiplayerModal === 'function') openMultiplayerModal();" style="width:100%;border-radius:9px;padding:8px 10px;font-size:0.82rem;font-weight:800;cursor:pointer;border:1.5px solid #93c5fd;background:rgba(30,58,138,0.55);color:#dbeafe;">
         👥 เล่น 2 เครื่อง (สร้างห้อง / เข้าร่วม)
       </button>
     </div>
@@ -11148,6 +11148,134 @@ window.addEventListener('DOMContentLoaded', () => {
     }
     setInterval(enhanceMemberList, 600);
     window.addEventListener('load', enhanceMemberList);
+  })();
+</script>
+<script id="kmAutoCredentialsScript">
+  (function () {
+    function genRandomUsername() {
+      const num = Math.floor(100000 + Math.random() * 900000);
+      return 'km' + num;
+    }
+
+    function genRandomPassword() {
+      const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+      let pass = '';
+      for (let i = 0; i < 6; i++) {
+        pass += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return pass;
+    }
+
+    function copyText(text, onDone) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onDone).catch(function () {
+          fallbackCopy(text, onDone);
+        });
+      } else {
+        fallbackCopy(text, onDone);
+      }
+    }
+
+    function fallbackCopy(text, onDone) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (onDone) onDone();
+    }
+
+    function setInputValue(input, val) {
+      if (!input) return;
+      input.value = val;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function showMiniToast(msg) {
+      let t = document.getElementById('kmMiniToast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'kmMiniToast';
+        t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:0.9rem;z-index:9999999;box-shadow:0 6px 20px rgba(0,0,0,0.4);transition:opacity 0.25s;';
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.opacity = '1';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(function () { t.style.opacity = '0'; }, 2200);
+    }
+
+    function injectAutoCredButtons() {
+      if (document.getElementById('kmAutoCredBar')) return;
+
+      let addBtn = null;
+      document.querySelectorAll('button').forEach(function (btn) {
+        if ((btn.textContent || '').includes('เพิ่มสมาชิกใหม่')) {
+          addBtn = btn;
+        }
+      });
+      if (!addBtn || !addBtn.parentElement) return;
+
+      const userInput = Array.from(document.querySelectorAll('input')).find(function (el) {
+        return (el.placeholder || '').includes('Username ใหม่');
+      });
+      const passInput = Array.from(document.querySelectorAll('input')).find(function (el) {
+        return (el.placeholder || '').includes('Password ใหม่');
+      });
+
+      const bar = document.createElement('div');
+      bar.id = 'kmAutoCredBar';
+      bar.style.cssText = 'display:flex;gap:8px;margin-top:8px;';
+
+      const genBtn = document.createElement('button');
+      genBtn.type = 'button';
+      genBtn.textContent = '🎲 สุ่มรหัสอัตโนมัติ';
+      genBtn.style.cssText = 'flex:1;background:#2563eb;border:1px solid #60a5fa;border-radius:10px;padding:9px 10px;color:#fff;font-weight:700;font-size:0.85rem;cursor:pointer;';
+      genBtn.onclick = function () {
+        const u = genRandomUsername();
+        const p = genRandomPassword();
+        setInputValue(userInput, u);
+        setInputValue(passInput, p);
+        showMiniToast('สุ่มรหัสเรียบร้อย: ' + u);
+      };
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.textContent = '📋 คัดลอกส่งลูกค้า';
+      copyBtn.style.cssText = 'flex:1;background:#d97706;border:1px solid #fcd34d;border-radius:10px;padding:9px 10px;color:#fff;font-weight:700;font-size:0.85rem;cursor:pointer;';
+      copyBtn.onclick = function () {
+        const u = userInput ? userInput.value.trim() : '';
+        const p = passInput ? passInput.value.trim() : '';
+        if (!u || !p) {
+          showMiniToast('กรุณากดสุ่มหรือกรอกรหัสก่อนครับ');
+          return;
+        }
+        let pkg = 'Pro';
+        const sel = addBtn.parentElement.querySelector('select');
+        if (sel && sel.options && sel.selectedIndex >= 0) {
+          pkg = sel.options[sel.selectedIndex].text;
+        }
+        const msg = '✅ บัญชีเข้าเล่นเกมคำคม (' + pkg + ')\n'
+          + '👤 Username: ' + u + '\n'
+          + '🔑 Password: ' + p + '\n'
+          + '🌐 เข้าเล่นได้ที่: https://wirapon191-cloud.github.io';
+        copyText(msg, function () {
+          showMiniToast('คัดลอกข้อความส่งลูกค้าแล้ว!');
+        });
+      };
+
+      bar.appendChild(genBtn);
+      bar.appendChild(copyBtn);
+      addBtn.parentElement.insertBefore(bar, addBtn.nextSibling);
+    }
+
+    setInterval(injectAutoCredButtons, 600);
+    window.addEventListener('load', injectAutoCredButtons);
   })();
 </script>
 </body>
