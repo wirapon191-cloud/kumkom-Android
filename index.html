@@ -11507,7 +11507,7 @@ window.addEventListener('DOMContentLoaded', () => {
             row.appendChild(passBadge);
           }
         }
-        passBadge.innerHTML = '<span>🔑 รหัสผ่าน: <b style="color:#fde047;">' + (savedPass || 'ยังไม่ได้บันทึก') + '</b></span>';
+        const _p = (window.__kmMemPassCache && window.__kmMemPassCache[username]) || savedPass; const _h = '<span>🔑 รหัสผ่าน: <b style="color:#fde047;">' + (_p || 'ยังไม่ได้บันทึก') + '</b></span>'; if (passBadge.innerHTML !== _h) passBadge.innerHTML = _h;
 
         // 2. เพิ่มปุ่ม "คัดลอก" หน้าปุ่ม "ระงับ"
         if (!row.querySelector('.km-row-copy-btn')) {
