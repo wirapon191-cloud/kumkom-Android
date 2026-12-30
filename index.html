@@ -12811,5 +12811,81 @@ window.addEventListener('DOMContentLoaded', () => {
     setTimeout(addTwoPlayerBenefit, 300);
   })();
 </script>
+<script id="kmFixAiAnalysisModalScript">
+  (function () {
+    function fixAiAnalysisModal() {
+      const headers = Array.from(document.querySelectorAll('div,span,h2,h3,h4')).filter(function (el) {
+        if (el.children.length !== 0) return false;
+        const t = el.textContent || '';
+        return t.includes('ข้อเสนอแนะการปรับจูน') || t.includes('โมดูล AI ที่ตรวจพบทั้งหมด');
+      });
+
+      headers.forEach(function (h) {
+        let el = h.parentElement;
+        while (el && el !== document.body && el !== document.documentElement) {
+          const st = getComputedStyle(el);
+          if (st.position === 'fixed' || st.position === 'absolute') {
+            if (st.display !== 'none' && st.visibility !== 'hidden') {
+              if (el.parentElement !== document.body) {
+                document.body.appendChild(el);
+              }
+              el.style.setProperty('position', 'fixed', 'important');
+              el.style.setProperty('inset', '0', 'important');
+              el.style.setProperty('width', '100vw', 'important');
+              el.style.setProperty('height', '100vh', 'important');
+              el.style.setProperty('height', '100dvh', 'important');
+              el.style.setProperty('display', 'flex', 'important');
+              el.style.setProperty('flex-direction', 'column', 'important');
+              el.style.setProperty('align-items', 'center', 'important');
+              el.style.setProperty('justify-content', 'flex-start', 'important');
+              el.style.setProperty('overflow-y', 'auto', 'important');
+              el.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
+              el.style.setProperty('padding', '16px 10px 28px', 'important');
+              el.style.setProperty('box-sizing', 'border-box', 'important');
+              el.style.setProperty('background-color', 'rgba(0, 0, 0, 0.85)', 'important');
+              el.style.setProperty('z-index', '999999', 'important');
+
+              const card = el.firstElementChild;
+              if (card) {
+                card.style.setProperty('max-height', 'none', 'important');
+                card.style.setProperty('margin', '0 auto', 'important');
+              }
+            }
+            break;
+          }
+          el = el.parentElement;
+        }
+      });
+    }
+
+    document.addEventListener('click', function () {
+      setTimeout(fixAiAnalysisModal, 60);
+      setTimeout(fixAiAnalysisModal, 250);
+    }, true);
+    window.addEventListener('resize', fixAiAnalysisModal);
+  })();
+</script>
+<script id="kmTuneAiCouncilScript">
+  (function () {
+    function tuneAiCouncil() {
+      try {
+        if (typeof aiCouncil === 'undefined' || !aiCouncil) return;
+        // เพิ่มน้ำหนักคำพาดซ้อน และลดความกลัวเสี่ยง (aggroShift) เพื่อให้ AI เล่นดุดันขึ้น
+        if (typeof aiCouncil.aggroShift === 'number') {
+          aiCouncil.aggroShift = Math.max(aiCouncil.aggroShift, 0.28);
+        } else {
+          aiCouncil.aggroShift = 0.28;
+        }
+        aiCouncil.crossWordWeight = 1.35;
+        aiCouncil.riskAversion = 0.2;
+      } catch (e) {}
+    }
+
+    // ถ้ามีการประกาศตัวแปร aggroShift โดยตรงในโค้ดเดิม ก็จะช่วยปรับจูนให้ทำงานทันทีที่โหลดหน้า
+    document.addEventListener('DOMContentLoaded', tuneAiCouncil);
+    setTimeout(tuneAiCouncil, 500);
+    setInterval(tuneAiCouncil, 3000);
+  })();
+</script>
 </body>
 </html>
