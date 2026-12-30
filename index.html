@@ -12637,44 +12637,30 @@ window.addEventListener('DOMContentLoaded', () => {
     renderExpiryBadge();
   })();
 </script>
+
 <script id="kmLockTwoPlayerForProScript">
   (function () {
     function isProMember() {
       try {
-        // 1. เช็กจากปุ่มสมาชิกด้านบน (ถ้าล็อกอิน Pro จะมีรูปมงกุฎ 👑 อยู่)
+        // เช็กจากปุ่มสมาชิกมุมบนซ้าย: ถ้าล็อกอิน Pro จะขึ้นรูปมงกุฎ 👑 พร้อมชื่อผู้ใช้ (เช่น "👑 km526919")
+        // ถ้ายังไม่ล็อกอินจะขึ้น "สมาชิก" (ไม่มีมงกุฎ)
         const btns = Array.from(document.querySelectorAll('button'));
-        const hasCrownBtn = btns.some(function (b) {
-          const t = (b.textContent || '').trim();
-          return t.includes('👑') && !t.includes('สมาชิก');
+        const hasCrownUserBtn = btns.some(function (b) {
+          const t = (b.textContent || '').replace(/\s+/g, ' ').trim();
+          return t.includes('👑') && !t.includes('สมาชิก') && !t.includes('ล็อกอิน') && !t.includes('เข้าสู่ระบบ');
         });
-        if (hasCrownBtn) return true;
+        if (hasCrownUserBtn) return true;
 
-        // 2. เช็กจากข้อความสถานะในหน้าเว็บจริง (เช่น "สถานะ: สมาชิก Pro (เล่นไม่จำกัด)")
-        const bodyText = (document.body && document.body.textContent) || '';
-        if (bodyText.includes('สมาชิก Pro') || bodyText.includes('เล่นไม่จำกัด')) {
-          return true;
-        }
-
-        // 3. เช็กจาก state
+        // เช็กจาก state เฉพาะตัวแปรที่ยืนยันว่าเป็นสมาชิก Pro จริงเท่านั้น (ไม่เช็กคำว่า pro มั่วๆ ใน body หรือ localStorage)
         if (typeof state !== 'undefined' && state) {
           if (state.isPro === true || state.isAdmin === true) return true;
-          const m = state.member || state.user || state.currentUser || state.profile;
-          if (m) {
+          const m = state.member || state.user || state.currentUser;
+          if (m && typeof m === 'object' && m.username) {
             if (m.isPro === true || m.isAdmin === true) return true;
-            const roleStr = String(m.role || m.tier || m.plan || m.package || m.status || m.memberType || '').toLowerCase();
-            if (roleStr.includes('pro') || roleStr.includes('โปร') || roleStr.includes('admin') || roleStr.includes('แอดมิน') || roleStr.includes('vip')) {
+            const roleStr = String(m.role || m.tier || m.plan || m.package || m.memberType || '').toLowerCase();
+            if (roleStr === 'pro' || roleStr === 'admin' || roleStr === 'vip' || roleStr.includes('สมาชิก pro') || roleStr.includes('โปร')) {
               return true;
             }
-          }
-        }
-
-        // 4. เช็กจาก localStorage ทั้งหมด
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i) || '';
-          const v = localStorage.getItem(k) || '';
-          const kv = (k + ':' + v).toLowerCase();
-          if (kv.includes('pro') || kv.includes('โปร') || kv.includes('admin') || kv.includes('vip')) {
-            return true;
           }
         }
       } catch (e) {}
@@ -12683,10 +12669,23 @@ window.addEventListener('DOMContentLoaded', () => {
 
     function showProRequiredAlert() {
       if (typeof showToast === 'function') {
-        showToast('โหมดเล่น 2 เครื่อง สำหรับสมาชิกโปร (Pro) เท่านั้นครับ');
-      } else {
-        alert('🔒 โหมดเล่น 2 เครื่อง เปิดให้ใช้งานเฉพาะ "สมาชิกโปร (Pro)" เท่านั้นครับ\nกรุณาสมัครหรืออัปเกรดเป็นสมาชิกโปรเพื่อใช้งาน');
+        showToast('🔒 โหมดเล่น 2 เครื่อง สำหรับสมาชิกโปร (Pro) เท่านั้นครับ');
       }
+      // ปิดหน้าต่างเล่น 2 เครื่องทันทีหากเปิดอยู่
+      const headers = Array.from(document.querySelectorAll('div,span,h2,h3')).filter(function (el) {
+        return el.children.length === 0 && (el.textContent || '').includes('เล่น 2 คน ผ่านโทรศัพท์ 2 เครื่อง');
+      });
+      headers.forEach(function (h) {
+        let el = h.parentElement;
+        while (el && el !== document.body) {
+          const st = getComputedStyle(el);
+          if (st.position === 'fixed' || st.position === 'absolute') {
+            el.style.setProperty('display', 'none', 'important');
+            break;
+          }
+          el = el.parentElement;
+        }
+      });
     }
 
     document.addEventListener('click', function (e) {
