@@ -11542,5 +11542,87 @@ window.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('load', enhanceMemberRowsWithCreds);
   })();
 </script>
+<script id="kmSyncPasswordFirestoreScript">
+  (function () {
+    const PROFILE_KEY = 'kumkom_member_profiles_v1';
+
+    function loadProfiles() {
+      try {
+        return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveProfiles(data) {
+      try {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    async function sha256Hex(str) {
+      const data = new TextEncoder().encode(String(str || ''));
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(function (b) { return b.toString(16).padStart(2, '0'); })
+        .join('');
+    }
+
+    function showToastMsg(msg, isErr) {
+      let t = document.getElementById('kmMiniToast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'kmMiniToast';
+        t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:0.9rem;z-index:9999999;box-shadow:0 6px 20px rgba(0,0,0,0.4);transition:opacity 0.25s;';
+        document.body.appendChild(t);
+      }
+      t.style.background = isErr ? '#dc2626' : '#16a34a';
+      t.textContent = msg;
+      t.style.opacity = '1';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(function () { t.style.opacity = '0'; }, 2500);
+    }
+
+    // ดักกดปุ่ม "บันทึกข้อมูล" ในหน้าต่าง "ข้อมูลสมาชิก" เพื่ออัปเดต passwordHash ขึ้น Firestore จริง
+    document.addEventListener('click', async function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn) return;
+      if ((btn.textContent || '').trim() !== 'บันทึกข้อมูล') return;
+
+      const passInput = document.getElementById('kmModalPassInput');
+      if (!passInput) return;
+      const newPass = passInput.value.trim();
+      if (!newPass) return;
+
+      const modalCard = passInput.closest('div[style*="border"]') || document;
+      const userLine = Array.from(modalCard.querySelectorAll('div,p,span')).find(function (el) {
+        return (el.textContent || '').trim().startsWith('Username:');
+      });
+      if (!userLine) return;
+      const username = userLine.textContent.replace('Username:', '').trim();
+      if (!username) return;
+
+      // บันทึกไว้ใน localStorage สำหรับดูและคัดลอกส่งลูกค้า
+      const profiles = loadProfiles();
+      profiles[username] = Object.assign({}, profiles[username] || {}, { password: newPass });
+      saveProfiles(profiles);
+
+      // อัปเดต passwordHash จริงใน Firestore
+      try {
+        if (typeof cloudDb !== 'undefined' && typeof cloudAppId !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
+          const passwordHash = await sha256Hex(newPass);
+          const ref = doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members', username);
+          await setDoc(ref, { passwordHash: passwordHash }, { merge: true });
+          showToastMsg('✅ อัปเดตรหัสผ่านใหม่ของ ' + username + ' ขึ้นระบบแล้ว!', false);
+        } else {
+          showToastMsg('บันทึกรหัสผ่านไว้คัดลอกแล้ว (ไม่พบการเชื่อมต่อ Firestore)', true);
+        }
+      } catch (err) {
+        console.error('Update passwordHash error:', err);
+        showToastMsg('❌ อัปเดตรหัสผ่านขึ้น Firestore ไม่สำเร็จ', true);
+      }
+    }, true);
+  })();
+</script>
 </body>
 </html>
