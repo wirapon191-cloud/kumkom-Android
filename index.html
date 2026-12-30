@@ -12638,12 +12638,11 @@ window.addEventListener('DOMContentLoaded', () => {
   })();
 </script>
 
+
 <script id="kmLockTwoPlayerForProScript">
   (function () {
     function isProMember() {
       try {
-        // เช็กจากปุ่มสมาชิกมุมบนซ้าย: ถ้าล็อกอิน Pro จะขึ้นรูปมงกุฎ 👑 พร้อมชื่อผู้ใช้ (เช่น "👑 km526919")
-        // ถ้ายังไม่ล็อกอินจะขึ้น "สมาชิก" (ไม่มีมงกุฎ)
         const btns = Array.from(document.querySelectorAll('button'));
         const hasCrownUserBtn = btns.some(function (b) {
           const t = (b.textContent || '').replace(/\s+/g, ' ').trim();
@@ -12651,7 +12650,6 @@ window.addEventListener('DOMContentLoaded', () => {
         });
         if (hasCrownUserBtn) return true;
 
-        // เช็กจาก state เฉพาะตัวแปรที่ยืนยันว่าเป็นสมาชิก Pro จริงเท่านั้น (ไม่เช็กคำว่า pro มั่วๆ ใน body หรือ localStorage)
         if (typeof state !== 'undefined' && state) {
           if (state.isPro === true || state.isAdmin === true) return true;
           const m = state.member || state.user || state.currentUser;
@@ -12668,9 +12666,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     function showProRequiredAlert() {
-      if (typeof showToast === 'function') {
-        showToast('🔒 โหมดเล่น 2 เครื่อง สำหรับสมาชิกโปร (Pro) เท่านั้นครับ');
-      }
       // ปิดหน้าต่างเล่น 2 เครื่องทันทีหากเปิดอยู่
       const headers = Array.from(document.querySelectorAll('div,span,h2,h3')).filter(function (el) {
         return el.children.length === 0 && (el.textContent || '').includes('เล่น 2 คน ผ่านโทรศัพท์ 2 เครื่อง');
@@ -12685,6 +12680,35 @@ window.addEventListener('DOMContentLoaded', () => {
           }
           el = el.parentElement;
         }
+      });
+
+      // สร้างหน้าต่างแจ้งเตือนตรงกลางจอให้เห็นชัดเจน 100%
+      const old = document.getElementById('kmProOnlyAlertOverlay');
+      if (old) old.remove();
+
+      const overlay = document.createElement('div');
+      overlay.id = 'kmProOnlyAlertOverlay';
+      overlay.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;z-index:9999999;';
+
+      overlay.innerHTML = `
+        <div style="width:min(360px,100%);background:#0f2920;border:2px solid #eab308;border-radius:18px;padding:22px 18px;text-align:center;color:#f8fafc;box-shadow:0 16px 40px rgba(0,0,0,0.6);">
+          <div style="font-size:2.2rem;margin-bottom:8px;">🔒</div>
+          <div style="font-size:1.1rem;font-weight:800;color:#fde047;margin-bottom:8px;">สำหรับสมาชิกโปร (Pro) เท่านั้น</div>
+          <div style="font-size:0.9rem;line-height:1.5;color:#e2e8f0;margin-bottom:18px;">
+            โหมด <strong>เล่น 2 เครื่อง</strong> เปิดให้ใช้งานเฉพาะ<br>
+            <strong>"สมาชิกโปร (Pro)"</strong> เท่านั้นครับ<br>
+            กรุณาสมัครหรือเข้าสู่ระบบด้วยบัญชีสมาชิกโปร
+          </div>
+          <button id="kmProOnlyAlertCloseBtn" type="button" style="width:100%;padding:10px;border:none;border-radius:10px;background:linear-gradient(135deg,#eab308,#ca8a04);color:#0f172a;font-size:0.95rem;font-weight:800;cursor:pointer;">ตกลง / ปิด</button>
+        </div>
+      `;
+
+      document.body.appendChild(overlay);
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) overlay.remove();
+      });
+      overlay.querySelector('#kmProOnlyAlertCloseBtn').addEventListener('click', function () {
+        overlay.remove();
       });
     }
 
