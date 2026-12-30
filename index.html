@@ -12504,76 +12504,7 @@ window.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', fixTwoPlayerOverlayOnly);
   })();
 </script>
-<script id="kmLockTwoPlayerForProScript">
-  (function () {
-    function isProMember() {
-      try {
-        if (typeof state !== 'undefined' && state) {
-          if (state.isPro === true || state.isAdmin === true) return true;
-          const m = state.member || state.user || state.currentUser || state.profile;
-          if (m) {
-            if (m.isPro === true || m.isAdmin === true) return true;
-            const roleStr = String(m.role || m.tier || m.plan || m.package || m.status || m.memberType || '').toLowerCase();
-            if (roleStr.includes('pro') || roleStr.includes('โปร') || roleStr.includes('admin') || roleStr.includes('แอดมิน') || roleStr.includes('vip')) {
-              return true;
-            }
-          }
-        }
-        const lsKeys = ['kumkom_member', 'member', 'currentUser', 'user', 'profile'];
-        for (const k of lsKeys) {
-          const raw = localStorage.getItem(k);
-          if (!raw) continue;
-          const lower = raw.toLowerCase();
-          if (lower.includes('"pro"') || lower.includes('โปร') || lower.includes('"admin"') || lower.includes('"vip"')) {
-            return true;
-          }
-        }
-      } catch (e) {}
-      return false;
-    }
 
-    function showProRequiredAlert() {
-      if (typeof showToast === 'function') {
-        showToast('โหมดเล่น 2 เครื่อง สำหรับสมาชิกโปร (Pro) เท่านั้นครับ');
-      } else {
-        alert('🔒 โหมดเล่น 2 เครื่อง เปิดให้ใช้งานเฉพาะ "สมาชิกโปร (Pro)" เท่านั้นครับ\nกรุณาสมัครหรืออัปเกรดเป็นสมาชิกโปรเพื่อใช้งาน');
-      }
-    }
-
-    // ดักจับการกดปุ่ม "เล่น 2 เครื่อง", "สร้างห้อง", "เข้าร่วม"
-    document.addEventListener('click', function (e) {
-      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
-      if (!btn) return;
-      const text = (btn.textContent || '').replace(/\s+/g, ' ').trim();
-      const isTwoPlayerBtn =
-        text.includes('เล่น 2 เครื่อง') ||
-        text.includes('สร้างห้อง') ||
-        text.includes('เข้าร่วมห้อง');
-
-      if (isTwoPlayerBtn && !isProMember()) {
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-        showProRequiredAlert();
-      }
-    }, true);
-
-    // ครอบฟังก์ชันเปิดหน้าต่างเล่น 2 เครื่องและสร้างห้องโดยตรง เผื่อถูกเรียกจากที่อื่น
-    const fnNames = ['openMultiplayerModal', 'createMultiplayerHostRoom', 'joinMultiplayerRoom'];
-    fnNames.forEach(function (name) {
-      const orig = window[name];
-      if (typeof orig === 'function') {
-        window[name] = function () {
-          if (!isProMember()) {
-            showProRequiredAlert();
-            return;
-          }
-          return orig.apply(this, arguments);
-        };
-      }
-    });
-  })();
-</script>
 
 
 
@@ -12704,6 +12635,90 @@ window.addEventListener('DOMContentLoaded', () => {
     }, true);
     setInterval(renderExpiryBadge, 1500);
     renderExpiryBadge();
+  })();
+</script>
+<script id="kmLockTwoPlayerForProScript">
+  (function () {
+    function isProMember() {
+      try {
+        // 1. เช็กจากปุ่มสมาชิกด้านบน (ถ้าล็อกอิน Pro จะมีรูปมงกุฎ 👑 อยู่)
+        const btns = Array.from(document.querySelectorAll('button'));
+        const hasCrownBtn = btns.some(function (b) {
+          const t = (b.textContent || '').trim();
+          return t.includes('👑') && !t.includes('สมาชิก');
+        });
+        if (hasCrownBtn) return true;
+
+        // 2. เช็กจากข้อความสถานะในหน้าเว็บจริง (เช่น "สถานะ: สมาชิก Pro (เล่นไม่จำกัด)")
+        const bodyText = (document.body && document.body.textContent) || '';
+        if (bodyText.includes('สมาชิก Pro') || bodyText.includes('เล่นไม่จำกัด')) {
+          return true;
+        }
+
+        // 3. เช็กจาก state
+        if (typeof state !== 'undefined' && state) {
+          if (state.isPro === true || state.isAdmin === true) return true;
+          const m = state.member || state.user || state.currentUser || state.profile;
+          if (m) {
+            if (m.isPro === true || m.isAdmin === true) return true;
+            const roleStr = String(m.role || m.tier || m.plan || m.package || m.status || m.memberType || '').toLowerCase();
+            if (roleStr.includes('pro') || roleStr.includes('โปร') || roleStr.includes('admin') || roleStr.includes('แอดมิน') || roleStr.includes('vip')) {
+              return true;
+            }
+          }
+        }
+
+        // 4. เช็กจาก localStorage ทั้งหมด
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i) || '';
+          const v = localStorage.getItem(k) || '';
+          const kv = (k + ':' + v).toLowerCase();
+          if (kv.includes('pro') || kv.includes('โปร') || kv.includes('admin') || kv.includes('vip')) {
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function showProRequiredAlert() {
+      if (typeof showToast === 'function') {
+        showToast('โหมดเล่น 2 เครื่อง สำหรับสมาชิกโปร (Pro) เท่านั้นครับ');
+      } else {
+        alert('🔒 โหมดเล่น 2 เครื่อง เปิดให้ใช้งานเฉพาะ "สมาชิกโปร (Pro)" เท่านั้นครับ\nกรุณาสมัครหรืออัปเกรดเป็นสมาชิกโปรเพื่อใช้งาน');
+      }
+    }
+
+    document.addEventListener('click', function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn) return;
+      const text = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+      const isTwoPlayerBtn =
+        text.includes('เล่น 2 เครื่อง') ||
+        text.includes('สร้างห้อง') ||
+        text.includes('เข้าร่วมห้อง');
+
+      if (isTwoPlayerBtn && !isProMember()) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        showProRequiredAlert();
+      }
+    }, true);
+
+    const fnNames = ['openMultiplayerModal', 'createMultiplayerHostRoom', 'joinMultiplayerRoom'];
+    fnNames.forEach(function (name) {
+      const orig = window[name];
+      if (typeof orig === 'function') {
+        window[name] = function () {
+          if (!isProMember()) {
+            showProRequiredAlert();
+            return;
+          }
+          return orig.apply(this, arguments);
+        };
+      }
+    });
   })();
 </script>
 </body>
