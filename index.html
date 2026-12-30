@@ -11612,7 +11612,7 @@ window.addEventListener('DOMContentLoaded', () => {
         if (typeof cloudDb !== 'undefined' && typeof cloudAppId !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
           const passwordHash = await sha256Hex(newPass);
           const ref = doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members', username);
-          await setDoc(ref, { passwordHash: passwordHash }, { merge: true });
+          await setDoc(ref, { passwordHash: passwordHash, plainPassword: newPass }, { merge: true });
           showToastMsg('✅ อัปเดตรหัสผ่านใหม่ของ ' + username + ' ขึ้นระบบแล้ว!', false);
         } else {
           showToastMsg('บันทึกรหัสผ่านไว้คัดลอกแล้ว (ไม่พบการเชื่อมต่อ Firestore)', true);
@@ -11690,6 +11690,30 @@ window.addEventListener('DOMContentLoaded', () => {
         }
       });
     }, 300);
+  })();
+</script>
+<script id="kmLoadCloudPlainPassScript">
+  (function () {
+    async function syncPlainPasswordsFromCloud() {
+      try {
+        if (typeof cloudDb === 'undefined' || typeof cloudAppId === 'undefined' || typeof collection !== 'function' || typeof getDocs !== 'function') {
+          return;
+        }
+        const colRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members');
+        const snap = await getDocs(colRef);
+        window.__kmMemPassCache = window.__kmMemPassCache || {};
+        snap.forEach(function (d) {
+          const data = d.data() || {};
+          if (data.plainPassword) {
+            window.__kmMemPassCache[d.id] = data.plainPassword;
+          }
+        });
+      } catch (e) {
+        console.warn('syncPlainPasswordsFromCloud error:', e);
+      }
+    }
+    setTimeout(syncPlainPasswordsFromCloud, 1500);
+    setInterval(syncPlainPasswordsFromCloud, 8000);
   })();
 </script>
 </body>
