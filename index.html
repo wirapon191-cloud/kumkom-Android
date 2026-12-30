@@ -11981,20 +11981,7 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 
 
-<script id="kmHideAddRemoveWordBtnsScript">
-  (function () {
-    function hideBtns() {
-      document.querySelectorAll('button').forEach(function (btn) {
-        const t = (btn.textContent || '').replace(/\s+/g, ' ').trim();
-        if (t === '+ เพิ่มคำ' || t === 'เพิ่มคำ' || t === '🚫 ลบคำ' || t === 'ลบคำ') {
-          btn.style.setProperty('display', 'none', 'important');
-        }
-      });
-    }
-    setInterval(hideBtns, 400);
-    window.addEventListener('load', hideBtns);
-  })();
-</script>
+
 <script id="kmRenewMemberBtnScript">
   (function () {
     function showRenewToast(msg, isErr) {
@@ -12118,6 +12105,22 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     setInterval(injectRenewButtons, 700);
+  })();
+</script>
+<script id="kmHideAddRemoveWordBtnsScript">
+  (function () {
+    function hideBtns() {
+      document.querySelectorAll('button').forEach(function (btn) {
+        const t = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+        const isAddBtn = t.includes('เพิ่มคำ') && !t.includes('แจ้ง');
+        const isDelBtn = t.includes('ลบคำ') && !t.includes('แจ้ง');
+        if (isAddBtn || isDelBtn) {
+          btn.style.setProperty('display', 'none', 'important');
+        }
+      });
+    }
+    setInterval(hideBtns, 300);
+    window.addEventListener('load', hideBtns);
   })();
 </script>
 </body>
