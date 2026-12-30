@@ -12702,48 +12702,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }, true);
   })();
 </script>
-<style id="kmFullHeightCloudModalStyle">
-  #cloudHistoryModal.open {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    background: #061610 !important;
-    z-index: 9999999 !important;
-    overflow: hidden !important;
-    transform: none !important;
-  }
-  #cloudHistoryModal.open > .modal-card {
-    position: fixed !important;
-    top: 8px !important;
-    left: 8px !important;
-    right: 8px !important;
-    bottom: 8px !important;
-    width: auto !important;
-    height: auto !important;
-    max-width: none !important;
-    max-height: none !important;
-    margin: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    overflow: hidden !important;
-    box-sizing: border-box !important;
-  }
-  #cloudHistoryModal.open .modal-body {
-    flex: 1 1 0% !important;
-    min-height: 0 !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-  }
-  #cloudHistoryModal.open .modal-footer-row {
-    flex: 0 0 auto !important;
-    margin-top: auto !important;
-    padding: 10px 0 6px !important;
-    border-top: 1px solid rgba(244, 178, 67, 0.25) !important;
-  }
-</style>
 <style id="kmHistoryModalsLayerAndFullStyle">
   /* ชั้นที่ 1: หน้าต่างประวัติออนไลน์หลัก */
   #cloudHistoryModal.open {
@@ -12798,27 +12756,43 @@ window.addEventListener('DOMContentLoaded', () => {
     -webkit-overflow-scrolling: touch !important;
   }
 </style>
-<style id="kmFillCloudModalContentStyle">
+<style id="kmFullHeightCloudModalStyle">
+  #cloudHistoryModal.open {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #061610 !important;
+    z-index: 1000000 !important;
+    overflow: hidden !important;
+    transform: none !important;
+  }
   #cloudHistoryModal.open > .modal-card {
+    position: fixed !important;
+    top: 8px !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: 8px !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
     display: flex !important;
     flex-direction: column !important;
-    height: calc(100dvh - 16px) !important;
-    max-height: calc(100dvh - 16px) !important;
     overflow: hidden !important;
+    box-sizing: border-box !important;
   }
   #cloudHistoryModal.open .modal-body {
-    flex: 1 1 0% !important;
-    height: 0 !important;
+    flex: 1 1 auto !important;
     min-height: 0 !important;
+    height: auto !important;
     margin-bottom: 0 !important;
     padding-bottom: 10px !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
-  }
-  #cloudHistoryModal.open .modal-body div[style*="max-height"] {
-    max-height: none !important;
-    height: auto !important;
-    overflow-y: visible !important;
   }
   #cloudHistoryModal.open .modal-footer-row {
     flex: 0 0 auto !important;
