@@ -12706,10 +12706,7 @@ window.addEventListener('DOMContentLoaded', () => {
 <style id="kmFullHeightCloudModalStyle">
   #cloudHistoryModal.open {
     position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
+    inset: 0 !important;
     width: 100vw !important;
     height: 100vh !important;
     height: 100dvh !important;
@@ -12718,7 +12715,7 @@ window.addEventListener('DOMContentLoaded', () => {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
-    justify-content: flex-start !important;
+    justify-content: stretch !important;
     background: rgba(6, 22, 16, 0.98) !important;
     overflow: hidden !important;
     z-index: 2000000 !important;
@@ -12727,9 +12724,9 @@ window.addEventListener('DOMContentLoaded', () => {
   #cloudHistoryModal.open > .modal-card {
     width: 100% !important;
     max-width: 600px !important;
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    max-height: 100% !important;
+    height: calc(100dvh - 16px) !important;
+    min-height: calc(100dvh - 16px) !important;
+    max-height: calc(100dvh - 16px) !important;
     margin: 0 auto !important;
     display: flex !important;
     flex-direction: column !important;
@@ -12752,26 +12749,5 @@ window.addEventListener('DOMContentLoaded', () => {
     border-top: 1px solid rgba(244, 178, 67, 0.25) !important;
   }
 </style>
-<script id="kmLockCloudModalFullHeightScript">
-  (function () {
-    function lockCloudModalHeight() {
-      const m = document.getElementById('cloudHistoryModal');
-      if (!m || !m.classList.contains('open')) return;
-      const vh = window.innerHeight || document.documentElement.clientHeight;
-      m.style.setProperty('height', vh + 'px', 'important');
-      m.style.setProperty('min-height', vh + 'px', 'important');
-      const card = m.querySelector('.modal-card');
-      if (card) {
-        card.style.setProperty('height', (vh - 16) + 'px', 'important');
-        card.style.setProperty('max-height', (vh - 16) + 'px', 'important');
-      }
-    }
-    document.addEventListener('click', function () {
-      setTimeout(lockCloudModalHeight, 30);
-      setTimeout(lockCloudModalHeight, 150);
-    }, true);
-    window.addEventListener('resize', lockCloudModalHeight);
-  })();
-</script>
 </body>
 </html>
