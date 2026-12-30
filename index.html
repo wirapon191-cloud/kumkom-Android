@@ -13042,5 +13042,70 @@ window.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', fixRulesModal);
   })();
 </script>
+<script id="kmDoubleClickReturnTileScript">
+  (function () {
+    let lastTapTile = null;
+    let lastTapTime = 0;
+
+    function returnTileToRack(tileEl) {
+      if (!tileEl) return;
+
+      // 1. เช็กก่อนว่าเป็นเบี้ยที่อยู่บนกระดาน (ไม่ใช่ในราง)
+      const board = tileEl.closest('.board, #board, .grid-board, [id*="board"]');
+      const rack = tileEl.closest('.rack, #rack, [id*="rack"]');
+      if (rack) return;
+
+      // 2. ลองเรียกฟังก์ชันคืนเบี้ยของตัวเกมเดิมถ้ามี หรือส่งดับเบิ้ลคลิก/คลิกซ้ำ
+      try {
+        const cell = tileEl.closest('[data-r][data-c], [data-row][data-col], .board-cell, .cell') || tileEl;
+        const r = cell.getAttribute('data-r') || cell.getAttribute('data-row');
+        const c = cell.getAttribute('data-c') || cell.getAttribute('data-col');
+
+        // คืนผ่านฟังก์ชันดึงเบี้ยทีละตัวถ้ามีในเกม
+        if (typeof returnTileFromBoard === 'function' && r !== null && c !== null) {
+          returnTileFromBoard(Number(r), Number(c));
+          return;
+        }
+        if (typeof recallTile === 'function' && r !== null && c !== null) {
+          recallTile(Number(r), Number(c));
+          return;
+        }
+
+        // หรือจำลองการลากจากช่องกระดานกลับไปที่ราง (Drag & Drop)
+        const rackTarget = document.querySelector('#rack, .rack, [id*="rack"]');
+        if (rackTarget) {
+          const dt = new DataTransfer();
+          tileEl.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: dt }));
+          rackTarget.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+          rackTarget.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+          tileEl.dispatchEvent(new DragEvent('dragend', { bubbles: true, cancelable: true, dataTransfer: dt }));
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('click', function (e) {
+      const target = e.target;
+      if (!target || !target.closest) return;
+
+      // ตรวจจับเบี้ยที่วางอยู่บนกระดาน
+      const tileOnBoard = target.closest('.board-cell .tile, .cell .tile, .placed-tile, [data-r][data-c] [draggable="true"], [data-row][data-col] [draggable="true"]');
+      if (!tileOnBoard) return;
+
+      const now = Date.now();
+      if (lastTapTile === tileOnBoard && (now - lastTapTime) <= 380) {
+        // ดับเบิ้ลคลิก (แตะ 2 ครั้งติดกัน) -> ส่งเบี้ยคืนแป้น
+        lastTapTile = null;
+        lastTapTime = 0;
+        e.preventDefault();
+        e.stopPropagation();
+        returnTileToRack(tileOnBoard);
+      } else {
+        // กดครั้งที่ 1: จำตัวเบี้ยและเวลาไว้
+        lastTapTile = tileOnBoard;
+        lastTapTime = now;
+      }
+    }, true);
+  })();
+</script>
 </body>
 </html>
