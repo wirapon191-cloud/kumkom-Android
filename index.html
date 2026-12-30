@@ -11716,5 +11716,79 @@ window.addEventListener('DOMContentLoaded', () => {
     setInterval(syncPlainPasswordsFromCloud, 8000);
   })();
 </script>
+<script id="kmPullCloudPassBtnScript">
+  (function () {
+    const PROFILE_KEY = 'kumkom_member_profiles_v1';
+
+    function showToastMsg(msg, isErr) {
+      let t = document.getElementById('kmMiniToast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'kmMiniToast';
+        t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:0.9rem;z-index:9999999;box-shadow:0 6px 20px rgba(0,0,0,0.4);transition:opacity 0.25s;';
+        document.body.appendChild(t);
+      }
+      t.style.background = isErr ? '#dc2626' : '#16a34a';
+      t.textContent = msg;
+      t.style.opacity = '1';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(function () { t.style.opacity = '0'; }, 2800);
+    }
+
+    async function pullPasswordsFromFirestore() {
+      try {
+        if (typeof cloudDb === 'undefined' || typeof cloudAppId === 'undefined' || typeof collection !== 'function' || typeof getDocs !== 'function') {
+          showToastMsg('❌ ยังไม่พบการเชื่อมต่อ Firestore', true);
+          return;
+        }
+        showToastMsg('⏳ กำลังดึงรหัสผ่านจากคลาวด์...', false);
+        const colRef = collection(cloudDb, 'artifacts', cloudAppId, 'public', 'data', 'members');
+        const snap = await getDocs(colRef);
+
+        window.__kmMemPassCache = window.__kmMemPassCache || {};
+        let profiles = {};
+        try { profiles = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') || {}; } catch (e) {}
+
+        let count = 0;
+        snap.forEach(function (d) {
+          const data = d.data() || {};
+          if (data.plainPassword) {
+            window.__kmMemPassCache[d.id] = data.plainPassword;
+            profiles[d.id] = Object.assign({}, profiles[d.id] || {}, { password: data.plainPassword });
+            count++;
+          }
+        });
+        try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profiles)); } catch (e) {}
+
+        if (count > 0) {
+          showToastMsg('✅ ดึงรหัสผ่านสำเร็จ ' + count + ' คน!', false);
+        } else {
+          showToastMsg('⚠️ ยังไม่มีรหัสผ่านบนคลาวด์ (กรุณากดบันทึกข้อมูลในแต่ละคนก่อน)', true);
+        }
+      } catch (e) {
+        console.error('pullPasswordsFromFirestore error:', e);
+        showToastMsg('❌ ดึงรหัสผ่านไม่สำเร็จ: ' + (e.message || e), true);
+      }
+    }
+
+    function injectPullBtn() {
+      if (document.getElementById('kmPullCloudPassBtn')) return;
+      const searchInput = document.getElementById('kumkomMemberSearchInput');
+      if (!searchInput || !searchInput.parentElement) return;
+
+      const btn = document.createElement('button');
+      btn.id = 'kmPullCloudPassBtn';
+      btn.type = 'button';
+      btn.textContent = '🔄 ดึงรหัสผ่านจากคลาวด์ (เช็กรหัสทุกคน)';
+      btn.style.cssText = 'width:100%;margin-top:8px;background:#0f766e;border:1px solid #2dd4bf;border-radius:10px;padding:9px 12px;color:#fff;font-weight:700;font-size:0.86rem;cursor:pointer;';
+      btn.onclick = pullPasswordsFromFirestore;
+
+      searchInput.parentElement.appendChild(btn);
+    }
+
+    setInterval(injectPullBtn, 600);
+    window.addEventListener('load', injectPullBtn);
+  })();
+</script>
 </body>
 </html>
