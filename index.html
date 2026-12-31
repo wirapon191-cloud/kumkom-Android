@@ -12983,5 +12983,54 @@ window.addEventListener('DOMContentLoaded', () => {
     }, true);
   })();
 </script>
+<script id="kmFixMemberSearchScript">
+  (function () {
+    function filterMemberCards(input) {
+      if (!input) return;
+      var q = (input.value || '').trim().toLowerCase();
+      var container = input.closest('.modal-card, .modal-body, body') || document;
+      // หาการ์ดสมาชิกทุกใบที่มีปุ่ม "ต่ออายุ" / "ระงับ" / "ลบ"
+      var btns = container.querySelectorAll('button');
+      var cards = [];
+      for (var i = 0; i < btns.length; i++) {
+        var bt = (btns[i].textContent || '').trim();
+        if (bt === 'ต่ออายุ' || bt === 'ระงับ') {
+          var card = btns[i].parentElement;
+          // ไต่ขึ้นไปหา div การ์ดหลักของสมาชิกแต่ละคน (ที่มีคำว่า หมดอายุ หรือ รหัสผ่าน)
+          while (card && card !== container && card.tagName !== 'BODY') {
+            var txt = card.textContent || '';
+            if (txt.indexOf('รหัสผ่าน') !== -1 && txt.indexOf('หมดอายุ') !== -1 && txt.length < 500) {
+              if (cards.indexOf(card) === -1) cards.push(card);
+              break;
+            }
+            card = card.parentElement;
+          }
+        }
+      }
+      for (var j = 0; j < cards.length; j++) {
+        var cText = (cards[j].textContent || '').toLowerCase();
+        if (!q || cText.indexOf(q) !== -1) {
+          cards[j].style.display = '';
+        } else {
+          cards[j].style.display = 'none';
+        }
+      }
+    }
+
+    function onSearchEvent(e) {
+      var el = e.target;
+      if (!el || el.tagName !== 'INPUT') return;
+      var ph = el.getAttribute('placeholder') || '';
+      if (ph.indexOf('ค้นหา Username') !== -1 || ph.indexOf('ชื่อ หรือเบอร์โทร') !== -1) {
+        filterMemberCards(el);
+      }
+    }
+
+    document.addEventListener('input', onSearchEvent, true);
+    document.addEventListener('keyup', onSearchEvent, true);
+    document.addEventListener('change', onSearchEvent, true);
+    document.addEventListener('search', onSearchEvent, true);
+  })();
+</script>
 </body>
 </html>
