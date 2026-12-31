@@ -13695,5 +13695,95 @@ window.addEventListener('DOMContentLoaded', () => {
   };
 })();
 </script>
+<script id="kmDailyFreeLimitEnforcerScript">
+(function () {
+  var LIMIT_KEY = "km_free_play_date_v2";
+  var COUNT_KEY = "km_free_play_count_v2";
+  var MAX_FREE_PER_DAY = 1;
+
+  var T_BTN_RESTART = "\u0e40\u0e23\u0e34\u0e48\u0e21\u0e43\u0e2b\u0e21\u0e48";
+  var T_BTN_START   = "\u0e40\u0e23\u0e34\u0e48\u0e21\u0e40\u0e01\u0e21";
+
+  function todayStr() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  function getTodayCount() {
+    try {
+      var savedDate = localStorage.getItem(LIMIT_KEY);
+      var t = todayStr();
+      if (savedDate !== t) {
+        localStorage.setItem(LIMIT_KEY, t);
+        localStorage.setItem(COUNT_KEY, "0");
+        return 0;
+      }
+      return parseInt(localStorage.getItem(COUNT_KEY) || "0", 10) || 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function incTodayCount() {
+    try {
+      var cur = getTodayCount();
+      localStorage.setItem(LIMIT_KEY, todayStr());
+      localStorage.setItem(COUNT_KEY, String(cur + 1));
+    } catch (e) {}
+  }
+
+  function isProUser() {
+    var btns = document.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var t = (btns[i].textContent || "").trim();
+      if (t.indexOf("\ud83d\udc51") !== -1) return true;
+      if (/\bkm[0-9a-zA-Z_]{3,}\b/i.test(t)) return true;
+    }
+    try {
+      if (window.proAccess && typeof window.proAccess.isPro === "function" && window.proAccess.isPro()) return true;
+      if (window.proAccess && window.proAccess.active === true) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function openOriginalPaywall() {
+    if (window.proAccess && typeof window.proAccess.openPaywallModal === "function") {
+      window.proAccess.openPaywallModal();
+      return;
+    }
+    if (typeof openPaywallModal === "function") {
+      openPaywallModal();
+      return;
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn) return;
+    if (isProUser()) return;
+
+    var txt = (btn.textContent || "").trim();
+    var isRestart = (txt.indexOf(T_BTN_RESTART) !== -1);
+    var isStart   = (txt.indexOf(T_BTN_START) !== -1);
+    if (!isRestart && !isStart) return;
+
+    var used = getTodayCount();
+
+    if (used >= MAX_FREE_PER_DAY) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      openOriginalPaywall();
+      return;
+    }
+
+    if (isStart) {
+      incTodayCount();
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
