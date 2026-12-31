@@ -13180,5 +13180,85 @@ window.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('DOMContentLoaded', patchProButtons);
   })();
 </script>
+<script id="kmAlertContactPatchScript">
+(function () {
+  var LINE_URL = "https://line.me/ti/p/mogJeEJI1C";
+  var PHONE_RAW = "0917864738";
+  var PHONE_DISPLAY = "091-786-4738";
+
+  function showProAlertModal(msg) {
+    var old = document.getElementById("kmProAlertModal");
+    if (old) old.remove();
+
+    var backdrop = document.createElement("div");
+    backdrop.id = "kmProAlertModal";
+    backdrop.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:9999999;padding:16px;";
+
+    var box = document.createElement("div");
+    box.style.cssText = "background:linear-gradient(180deg,#0f2f26,#0b1c17);border:1.5px solid #eab308;border-radius:16px;padding:22px 20px;max-width:340px;width:100%;text-align:center;color:#f0fafc;box-shadow:0 12px 32px rgba(0,0,0,0.55);font-family:inherit;";
+
+    var safeMsg = String(msg || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/\n/g, "<br>");
+
+    box.innerHTML =
+      '<div style="font-size:2rem;margin-bottom:8px;">๐”’</div>' +
+      '<div style="font-size:1.1rem;font-weight:700;color:#fde047;margin-bottom:8px;">เธชเธณเธซเธฃเธฑเธเธชเธกเธฒเธเธดเธเนเธเธฃ (Pro) เน€เธ—เนเธฒเธเธฑเนเธ</div>' +
+      '<div style="font-size:0.9rem;line-height:1.55;color:#e2e8f0;margin-bottom:16px;">' + safeMsg + '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:10px;">' +
+        '<a href="' + LINE_URL + '" target="_blank" rel="noopener" style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#06c755;color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;">๐’ฌ เธ—เธฑเธ LINE เธ•เธดเธ”เธ•เนเธญเนเธญเธ”เธกเธดเธ</a>' +
+        '<a href="tel:' + PHONE_RAW + '" style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;">๐“ เนเธ—เธฃ: ' + PHONE_DISPLAY + '</a>' +
+        '<button type="button" id="kmCloseProAlertBtn" style="width:100%;padding:10px 14px;border:none;border-radius:10px;background:linear-gradient(90deg,#eab308,#f59e0b);color:#111;font-weight:700;font-size:0.95rem;cursor:pointer;">เธ•เธเธฅเธ / เธเธดเธ”</button>' +
+      '</div>';
+
+    backdrop.appendChild(box);
+    document.body.appendChild(backdrop);
+
+    backdrop.addEventListener("click", function (e) {
+      if (e.target === backdrop || (e.target && e.target.id === "kmCloseProAlertBtn")) {
+        backdrop.remove();
+      }
+    });
+  }
+
+  var origAlert = window.alert;
+  window.alert = function (msg) {
+    var s = String(msg || "");
+    if (s.indexOf("เธชเธกเธฒเธเธดเธเนเธเธฃ") !== -1 || s.indexOf("เธชเธเธงเธเธชเธดเธ—เธเธดเน") !== -1 || s.indexOf("(Pro)") !== -1) {
+      showProAlertModal(s);
+      return;
+    }
+    if (typeof origAlert === "function") {
+      return origAlert.apply(this, arguments);
+    }
+  };
+
+  function injectButtonsIntoProModal() {
+    var btns = document.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var btn = btns[i];
+      if ((btn.textContent || "").trim() === "เธ•เธเธฅเธ / เธเธดเธ”" && btn.id !== "kmCloseProAlertBtn") {
+        var box = btn.parentElement;
+        if (!box || box.getAttribute("data-km-contact-added") === "1") continue;
+        var txt = box.textContent || "";
+        if (txt.indexOf("เธชเธณเธซเธฃเธฑเธเธชเธกเธฒเธเธดเธเนเธเธฃ") !== -1 || txt.indexOf("เนเธซเธกเธ” เน€เธฅเนเธ 2 เน€เธเธฃเธทเนเธญเธ") !== -1) {
+          box.setAttribute("data-km-contact-added", "1");
+          var wrap = document.createElement("div");
+          wrap.style.cssText = "display:flex;flex-direction:column;gap:10px;margin:14px 0 10px;";
+          wrap.innerHTML =
+            '<a href="' + LINE_URL + '" target="_blank" rel="noopener" style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#06c755;color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;text-align:center;">๐’ฌ เธ—เธฑเธ LINE เธ•เธดเธ”เธ•เนเธญเนเธญเธ”เธกเธดเธ</a>' +
+            '<a href="tel:' + PHONE_RAW + '" style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;text-align:center;">๐“ เนเธ—เธฃ: ' + PHONE_DISPLAY + '</a>';
+          box.insertBefore(wrap, btn);
+        }
+      }
+    }
+  }
+
+  setInterval(injectButtonsIntoProModal, 250);
+  document.addEventListener("DOMContentLoaded", injectButtonsIntoProModal);
+})();
+</script>
 </body>
 </html>
