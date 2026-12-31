@@ -13714,8 +13714,9 @@ window.addEventListener('DOMContentLoaded', () => {
   var DAY_KEY = "km_strict_free_day_v1";
   var USED_KEY = "km_strict_free_used_v1";
   var LOCK_UNTIL_KEY = "km_kick_lock_until_v1";
+  var LOCK_FLAG_KEY = "km_kick_locked_flag_v1";
   var FREE_LIMIT = 1;
-  var LOCK_HOURS = 24; // ปรับจำนวนชั่วโมงล็อกหลังโดนเตะได้ที่นี่
+  var LOCK_HOURS = 24;
 
   function todayKey() {
     var d = new Date();
@@ -13730,6 +13731,7 @@ window.addEventListener('DOMContentLoaded', () => {
     var h = (typeof hours === "number" && hours > 0) ? hours : LOCK_HOURS;
     var until = Date.now() + h * 3600 * 1000;
     try {
+      localStorage.setItem(LOCK_FLAG_KEY, "1");
       localStorage.setItem(LOCK_UNTIL_KEY, String(until));
       localStorage.setItem(DAY_KEY, todayKey());
       localStorage.setItem(USED_KEY, String(FREE_LIMIT));
@@ -13739,7 +13741,16 @@ window.addEventListener('DOMContentLoaded', () => {
   window.kmSetKickLockHours = setKickLock;
 
   function isKickLocked() {
-    return Date.now() < getLockUntil();
+    try {
+      var flag = localStorage.getItem(LOCK_FLAG_KEY) === "1";
+      var until = getLockUntil();
+      if (until > 0 && Date.now() >= until) {
+        localStorage.removeItem(LOCK_FLAG_KEY);
+        localStorage.removeItem(LOCK_UNTIL_KEY);
+        return false;
+      }
+      return flag || (until > Date.now());
+    } catch (e) { return false; }
   }
 
   function getUsedToday() {
@@ -13755,6 +13766,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   function isProActive() {
+    if (isKickLocked()) return false;
     try {
       if (window.proAccess) {
         if (typeof window.proAccess.isPro === "function" && window.proAccess.isPro()) return true;
@@ -13784,13 +13796,13 @@ window.addEventListener('DOMContentLoaded', () => {
     setKickLock(LOCK_HOURS);
   }
 
-  if (typeof window.forceLogoutAndShowModal === "function" && !window.forceLogoutAndShowModal.__kmLockHook) {
+  if (typeof window.forceLogoutAndShowModal === "function" && !window.forceLogoutAndShowModal.__kmLockHookV5) {
     var origKick = window.forceLogoutAndShowModal;
     var wrappedKick = function () {
       armLockOnKick();
       return origKick.apply(this, arguments);
     };
-    wrappedKick.__kmLockHook = true;
+    wrappedKick.__kmLockHookV5 = true;
     window.forceLogoutAndShowModal = wrappedKick;
   }
 
@@ -13801,8 +13813,12 @@ window.addEventListener('DOMContentLoaded', () => {
     kickObserver.observe(document.documentElement, { childList: true, subtree: true });
   }
 
+  function isBlocked() {
+    return !isProActive() && (isKickLocked() || getUsedToday() >= FREE_LIMIT);
+  }
+
   function guardStart(fn, args) {
-    if (!isProActive() && (isKickLocked() || getUsedToday() >= FREE_LIMIT)) {
+    if (isBlocked()) {
       showPaywall();
       return;
     }
@@ -13816,29 +13832,33 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   function hookFunctions() {
-    if (typeof window.resetNewGame === "function" && !window.resetNewGame.__kmStrictV4) {
-      var origReset = window.resetNewGame;
-      var wrappedReset = function () { return guardStart.apply(this, [origReset, arguments]); };
-      wrappedReset.__kmStrictV4 = true;
-      window.resetNewGame = wrappedReset;
-    }
-    if (typeof window.startGame === "function" && !window.startGame.__kmStrictV4) {
-      var origStart = window.startGame;
-      var wrappedStart = function () { return guardStart.apply(this, [origStart, arguments]); };
-      wrappedStart.__kmStrictV4 = true;
-      window.startGame = wrappedStart;
+    var targets = ["resetNewGame", "startGame", "startGameClock", "initNewGame"];
+    for (var i = 0; i < targets.length; i++) {
+      var name = targets[i];
+      var fn = window[name];
+      if (typeof fn === "function" && !fn.__kmStrictV5) {
+        (function (orig) {
+          var wrapped = function () { return guardStart.apply(this, [orig, arguments]); };
+          wrapped.__kmStrictV5 = true;
+          window[name] = wrapped;
+        })(fn);
+      }
     }
   }
 
   hookFunctions();
-  setInterval(hookFunctions, 500);
+  setInterval(hookFunctions, 400);
 
   document.addEventListener("click", function (e) {
     var btn = e.target && e.target.closest ? e.target.closest("button") : null;
-    if (!btn || isProActive()) return;
+    if (!btn) return;
+    if (btn.closest && (btn.closest("#paywallModal") || btn.closest("[id*='paywall' i]"))) return;
+
     var txt = (btn.textContent || "").replace(/\s+/g, " ").trim();
-    if (txt.indexOf("\u0e40\u0e23\u0e34\u0e48\u0e21\u0e43\u0e2b\u0e21\u0e48") === -1 && txt.indexOf("\u0e40\u0e23\u0e34\u0e48\u0e21\u0e40\u0e01\u0e21") === -1) return;
-    if (isKickLocked() || getUsedToday() >= FREE_LIMIT) {
+    var isStartAction = (txt.indexOf("\u0e40\u0e23\u0e34\u0e48\u0e21\u0e43\u0e2b\u0e21\u0e48") !== -1 || txt.indexOf("\u0e40\u0e23\u0e34\u0e48\u0e21\u0e40\u0e01\u0e21") !== -1);
+    if (!isStartAction) return;
+
+    if (isBlocked()) {
       e.preventDefault();
       e.stopPropagation();
       e.stopImmediatePropagation();
