@@ -13268,18 +13268,19 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 <script id="kmSingleSessionKickOldScript">
 (function () {
-  var LOCAL_SESS_KEY = "km_active_session_id_v1";
-  var LOCAL_MEMBER_KEY = "km_active_member_id_v1";
-  var CHECK_INTERVAL_MS = 10000;
+  var LOCAL_SESS_KEY = "km_active_session_id_v2";
+  var LOCAL_USER_KEY = "km_active_member_code_v2";
   var unsubSnapshot = null;
+  var currentWatchedId = "";
   var isKicking = false;
+  var didClaimThisLoad = false;
 
   var T_KICK_TITLE = "\u0e21\u0e35\u0e01\u0e32\u0e23\u0e40\u0e02\u0e49\u0e32\u0e2a\u0e39\u0e48\u0e23\u0e30\u0e1a\u0e1a\u0e08\u0e32\u0e01\u0e2d\u0e38\u0e1b\u0e01\u0e23\u0e13\u0e4c\u0e2d\u0e37\u0e48\u0e19";
   var T_KICK_MSG   = "\u0e1a\u0e31\u0e0d\u0e0a\u0e35\u0e19\u0e35\u0e49\u0e16\u0e39\u0e01\u0e40\u0e02\u0e49\u0e32\u0e2a\u0e39\u0e48\u0e23\u0e30\u0e1a\u0e1a\u0e08\u0e32\u0e01\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e2d\u0e37\u0e48\u0e19\u0e41\u0e25\u0e49\u0e27 \u0e23\u0e30\u0e1a\u0e1a\u0e08\u0e36\u0e07\u0e17\u0e33\u0e01\u0e32\u0e23\u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e23\u0e30\u0e1a\u0e1a\u0e43\u0e19\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e19\u0e35\u0e49\u0e42\u0e14\u0e22\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34\u0e04\u0e23\u0e31\u0e1a";
   var T_OK         = "\u0e15\u0e01\u0e25\u0e07 / \u0e23\u0e35\u0e40\u0e1f\u0e23\u0e0a\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e27\u0e47\u0e1a";
 
   function makeSessionId() {
-    return "sess_" + Date.now() + "_" + Math.random().toString(36).slice(2, 10);
+    return "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 10);
   }
 
   function getCloud() {
@@ -13289,38 +13290,30 @@ window.addEventListener('DOMContentLoaded', () => {
     return null;
   }
 
-  function getCurrentMemberId() {
-    try {
-      var saved = localStorage.getItem(LOCAL_MEMBER_KEY);
-      if (saved) return saved;
-      var keys = ["kumkomMember", "kmMember", "currentMember", "loggedInMember", "user"];
-      for (var i = 0; i < keys.length; i++) {
-        var raw = localStorage.getItem(keys[i]);
-        if (!raw) continue;
-        try {
-          var obj = JSON.parse(raw);
-          if (obj && (obj.id || obj.memberId || obj.username || obj.phone)) {
-            return String(obj.id || obj.memberId || obj.username || obj.phone);
-          }
-        } catch (e) {}
-      }
-      if (window.currentMember && (window.currentMember.id || window.currentMember.username)) {
-        return String(window.currentMember.id || window.currentMember.username);
-      }
-    } catch (e) {}
+  function detectMemberCodeFromUI() {
+    var btns = document.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var t = (btns[i].textContent || "").trim();
+      var m = t.match(/\b(km[0-9a-zA-Z_-]{3,})\b/i);
+      if (m && m[1]) return m[1].toLowerCase();
+    }
     return "";
   }
 
-  function showKickedModal() {
+  function forceLogoutAndShowModal() {
     if (isKicking) return;
     isKicking = true;
     try {
+      if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
       localStorage.removeItem(LOCAL_SESS_KEY);
-      localStorage.removeItem(LOCAL_MEMBER_KEY);
-      localStorage.removeItem("kumkomMember");
-      localStorage.removeItem("kmMember");
-      localStorage.removeItem("currentMember");
-      localStorage.removeItem("loggedInMember");
+      localStorage.removeItem(LOCAL_USER_KEY);
+      var allKeys = Object.keys(localStorage);
+      for (var i = 0; i < allKeys.length; i++) {
+        var k = allKeys[i].toLowerCase();
+        if (k.indexOf("member") !== -1 || k.indexOf("auth") !== -1 || k.indexOf("login") !== -1 || k.indexOf("user") !== -1) {
+          localStorage.removeItem(allKeys[i]);
+        }
+      }
     } catch (e) {}
 
     var old = document.getElementById("kmKickedOutModal");
@@ -13328,7 +13321,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
     var backdrop = document.createElement("div");
     backdrop.id = "kmKickedOutModal";
-    backdrop.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;z-index:99999999;padding:16px;";
+    backdrop.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.88);display:flex;align-items:center;justify-content:center;z-index:99999999;padding:16px;";
 
     var box = document.createElement("div");
     box.style.cssText = "background:linear-gradient(180deg,#1e293b,#0f172a);border:1.5px solid #ef4444;border-radius:16px;padding:24px 20px;max-width:340px;width:100%;text-align:center;color:#f8fafc;box-shadow:0 12px 32px rgba(0,0,0,0.65);font-family:inherit;";
@@ -13346,59 +13339,53 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function registerSession(memberId) {
+  function claimAndWatch(memberCode) {
     var cloud = getCloud();
-    if (!cloud || !memberId) return;
-    try {
-      var mySess = makeSessionId();
-      localStorage.setItem(LOCAL_MEMBER_KEY, memberId);
-      localStorage.setItem(LOCAL_SESS_KEY, mySess);
-      var colRef = cloud.collection(cloud.db, "artifacts", cloud.appId, "public", "data", "members");
-      if (cloud.doc && cloud.setDoc) {
-        var docRef = cloud.doc(colRef, memberId);
-        cloud.setDoc(docRef, { activeSessionId: mySess, activeSessionAt: Date.now() }, { merge: true }).catch(function () {});
-        watchSession(cloud, colRef, memberId);
+    if (!cloud || !memberCode) return;
+
+    var colRef = cloud.collection(cloud.db, "artifacts", cloud.appId, "public", "data", "members");
+    var mySess = makeSessionId();
+    localStorage.setItem(LOCAL_USER_KEY, memberCode);
+    localStorage.setItem(LOCAL_SESS_KEY, mySess);
+    currentWatchedId = memberCode;
+
+    if (cloud.doc && cloud.setDoc) {
+      var docRef = cloud.doc(colRef, memberCode);
+      cloud.setDoc(docRef, { activeSessionId: mySess, activeSessionAt: Date.now() }, { merge: true }).catch(function () {});
+
+      if (unsubSnapshot) {
+        try { unsubSnapshot(); } catch (e) {}
+        unsubSnapshot = null;
       }
-    } catch (e) {}
-  }
 
-  function watchSession(cloud, colRef, memberId) {
-    if (unsubSnapshot) {
-      try { unsubSnapshot(); } catch (e) {}
-      unsubSnapshot = null;
+      if (cloud.onSnapshot) {
+        unsubSnapshot = cloud.onSnapshot(docRef, function (snap) {
+          if (!snap || !snap.exists || !snap.exists()) return;
+          var data = snap.data() || {};
+          var localSess = localStorage.getItem(LOCAL_SESS_KEY);
+          if (localSess && data.activeSessionId && data.activeSessionId !== localSess) {
+            forceLogoutAndShowModal();
+          }
+        });
+      }
     }
-    if (!cloud.doc || !cloud.onSnapshot) return;
-    try {
-      var docRef = cloud.doc(colRef, memberId);
-      unsubSnapshot = cloud.onSnapshot(docRef, function (snap) {
-        if (!snap || !snap.exists || !snap.exists()) return;
-        var data = snap.data() || {};
-        var mySess = localStorage.getItem(LOCAL_SESS_KEY);
-        if (mySess && data.activeSessionId && data.activeSessionId !== mySess) {
-          showKickedModal();
-        }
-      });
-    } catch (e) {}
   }
 
-  function checkSessionPeriodic() {
+  setInterval(function () {
+    if (isKicking) return;
     var cloud = getCloud();
-    var memberId = getCurrentMemberId();
-    if (!cloud || !memberId) return;
-    var mySess = localStorage.getItem(LOCAL_SESS_KEY);
-    if (!mySess) {
-      registerSession(memberId);
+    if (!cloud) return;
+    var code = detectMemberCodeFromUI();
+    if (!code) {
+      didClaimThisLoad = false;
+      currentWatchedId = "";
       return;
     }
-    if (!unsubSnapshot && cloud.doc && cloud.onSnapshot) {
-      var colRef = cloud.collection(cloud.db, "artifacts", cloud.appId, "public", "data", "members");
-      watchSession(cloud, colRef, memberId);
+    if (!didClaimThisLoad || currentWatchedId !== code) {
+      didClaimThisLoad = true;
+      claimAndWatch(code);
     }
-  }
-
-  window.kmRegisterSingleSession = registerSession;
-  setTimeout(checkSessionPeriodic, 1500);
-  setInterval(checkSessionPeriodic, CHECK_INTERVAL_MS);
+  }, 1500);
 })();
 </script>
 </body>
