@@ -13495,5 +13495,84 @@ window.addEventListener('DOMContentLoaded', () => {
   }, true);
 })();
 </script>
+<script id="kmAddLoginBtnToProAlertsScript">
+(function () {
+  var T_LOGIN_BTN = "\ud83d\udc64 \u0e2a\u0e21\u0e31\u0e04\u0e23\u0e2a\u0e21\u0e32\u0e0a\u0e34\u0e01 / \u0e40\u0e02\u0e49\u0e32\u0e2a\u0e39\u0e48\u0e23\u0e30\u0e1a\u0e1a";
+  var T_MEMBER    = "\u0e2a\u0e21\u0e32\u0e0a\u0e34\u0e01";
+  var T_EXPAND    = "\u0e01\u0e32\u0e07\u0e40\u0e21\u0e19\u0e39";
+  var T_PRO_TITLE = "\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e2a\u0e21\u0e32\u0e0a\u0e34\u0e01\u0e42\u0e1b\u0e23";
+  var T_CLOSE     = "\u0e15\u0e01\u0e25\u0e07 / \u0e1b\u0e34\u0e14";
+
+  function openMemberLoginModal(closeBtn) {
+    if (closeBtn) {
+      try { closeBtn.click(); } catch (e) {}
+    }
+    var modals = document.querySelectorAll("#kmLockProModal, #kmProAlertModal");
+    for (var m = 0; m < modals.length; m++) {
+      try { modals[m].remove(); } catch (e) {}
+    }
+
+    setTimeout(function () {
+      var btns = document.querySelectorAll("button");
+      for (var i = 0; i < btns.length; i++) {
+        var t = (btns[i].textContent || "").trim();
+        if (t.indexOf(T_EXPAND) !== -1) {
+          try { btns[i].click(); } catch (e) {}
+          break;
+        }
+      }
+      setTimeout(function () {
+        var btns2 = document.querySelectorAll("button");
+        for (var j = 0; j < btns2.length; j++) {
+          var t2 = (btns2[j].textContent || "").trim();
+          if (t2 === T_MEMBER || (t2.indexOf(T_MEMBER) !== -1 && t2.length < 18 && t2.indexOf("\u0e2a\u0e21\u0e31\u0e04\u0e23") === -1)) {
+            try { btns2[j].click(); } catch (e) {}
+            break;
+          }
+        }
+      }, 180);
+    }, 80);
+  }
+
+  function injectLoginButtons() {
+    var btns = document.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var btn = btns[i];
+      var txt = (btn.textContent || "").trim();
+      if (txt !== T_CLOSE) continue;
+
+      var wrap = btn.parentElement;
+      if (!wrap) continue;
+
+      var card = wrap.closest ? (wrap.closest("#kmLockProModal > div, #kmProAlertModal > div") || wrap.parentElement) : wrap.parentElement;
+      if (!card) card = wrap;
+
+      var cardText = card.textContent || "";
+      if (cardText.indexOf(T_PRO_TITLE) === -1) continue;
+      if (card.getAttribute("data-km-login-btn-added") === "1") continue;
+
+      card.setAttribute("data-km-login-btn-added", "1");
+
+      var loginBtn = document.createElement("button");
+      loginBtn.type = "button";
+      loginBtn.textContent = T_LOGIN_BTN;
+      loginBtn.style.cssText = "display:block;width:100%;box-sizing:border-box;padding:10px 14px;border:none;border-radius:10px;background:linear-gradient(90deg,#7c3aed,#9333ea);color:#fff;font-weight:700;font-size:0.95rem;cursor:pointer;margin-bottom:0px;";
+
+      (function (targetCloseBtn) {
+        loginBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          openMemberLoginModal(targetCloseBtn);
+        });
+      })(btn);
+
+      wrap.insertBefore(loginBtn, btn);
+    }
+  }
+
+  setInterval(injectLoginButtons, 200);
+  document.addEventListener("DOMContentLoaded", injectLoginButtons);
+})();
+</script>
 </body>
 </html>
