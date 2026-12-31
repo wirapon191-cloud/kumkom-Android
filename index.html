@@ -13274,164 +13274,6 @@ window.addEventListener('DOMContentLoaded', () => {
   document.addEventListener("DOMContentLoaded", injectButtonsIntoProModal);
 })();
 </script>
-<script id="kmSingleSessionKickOldScript">
-(function () {
-  var LOCAL_SESS_KEY = "km_active_session_id_v4";
-  var LOCAL_USER_KEY = "km_active_member_code_v4";
-  var LOCAL_AT_KEY   = "km_active_session_at_v4";
-  var currentWatchedId = "";
-  var isKicking = false;
-  var didClaimThisLoad = false;
-  var isClaiming = false;
-  var isChecking = false;
-  var claimFinishedAt = 0;
-
-  var T_KICK_TITLE = "\u0e21\u0e35\u0e01\u0e32\u0e23\u0e40\u0e02\u0e49\u0e32\u0e2a\u0e39\u0e48\u0e23\u0e30\u0e1a\u0e1a\u0e08\u0e32\u0e01\u0e2d\u0e38\u0e1b\u0e01\u0e23\u0e13\u0e4c\u0e2d\u0e37\u0e48\u0e19";
-  var T_KICK_MSG   = "\u0e1a\u0e31\u0e0d\u0e0a\u0e35\u0e19\u0e35\u0e49\u0e16\u0e39\u0e01\u0e40\u0e02\u0e49\u0e32\u0e2a\u0e39\u0e48\u0e23\u0e30\u0e1a\u0e1a\u0e08\u0e32\u0e01\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e2d\u0e37\u0e48\u0e19\u0e41\u0e25\u0e49\u0e27 \u0e23\u0e30\u0e1a\u0e1a\u0e08\u0e36\u0e07\u0e17\u0e33\u0e01\u0e32\u0e23\u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e23\u0e30\u0e1a\u0e1a\u0e43\u0e19\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e19\u0e35\u0e49\u0e42\u0e14\u0e22\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34\u0e04\u0e23\u0e31\u0e1a";
-  var T_OK         = "\u0e15\u0e01\u0e25\u0e07 / \u0e23\u0e35\u0e40\u0e1f\u0e23\u0e0a\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e27\u0e47\u0e1a";
-
-  function makeSessionId() {
-    return "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 10);
-  }
-
-  function getCloud() {
-    if (window.__kmCloud && window.__kmCloud.db && window.__kmCloud.appId && window.__kmCloud.collection && window.__kmCloud.doc && window.__kmCloud.setDoc && window.__kmCloud.getDocs) {
-      return window.__kmCloud;
-    }
-    return null;
-  }
-
-  function detectMemberCodeFromUI() {
-    var btns = document.querySelectorAll("button");
-    for (var i = 0; i < btns.length; i++) {
-      var t = (btns[i].textContent || "").trim();
-      var m = t.match(/\b(km[0-9a-zA-Z_-]{3,})\b/i);
-      if (m && m[1]) return m[1].toLowerCase();
-    }
-    return "";
-  }
-
-  function forceLogoutAndShowModal() {
-    if (isKicking) return;
-    isKicking = true;
-    try {
-      localStorage.removeItem(LOCAL_SESS_KEY);
-      localStorage.removeItem(LOCAL_USER_KEY);
-      localStorage.removeItem(LOCAL_AT_KEY);
-      var allKeys = Object.keys(localStorage);
-      for (var i = 0; i < allKeys.length; i++) {
-        var k = allKeys[i].toLowerCase();
-        if (k.indexOf("free") !== -1 || k.indexOf("daily") !== -1 || k.indexOf("limit") !== -1 || k.indexOf("count") !== -1 || k.indexOf("quota") !== -1 || k.indexOf("play") !== -1 || k.indexOf("trial") !== -1) {
-          continue;
-        }
-        if (k === "kumkommember" || k === "kmmember" || k === "currentmember" || k === "loggedinmember" || k.indexOf("session") !== -1 || k.indexOf("active_member") !== -1) {
-          localStorage.removeItem(allKeys[i]);
-        }
-      }
-    } catch (e) {}
-
-    var old = document.getElementById("kmKickedOutModal");
-    if (old) old.remove();
-
-    var backdrop = document.createElement("div");
-    backdrop.id = "kmKickedOutModal";
-    backdrop.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.88);display:flex;align-items:center;justify-content:center;z-index:99999999;padding:16px;";
-
-    var box = document.createElement("div");
-    box.style.cssText = "background:linear-gradient(180deg,#1e293b,#0f172a);border:1.5px solid #ef4444;border-radius:16px;padding:24px 20px;max-width:340px;width:100%;text-align:center;color:#f8fafc;box-shadow:0 12px 32px rgba(0,0,0,0.65);font-family:inherit;";
-    box.innerHTML =
-      '<div style="font-size:2.2rem;margin-bottom:8px;">\u26a0\ufe0f</div>' +
-      '<div style="font-size:1.1rem;font-weight:700;color:#fca5a5;margin-bottom:10px;">' + T_KICK_TITLE + '</div>' +
-      '<div style="font-size:0.9rem;line-height:1.6;color:#e2e8f0;margin-bottom:18px;">' + T_KICK_MSG + '</div>' +
-      '<button type="button" id="kmKickedReloadBtn" style="width:100%;padding:10px 14px;border:none;border-radius:10px;background:linear-gradient(90deg,#ef4444,#dc2626);color:#fff;font-weight:700;font-size:0.95rem;cursor:pointer;">' + T_OK + '</button>';
-
-    backdrop.appendChild(box);
-    document.body.appendChild(backdrop);
-
-    document.getElementById("kmKickedReloadBtn").addEventListener("click", function () {
-      location.reload();
-    });
-  }
-
-  function claimSession(memberCode) {
-    var cloud = getCloud();
-    if (!cloud || !memberCode) return;
-    isClaiming = true;
-    var nowTs = Date.now();
-    var mySess = makeSessionId();
-    localStorage.setItem(LOCAL_USER_KEY, memberCode);
-    localStorage.setItem(LOCAL_SESS_KEY, mySess);
-    localStorage.setItem(LOCAL_AT_KEY, String(nowTs));
-    currentWatchedId = memberCode;
-    try {
-      var colRef = cloud.collection(cloud.db, "artifacts", cloud.appId, "public", "data", "members");
-      var docRef = cloud.doc(colRef, "sess_" + memberCode);
-      cloud.setDoc(docRef, {
-        activeSessionId: mySess,
-        activeSessionAt: nowTs,
-        memberCode: memberCode
-      }, { merge: true }).then(function () {
-        isClaiming = false;
-        claimFinishedAt = Date.now();
-      }).catch(function () {
-        isClaiming = false;
-        claimFinishedAt = Date.now();
-      });
-    } catch (e) {
-      isClaiming = false;
-      claimFinishedAt = Date.now();
-    }
-  }
-
-  function pollCheckSession() {
-    if (isKicking || isChecking || isClaiming) return;
-    var cloud = getCloud();
-    if (!cloud) return;
-    var code = detectMemberCodeFromUI();
-    if (!code) {
-      didClaimThisLoad = false;
-      currentWatchedId = "";
-      claimFinishedAt = 0;
-      return;
-    }
-    if (!didClaimThisLoad || currentWatchedId !== code) {
-      didClaimThisLoad = true;
-      claimSession(code);
-      return;
-    }
-    if (Date.now() - claimFinishedAt < 6000) return;
-
-    var localSess = localStorage.getItem(LOCAL_SESS_KEY);
-    var localAt = Number(localStorage.getItem(LOCAL_AT_KEY) || "0");
-    if (!localSess || !localAt) return;
-
-    isChecking = true;
-    try {
-      var colRef = cloud.collection(cloud.db, "artifacts", cloud.appId, "public", "data", "members");
-      cloud.getDocs(colRef).then(function (snap) {
-        isChecking = false;
-        if (!snap || !snap.forEach) return;
-        var targetId = "sess_" + code;
-        snap.forEach(function (docSnap) {
-          if (docSnap.id === targetId) {
-            var data = docSnap.data() || {};
-            var cloudAt = Number(data.activeSessionAt || 0);
-            if (data.activeSessionId && data.activeSessionId !== localSess && cloudAt > localAt) {
-              forceLogoutAndShowModal();
-            }
-          }
-        });
-      }).catch(function () {
-        isChecking = false;
-      });
-    } catch (e) {
-      isChecking = false;
-    }
-  }
-
-  setInterval(pollCheckSession, 4000);
-})();
-</script>
 <script id="kmAddLoginBtnToProAlertsScript">
 (function () {
   var T_LOGIN_BTN = "\ud83d\udc64 \u0e2a\u0e21\u0e31\u0e04\u0e23\u0e2a\u0e21\u0e32\u0e0a\u0e34\u0e01 / \u0e40\u0e02\u0e49\u0e32\u0e2a\u0e39\u0e48\u0e23\u0e30\u0e1a\u0e1a";
@@ -13826,6 +13668,177 @@ window.addEventListener('DOMContentLoaded', () => {
       showPaywall();
     }
   }, true);
+})();
+</script>
+<script id="kmSingleSessionKickOldScript">
+(function () {
+  var LOCAL_SESS_KEY = "km_active_session_id_v4";
+  var LOCAL_USER_KEY = "km_active_member_code_v4";
+  var LOCAL_AT_KEY   = "km_active_session_at_v4";
+  var currentWatchedId = "";
+  var isKicking = false;
+  var didClaimThisLoad = false;
+  var isChecking = false;
+  var claimFinishedAt = 0;
+
+  var T_KICK_TITLE = "\u0e21\u0e35\u0e01\u0e32\u0e23\u0e40\u0e02\u0e49\u0e32\u0e43\u0e0a\u0e49\u0e07\u0e32\u0e19\u0e08\u0e32\u0e01\u0e2d\u0e35\u0e01\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07";
+  var T_KICK_MSG   = "\u0e1a\u0e31\u0e0d\u0e0a\u0e35\u0e19\u0e35\u0e49\u0e16\u0e39\u0e01\u0e40\u0e02\u0e49\u0e32\u0e43\u0e0a\u0e49\u0e07\u0e32\u0e19\u0e17\u0e35\u0e48\u0e2d\u0e3 equipment \u0e43\u0e2b\u0e21\u0e48\u0e41\u0e25\u0e49\u0e27 \u0e23\u0e30\u0e1a\u0e1a\u0e08\u0e30\u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e23\u0e30\u0e1a\u0e1a\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e19\u0e35\u0e49".replace("equipment", "\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07");
+  var T_OK         = "\u0e15\u0e01\u0e25\u0e07";
+
+  function makeSessionId() {
+    return "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 10);
+  }
+
+  function getCloud() {
+    if (window.__kmCloud && window.__kmCloud.db && window.__kmCloud.appId && window.__kmCloud.collection && window.__kmCloud.doc && window.__kmCloud.setDoc && window.__kmCloud.getDocs) {
+      return window.__kmCloud;
+    }
+    return null;
+  }
+
+  function detectMemberCode() {
+    try {
+      var keys = ["kumkomMember", "member", "currentMember", "loggedInMember", "active_member", LOCAL_USER_KEY];
+      for (var j = 0; j < keys.length; j++) {
+        var raw = localStorage.getItem(keys[j]);
+        if (!raw) continue;
+        var m = String(raw).match(/\bkm[0-9a-zA-Z_]{3,}\b/i);
+        if (m) return m[0].toLowerCase();
+      }
+    } catch (e) {}
+    var btns = document.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var t = (btns[i].textContent || "").trim();
+      var m2 = t.match(/\bkm[0-9a-zA-Z_]{3,}\b/i);
+      if (m2) return m2[0].toLowerCase();
+    }
+    return "";
+  }
+
+  function forceLogoutAndShowModal() {
+    if (isKicking) return;
+    isKicking = true;
+    try {
+      localStorage.removeItem(LOCAL_SESS_KEY);
+      localStorage.removeItem(LOCAL_USER_KEY);
+      localStorage.removeItem(LOCAL_AT_KEY);
+      var allKeys = Object.keys(localStorage);
+      for (var i = 0; i < allKeys.length; i++) {
+        var k = allKeys[i];
+        var kl = k.toLowerCase();
+        if (kl.indexOf("free") !== -1 || kl.indexOf("daily") !== -1 || kl.indexOf("limit") !== -1 || kl.indexOf("count") !== -1 || kl.indexOf("quota") !== -1 || kl.indexOf("play") !== -1 || kl.indexOf("trial") !== -1) {
+          continue;
+        }
+        if (k === "kumkomMember" || k === "member" || k === "currentMember" || k === "loggedInMember" || kl.indexOf("session") !== -1 || kl.indexOf("active_member") !== -1) {
+          localStorage.removeItem(k);
+        }
+      }
+    } catch (e) {}
+
+    var old = document.getElementById("kmKickedOutModal");
+    if (old) old.remove();
+
+    var backdrop = document.createElement("div");
+    backdrop.id = "kmKickedOutModal";
+    backdrop.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;z-index:9999999;padding:16px;";
+
+    var box = document.createElement("div");
+    box.style.cssText = "background:linear-gradient(180deg,#2e191b,#191724);border:1.5px solid #fca5a5;border-radius:16px;padding:24px;max-width:360px;width:100%;text-align:center;color:#f8fafc;box-shadow:0 12px 32px rgba(0,0,0,0.65);font-family:inherit;";
+    box.innerHTML =
+      '<div style="font-size:2.2rem;margin-bottom:8px;">\u26a0\ufe0f</div>' +
+      '<div style="font-size:1.15rem;font-weight:700;color:#fca5a5;margin-bottom:10px;">' + T_KICK_TITLE + '</div>' +
+      '<div style="font-size:0.9rem;line-height:1.6;color:#e2e8f0;margin-bottom:18px;">' + T_KICK_MSG + '</div>' +
+      '<button type="button" id="kmKickedReloadBtn" style="width:100%;padding:10px 14px;border:none;border-radius:10px;background:linear-gradient(90deg,#ef4444,#dc2626);color:#fff;font-weight:700;font-size:0.95rem;cursor:pointer;">' + T_OK + '</button>';
+
+    backdrop.appendChild(box);
+    document.body.appendChild(backdrop);
+
+    document.getElementById("kmKickedReloadBtn").addEventListener("click", function () {
+      location.reload();
+    });
+  }
+
+  function claimSession(memberCode) {
+    var cloud = getCloud();
+    if (!cloud || !memberCode) return;
+    isChecking = false;
+    var nowTs = Date.now();
+    var mySess = makeSessionId();
+    try {
+      localStorage.setItem(LOCAL_USER_KEY, memberCode);
+      localStorage.setItem(LOCAL_SESS_KEY, mySess);
+      localStorage.setItem(LOCAL_AT_KEY, String(nowTs));
+    } catch (e) {}
+    currentWatchedId = memberCode;
+    try {
+      var colRef = cloud.collection(cloud.db, "artifacts", cloud.appId, "public", "data", "members");
+      var docRef = cloud.doc(colRef, "sess_" + memberCode);
+      cloud.setDoc(docRef, {
+        activeSessionId: mySess,
+        activeSessionAt: nowTs,
+        memberCode: memberCode
+      }, { merge: true }).then(function () {
+        claimFinishedAt = Date.now();
+      }).catch(function () {
+        claimFinishedAt = Date.now();
+      });
+    } catch (e) {
+      claimFinishedAt = Date.now();
+    }
+  }
+
+  function pollCheckSession() {
+    if (isKicking) return;
+    var cloud = getCloud();
+    if (!cloud) return;
+    var code = detectMemberCode();
+    if (!code) {
+      didClaimThisLoad = false;
+      currentWatchedId = "";
+      claimFinishedAt = 0;
+      return;
+    }
+    if (!didClaimThisLoad || currentWatchedId !== code) {
+      didClaimThisLoad = true;
+      claimSession(code);
+      return;
+    }
+    if (Date.now() - claimFinishedAt < 2500) return;
+
+    var localSess = "";
+    var localAt = 0;
+    try {
+      localSess = localStorage.getItem(LOCAL_SESS_KEY) || "";
+      localAt = Number(localStorage.getItem(LOCAL_AT_KEY) || "0");
+    } catch (e) {}
+    if (!localSess || !localAt) return;
+
+    if (isChecking) return;
+    isChecking = true;
+    try {
+      var colRef = cloud.collection(cloud.db, "artifacts", cloud.appId, "public", "data", "members");
+      cloud.getDocs(colRef).then(function (snap) {
+        isChecking = false;
+        if (!snap || !snap.forEach) return;
+        var targetId = "sess_" + code;
+        snap.forEach(function (docSnap) {
+          if (docSnap.id === targetId) {
+            var data = docSnap.data() || {};
+            var cloudAt = Number(data.activeSessionAt || 0);
+            if (data.activeSessionId && data.activeSessionId !== localSess && cloudAt > localAt) {
+              forceLogoutAndShowModal();
+            }
+          }
+        });
+      }).catch(function () {
+        isChecking = false;
+      });
+    } catch (e) {
+      isChecking = false;
+    }
+  }
+
+  setInterval(pollCheckSession, 2000);
 })();
 </script>
 </body>
