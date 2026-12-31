@@ -12989,24 +12989,31 @@ window.addEventListener('DOMContentLoaded', () => {
       var input = document.getElementById('kumkomMemberSearchInput');
       if (!input) return;
       var q = (input.value || '').trim().toLowerCase();
-      // listContainer คือพี่น้อง (nextElementSibling) ที่อยู่ถัดจากกล่องของ input โดยตรง
-      var listContainer = input.parentElement && input.parentElement.nextElementSibling;
-      if (!listContainer || !listContainer.children) return;
 
-      var items = listContainer.children;
-      for (var i = 0; i < items.length; i++) {
-        var el = items[i];
-        var txt = (el.textContent || '').toLowerCase();
-        // ข้ามปุ่ม "ดึงรหัสผ่านจากคลาวด์" ไม่ให้ถูกซ่อน
-        if (txt.indexOf('ดึงรหัสผ่านจากคลาวด์') !== -1) {
-          el.style.removeProperty('display');
-          continue;
+      var wrapper = input.parentElement;
+      if (!wrapper) return;
+
+      // เดินหา sibling ทุกตัวที่อยู่ถัดจากช่องค้นหา (ข้ามปุ่ม "ดึงรหัสผ่านจากคลาวด์")
+      var sib = wrapper.nextElementSibling;
+      while (sib) {
+        var sibTxt = (sib.textContent || '');
+        if (sibTxt.indexOf('ดึงรหัสผ่านจากคลาวด์') === -1 && sib.children && sib.children.length > 0) {
+          var items = sib.children;
+          for (var i = 0; i < items.length; i++) {
+            var el = items[i];
+            var txt = (el.textContent || '').toLowerCase();
+            if (txt.indexOf('ดึงรหัสผ่านจากคลาวด์') !== -1) {
+              el.style.removeProperty('display');
+              continue;
+            }
+            if (!q || txt.indexOf(q) !== -1) {
+              el.style.removeProperty('display');
+            } else {
+              el.style.setProperty('display', 'none', 'important');
+            }
+          }
         }
-        if (!q || txt.indexOf(q) !== -1) {
-          el.style.removeProperty('display');
-        } else {
-          el.style.setProperty('display', 'none', 'important');
-        }
+        sib = sib.nextElementSibling;
       }
     }
 
