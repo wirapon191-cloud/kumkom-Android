@@ -12985,40 +12985,67 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 <script id="kmFixMemberSearchScript">
   (function () {
+    function moveSearchBelowSyncBtn() {
+      var input = document.getElementById('kumkomMemberSearchInput');
+      if (!input || !input.parentElement) return;
+      var wrap = input.parentElement;
+      if (wrap.dataset.movedBelowSync === '1') return;
+
+      var scope = wrap.parentElement || document;
+      var btns = scope.querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        var t = (btns[i].textContent || '').trim();
+        if (t.indexOf('ดึงรหัสผ่านจากคลาวด์') !== -1) {
+          var syncRow = btns[i];
+          if (syncRow.parentElement && syncRow.parentElement !== scope && syncRow.parentElement.children.length <= 2) {
+            syncRow = syncRow.parentElement;
+          }
+          if (syncRow.parentElement && syncRow.nextSibling !== wrap) {
+            syncRow.parentElement.insertBefore(wrap, syncRow.nextSibling);
+          }
+          wrap.dataset.movedBelowSync = '1';
+          break;
+        }
+      }
+    }
+
     function runFilter() {
+      moveSearchBelowSyncBtn();
       var input = document.getElementById('kumkomMemberSearchInput');
       if (!input) return;
       var q = (input.value || '').trim().toLowerCase();
 
-      var wrapper = input.parentElement;
-      if (!wrapper) return;
+      var modal = input.closest('.modal-card') || input.closest('.modal-backdrop') || document;
+      var allEls = modal.querySelectorAll('div');
+      var cards = [];
 
-      // เดินหา sibling ทุกตัวที่อยู่ถัดจากช่องค้นหา (ข้ามปุ่ม "ดึงรหัสผ่านจากคลาวด์")
-      var sib = wrapper.nextElementSibling;
-      while (sib) {
-        var sibTxt = (sib.textContent || '');
-        if (sibTxt.indexOf('ดึงรหัสผ่านจากคลาวด์') === -1 && sib.children && sib.children.length > 0) {
-          var items = sib.children;
-          for (var i = 0; i < items.length; i++) {
-            var el = items[i];
-            var txt = (el.textContent || '').toLowerCase();
-            if (txt.indexOf('ดึงรหัสผ่านจากคลาวด์') !== -1) {
-              el.style.removeProperty('display');
-              continue;
-            }
-            if (!q || txt.indexOf(q) !== -1) {
-              el.style.removeProperty('display');
-            } else {
-              el.style.setProperty('display', 'none', 'important');
-            }
-          }
+      for (var i = 0; i < allEls.length; i++) {
+        var el = allEls[i];
+        var txt = el.textContent || '';
+        if (txt.indexOf('รหัสผ่าน:') === -1 || txt.indexOf('หมดอายุ:') === -1) continue;
+        // ข้าม container ใหญ่ที่มีการ์ดซ้อนกันหลายใบ (มีคำว่า "รหัสผ่าน:" มากกว่า 1 ครั้ง)
+        if (txt.split('รหัสผ่าน:').length - 1 !== 1) continue;
+        // เอาเฉพาะ div การ์ดชั้นนอกสุดของสมาชิกคนนั้น
+        var isInner = false;
+        for (var k = 0; k < cards.length; k++) {
+          if (cards[k].contains(el)) { isInner = true; break; }
         }
-        sib = sib.nextElementSibling;
+        if (!isInner) cards.push(el);
+      }
+
+      for (var j = 0; j < cards.length; j++) {
+        var cText = (cards[j].textContent || '').toLowerCase();
+        if (!q || cText.indexOf(q) !== -1) {
+          cards[j].style.removeProperty('display');
+        } else {
+          cards[j].style.setProperty('display', 'none', 'important');
+        }
       }
     }
 
     var lastQ = null;
     setInterval(function () {
+      moveSearchBelowSyncBtn();
       var input = document.getElementById('kumkomMemberSearchInput');
       if (!input) return;
       var q = (input.value || '').trim().toLowerCase();
