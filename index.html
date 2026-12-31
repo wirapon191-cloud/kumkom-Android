@@ -13186,6 +13186,12 @@ window.addEventListener('DOMContentLoaded', () => {
   var PHONE_RAW = "0917864738";
   var PHONE_DISPLAY = "091-786-4738";
 
+  var T_TITLE = "\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e2a\u0e21\u0e32\u0e0a\u0e34\u0e01\u0e42\u0e1b\u0e23 (Pro) \u0e40\u0e17\u0e48\u0e32\u0e19\u0e31\u0e49\u0e19";
+  var T_LINE  = "\ud83d\udcac \u0e17\u0e31\u0e01 LINE \u0e15\u0e34\u0e14\u0e15\u0e48\u0e2d\u0e41\u0e2d\u0e14\u0e21\u0e34\u0e19";
+  var T_PHONE = "\ud83d\udcde \u0e42\u0e17\u0e23: " + PHONE_DISPLAY;
+  var T_CLOSE = "\u0e15\u0e01\u0e25\u0e07 / \u0e1b\u0e34\u0e14";
+  var T_LOCK  = "\ud83d\udd12";
+
   function showProAlertModal(msg) {
     var old = document.getElementById("kmProAlertModal");
     if (old) old.remove();
@@ -13204,13 +13210,13 @@ window.addEventListener('DOMContentLoaded', () => {
       .replace(/\n/g, "<br>");
 
     box.innerHTML =
-      '<div style="font-size:2rem;margin-bottom:8px;">๐”’</div>' +
-      '<div style="font-size:1.1rem;font-weight:700;color:#fde047;margin-bottom:8px;">เธชเธณเธซเธฃเธฑเธเธชเธกเธฒเธเธดเธเนเธเธฃ (Pro) เน€เธ—เนเธฒเธเธฑเนเธ</div>' +
+      '<div style="font-size:2rem;margin-bottom:8px;">' + T_LOCK + '</div>' +
+      '<div style="font-size:1.1rem;font-weight:700;color:#fde047;margin-bottom:8px;">' + T_TITLE + '</div>' +
       '<div style="font-size:0.9rem;line-height:1.55;color:#e2e8f0;margin-bottom:16px;">' + safeMsg + '</div>' +
       '<div style="display:flex;flex-direction:column;gap:10px;">' +
-        '<a href="' + LINE_URL + '" target="_blank" rel="noopener" style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#06c755;color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;">๐’ฌ เธ—เธฑเธ LINE เธ•เธดเธ”เธ•เนเธญเนเธญเธ”เธกเธดเธ</a>' +
-        '<a href="tel:' + PHONE_RAW + '" style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;">๐“ เนเธ—เธฃ: ' + PHONE_DISPLAY + '</a>' +
-        '<button type="button" id="kmCloseProAlertBtn" style="width:100%;padding:10px 14px;border:none;border-radius:10px;background:linear-gradient(90deg,#eab308,#f59e0b);color:#111;font-weight:700;font-size:0.95rem;cursor:pointer;">เธ•เธเธฅเธ / เธเธดเธ”</button>' +
+        '<a href="' + LINE_URL + '" target="_blank" rel="noopener" style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#06c755;color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;">' + T_LINE + '</a>' +
+        '<a href="tel:' + PHONE_RAW + '" style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;">' + T_PHONE + '</a>' +
+        '<button type="button" id="kmCloseProAlertBtn" style="width:100%;padding:10px 14px;border:none;border-radius:10px;background:linear-gradient(90deg,#eab308,#f59e0b);color:#111;font-weight:700;font-size:0.95rem;cursor:pointer;">' + T_CLOSE + '</button>' +
       '</div>';
 
     backdrop.appendChild(box);
@@ -13226,7 +13232,7 @@ window.addEventListener('DOMContentLoaded', () => {
   var origAlert = window.alert;
   window.alert = function (msg) {
     var s = String(msg || "");
-    if (s.indexOf("เธชเธกเธฒเธเธดเธเนเธเธฃ") !== -1 || s.indexOf("เธชเธเธงเธเธชเธดเธ—เธเธดเน") !== -1 || s.indexOf("(Pro)") !== -1) {
+    if (s.indexOf("\u0e2a\u0e21\u0e32\u0e0a\u0e34\u0e01\u0e42\u0e1b\u0e23") !== -1 || s.indexOf("\u0e2a\u0e07\u0e27\u0e19\u0e2a\u0e34\u0e17\u0e18\u0e34\u0e4c") !== -1 || s.indexOf("(Pro)") !== -1) {
       showProAlertModal(s);
       return;
     }
@@ -13239,17 +13245,17 @@ window.addEventListener('DOMContentLoaded', () => {
     var btns = document.querySelectorAll("button");
     for (var i = 0; i < btns.length; i++) {
       var btn = btns[i];
-      if ((btn.textContent || "").trim() === "เธ•เธเธฅเธ / เธเธดเธ”" && btn.id !== "kmCloseProAlertBtn") {
+      if ((btn.textContent || "").trim() === T_CLOSE && btn.id !== "kmCloseProAlertBtn") {
         var box = btn.parentElement;
         if (!box || box.getAttribute("data-km-contact-added") === "1") continue;
         var txt = box.textContent || "";
-        if (txt.indexOf("เธชเธณเธซเธฃเธฑเธเธชเธกเธฒเธเธดเธเนเธเธฃ") !== -1 || txt.indexOf("เนเธซเธกเธ” เน€เธฅเนเธ 2 เน€เธเธฃเธทเนเธญเธ") !== -1) {
+        if (txt.indexOf("\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e2a\u0e21\u0e32\u0e0a\u0e34\u0e01\u0e42\u0e1b\u0e23") !== -1 || txt.indexOf("\u0e42\u0e2b\u0e21\u0e14 \u0e40\u0e25\u0e48\u0e19 2 \u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07") !== -1) {
           box.setAttribute("data-km-contact-added", "1");
           var wrap = document.createElement("div");
           wrap.style.cssText = "display:flex;flex-direction:column;gap:10px;margin:14px 0 10px;";
           wrap.innerHTML =
-            '<a href="' + LINE_URL + '" target="_blank" rel="noopener" style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#06c755;color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;text-align:center;">๐’ฌ เธ—เธฑเธ LINE เธ•เธดเธ”เธ•เนเธญเนเธญเธ”เธกเธดเธ</a>' +
-            '<a href="tel:' + PHONE_RAW + '" style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;text-align:center;">๐“ เนเธ—เธฃ: ' + PHONE_DISPLAY + '</a>';
+            '<a href="' + LINE_URL + '" target="_blank" rel="noopener" style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#06c755;color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;text-align:center;">' + T_LINE + '</a>' +
+            '<a href="tel:' + PHONE_RAW + '" style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;text-align:center;">' + T_PHONE + '</a>';
           box.insertBefore(wrap, btn);
         }
       }
