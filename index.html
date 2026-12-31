@@ -12886,5 +12886,117 @@ window.addEventListener('DOMContentLoaded', () => {
     }, true);
   })();
 </script>
+<script id="kmLockProFeaturesScript">
+  (function () {
+    function isProMember() {
+      if (window.isProUser === true || window.isPro === true) return true;
+      if (window.currentUser && (window.currentUser.isPro || window.currentUser.tier === 'pro' || window.currentUser.role === 'admin')) return true;
+      if (localStorage.getItem('isPro') === 'true' || localStorage.getItem('km_is_pro') === '1') return true;
+      var memberBtn = document.querySelector('#memberBtn, .member-btn, button[onclick*="Member"], button[onclick*="member"]');
+      if (memberBtn && /โปร|Pro|VIP|แอดมิน/i.test(memberBtn.textContent || '')) return true;
+      return false;
+    }
+
+    function showProOnlyAlert(featureName) {
+      var msg = '🔒 ฟีเจอร์ "' + featureName + '" สงวนสิทธิ์สำหรับสมาชิกโปร (Pro) เท่านั้น\nกรุณาสมัครหรือเข้าสู่ระบบสมาชิกโปรเพื่อใช้งานครับ';
+      if (typeof window.showToast === 'function') {
+        window.showToast('🔒 ฟีเจอร์ "' + featureName + '" สำหรับสมาชิกโปร (Pro) เท่านั้น');
+      }
+      alert(msg);
+    }
+
+    // 1. ดักจับฟังก์ชันโดยตรง (ประวัติออนไลน์, วิเคราะห์ AI, เพิ่ม-ลบคำศัพท์)
+    setInterval(function () {
+      if (typeof window.openCloudHistoryModal === 'function' && !window.openCloudHistoryModal._proLocked) {
+        var origCloud = window.openCloudHistoryModal;
+        var wrappedCloud = function () {
+          if (!isProMember()) {
+            showProOnlyAlert('ประวัติออนไลน์ / เพิ่ม-ลบคำศัพท์');
+            return;
+          }
+          return origCloud.apply(this, arguments);
+        };
+        wrappedCloud._proLocked = true;
+        window.openCloudHistoryModal = wrappedCloud;
+      }
+
+      if (window.aiMetaAdvisor && typeof window.aiMetaAdvisor.openReportModal === 'function' && !window.aiMetaAdvisor._proLocked) {
+        var origAi = window.aiMetaAdvisor.openReportModal;
+        window.aiMetaAdvisor.openReportModal = function () {
+          if (!isProMember()) {
+            showProOnlyAlert('วิเคราะห์ AI');
+            return;
+          }
+          return origAi.apply(this, arguments);
+        };
+        window.aiMetaAdvisor._proLocked = true;
+      }
+
+      if (typeof window.submitWordSuggestion === 'function' && !window.submitWordSuggestion._proLocked) {
+        var origSuggest = window.submitWordSuggestion;
+        var wrappedSuggest = function () {
+          if (!isProMember()) {
+            showProOnlyAlert('เพิ่ม-ลบคำศัพท์');
+            return;
+          }
+          return origSuggest.apply(this, arguments);
+        };
+        wrappedSuggest._proLocked = true;
+        window.submitWordSuggestion = wrappedSuggest;
+      }
+
+      if (typeof window.removeCustomWordFromCloud === 'function' && !window.removeCustomWordFromCloud._proLocked) {
+        var origRemove = window.removeCustomWordFromCloud;
+        var wrappedRemove = function () {
+          if (!isProMember()) {
+            showProOnlyAlert('เพิ่ม-ลบคำศัพท์');
+            return;
+          }
+          return origRemove.apply(this, arguments);
+        };
+        wrappedRemove._proLocked = true;
+        window.removeCustomWordFromCloud = wrappedRemove;
+      }
+    }, 300);
+
+    // 2. ดักจับการกดปุ่มบนหน้าจอโดยตรง
+    document.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn) return;
+      var txt = (btn.textContent || '').trim();
+      var onclickAttr = btn.getAttribute('onclick') || '';
+
+      if (btn.id === 'manageDictMenuBtn' || txt.indexOf('เพิ่ม-ลบคำศัพท์') !== -1 || txt.indexOf('แจ้งเพิ่ม') !== -1 || txt.indexOf('แจ้งลบ') !== -1) {
+        if (!isProMember()) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          showProOnlyAlert('เพิ่ม-ลบคำศัพท์');
+          return;
+        }
+      }
+
+      if (txt.indexOf('ประวัติออนไลน์') !== -1 || onclickAttr.indexOf('openCloudHistoryModal') !== -1) {
+        if (!isProMember()) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          showProOnlyAlert('ประวัติออนไลน์');
+          return;
+        }
+      }
+
+      if (txt.indexOf('วิเคราะห์ AI') !== -1 || onclickAttr.indexOf('aiMetaAdvisor') !== -1) {
+        if (!isProMember()) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          showProOnlyAlert('วิเคราะห์ AI');
+          return;
+        }
+      }
+    }, true);
+  })();
+</script>
 </body>
 </html>
