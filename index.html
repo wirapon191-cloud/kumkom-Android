@@ -12987,25 +12987,11 @@ window.addEventListener('DOMContentLoaded', () => {
   (function () {
     function moveSearchBelowSyncBtn() {
       var input = document.getElementById('kumkomMemberSearchInput');
-      if (!input || !input.parentElement) return;
+      var syncBtn = document.getElementById('kmPullCloudPassBtn');
+      if (!input || !input.parentElement || !syncBtn || !syncBtn.parentElement) return;
       var wrap = input.parentElement;
-      if (wrap.dataset.movedBelowSync === '1') return;
-
-      var scope = wrap.parentElement || document;
-      var btns = scope.querySelectorAll('button');
-      for (var i = 0; i < btns.length; i++) {
-        var t = (btns[i].textContent || '').trim();
-        if (t.indexOf('ดึงรหัสผ่านจากคลาวด์') !== -1) {
-          var syncRow = btns[i];
-          if (syncRow.parentElement && syncRow.parentElement !== scope && syncRow.parentElement.children.length <= 2) {
-            syncRow = syncRow.parentElement;
-          }
-          if (syncRow.parentElement && syncRow.nextSibling !== wrap) {
-            syncRow.parentElement.insertBefore(wrap, syncRow.nextSibling);
-          }
-          wrap.dataset.movedBelowSync = '1';
-          break;
-        }
+      if (syncBtn.nextElementSibling !== wrap) {
+        syncBtn.parentElement.insertBefore(wrap, syncBtn.nextSibling);
       }
     }
 
@@ -13023,9 +13009,7 @@ window.addEventListener('DOMContentLoaded', () => {
         var el = allEls[i];
         var txt = el.textContent || '';
         if (txt.indexOf('รหัสผ่าน:') === -1 || txt.indexOf('หมดอายุ:') === -1) continue;
-        // ข้าม container ใหญ่ที่มีการ์ดซ้อนกันหลายใบ (มีคำว่า "รหัสผ่าน:" มากกว่า 1 ครั้ง)
         if (txt.split('รหัสผ่าน:').length - 1 !== 1) continue;
-        // เอาเฉพาะ div การ์ดชั้นนอกสุดของสมาชิกคนนั้น
         var isInner = false;
         for (var k = 0; k < cards.length; k++) {
           if (cards[k].contains(el)) { isInner = true; break; }
