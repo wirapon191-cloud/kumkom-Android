@@ -13608,46 +13608,91 @@ window.addEventListener('DOMContentLoaded', () => {
   }, true);
 })();
 </script>
-<script id="kmLockRestartProOnlyScript">
+<script id="kmAntiCheatScript">
 (function () {
-  var T_BTN_RESTART = "\u0e40\u0e23\u0e34\u0e48\u0e21\u0e43\u0e2b\u0e21\u0e48";
-  var T_BTN_START   = "\u0e40\u0e23\u0e34\u0e48\u0e21\u0e40\u0e01\u0e21";
+  "use strict";
 
-  function isProLoggedIn() {
-    var btns = document.querySelectorAll("button");
-    for (var i = 0; i < btns.length; i++) {
-      var t = (btns[i].textContent || "").trim();
-      if (/\bkm[0-9a-zA-Z_]{3,}\b/i.test(t)) return true;
-      if (t.indexOf("\ud83d\udc51") !== -1) return true;
-    }
-    return false;
-  }
-
-  function openOriginalPaywall() {
-    if (window.proAccess && typeof window.proAccess.openPaywallModal === "function") {
-      window.proAccess.openPaywallModal();
-      return;
-    }
-    if (typeof openPaywallModal === "function") {
-      openPaywallModal();
-      return;
-    }
-  }
-
-  document.addEventListener("click", function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
-    if (!btn) return;
-    if (btn.id === "kmLockProCloseBtn" || btn.id === "kmCloseProAlertBtn" || btn.id === "kmKickedReloadBtn") return;
-
-    var txt = (btn.textContent || "").trim();
-    var isRestartOrStart = (txt.indexOf(T_BTN_RESTART) !== -1 || txt.indexOf(T_BTN_START) !== -1);
-    if (isRestartOrStart && !isProLoggedIn()) {
+  document.addEventListener("keydown", function (e) {
+    var key = (e.key || "").toUpperCase();
+    var isF12 = (e.keyCode === 123 || key === "F12");
+    var isDevTools = (e.ctrlKey && e.shiftKey && (key === "I" || key === "J" || key === "C"));
+    var isViewSource = (e.ctrlKey && key === "U");
+    if (isF12 || isDevTools || isViewSource) {
       e.preventDefault();
       e.stopPropagation();
-      e.stopImmediatePropagation();
-      openOriginalPaywall();
+      return false;
     }
   }, true);
+
+  document.addEventListener("contextmenu", function (e) {
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    e.preventDefault();
+  }, true);
+
+  function simpleHash(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+
+  var SIG_KEY = "_km_integrity_v1";
+  var TRACK_KEYS = [];
+
+  function discoverFreeKeys() {
+    TRACK_KEYS = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k === SIG_KEY) continue;
+        var kl = k.toLowerCase();
+        if (kl.indexOf("free") !== -1 || kl.indexOf("daily") !== -1 || kl.indexOf("plays") !== -1 || kl.indexOf("quota") !== -1) {
+          TRACK_KEYS.push(k);
+        }
+      }
+      TRACK_KEYS.sort();
+    } catch (e) {}
+  }
+
+  function buildSnapshot() {
+    var parts = [];
+    for (var i = 0; i < TRACK_KEYS.length; i++) {
+      var k = TRACK_KEYS[i];
+      parts.push(k + "=" + (localStorage.getItem(k) || ""));
+    }
+    return simpleHash(parts.join("|") + "::km_salt_2026");
+  }
+
+  var lastSnap = "";
+  setInterval(function () {
+    try {
+      discoverFreeKeys();
+      if (TRACK_KEYS.length === 0) return;
+      var cur = buildSnapshot();
+      var saved = localStorage.getItem(SIG_KEY);
+      if (!saved) {
+        localStorage.setItem(SIG_KEY, cur);
+        lastSnap = cur;
+      } else if (cur !== lastSnap && saved !== cur) {
+        localStorage.setItem(SIG_KEY, cur);
+        lastSnap = cur;
+      }
+    } catch (e) {}
+  }, 2500);
+
+  var _origClear = Storage.prototype.clear;
+  Storage.prototype.clear = function () {
+    try {
+      if (this === window.localStorage) {
+        console.warn("[KM Guard] blocked unsafe localStorage.clear()");
+        return;
+      }
+    } catch (e) {}
+    return _origClear.apply(this, arguments);
+  };
 })();
 </script>
 </body>
