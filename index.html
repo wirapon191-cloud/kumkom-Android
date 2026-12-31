@@ -13268,12 +13268,12 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 <script id="kmSingleSessionKickOldScript">
 (function () {
-  var LOCAL_SESS_KEY = "km_active_session_id_v2";
-  var LOCAL_USER_KEY = "km_active_member_code_v2";
-  var unsubSnapshot = null;
+  var LOCAL_SESS_KEY = "km_active_session_id_v3";
+  var LOCAL_USER_KEY = "km_active_member_code_v3";
   var currentWatchedId = "";
   var isKicking = false;
   var didClaimThisLoad = false;
+  var isChecking = false;
 
   var T_KICK_TITLE = "\u0e21\u0e35\u0e01\u0e32\u0e23\u0e40\u0e02\u0e49\u0e32\u0e2a\u0e39\u0e48\u0e23\u0e30\u0e1a\u0e1a\u0e08\u0e32\u0e01\u0e2d\u0e38\u0e1b\u0e01\u0e23\u0e13\u0e4c\u0e2d\u0e37\u0e48\u0e19";
   var T_KICK_MSG   = "\u0e1a\u0e31\u0e0d\u0e0a\u0e35\u0e19\u0e35\u0e49\u0e16\u0e39\u0e01\u0e40\u0e02\u0e49\u0e32\u0e2a\u0e39\u0e48\u0e23\u0e30\u0e1a\u0e1a\u0e08\u0e32\u0e01\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e2d\u0e37\u0e48\u0e19\u0e41\u0e25\u0e49\u0e27 \u0e23\u0e30\u0e1a\u0e1a\u0e08\u0e36\u0e07\u0e17\u0e33\u0e01\u0e32\u0e23\u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e23\u0e30\u0e1a\u0e1a\u0e43\u0e19\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e19\u0e35\u0e49\u0e42\u0e14\u0e22\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34\u0e04\u0e23\u0e31\u0e1a";
@@ -13284,7 +13284,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   function getCloud() {
-    if (window.__kmCloud && window.__kmCloud.db && window.__kmCloud.appId && window.__kmCloud.collection) {
+    if (window.__kmCloud && window.__kmCloud.db && window.__kmCloud.appId && window.__kmCloud.collection && window.__kmCloud.doc && window.__kmCloud.setDoc && window.__kmCloud.getDocs) {
       return window.__kmCloud;
     }
     return null;
@@ -13304,7 +13304,6 @@ window.addEventListener('DOMContentLoaded', () => {
     if (isKicking) return;
     isKicking = true;
     try {
-      if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
       localStorage.removeItem(LOCAL_SESS_KEY);
       localStorage.removeItem(LOCAL_USER_KEY);
       var allKeys = Object.keys(localStorage);
@@ -13339,40 +13338,26 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function claimAndWatch(memberCode) {
+  function claimSession(memberCode) {
     var cloud = getCloud();
     if (!cloud || !memberCode) return;
-
-    var colRef = cloud.collection(cloud.db, "artifacts", cloud.appId, "public", "data", "members");
     var mySess = makeSessionId();
     localStorage.setItem(LOCAL_USER_KEY, memberCode);
     localStorage.setItem(LOCAL_SESS_KEY, mySess);
     currentWatchedId = memberCode;
-
-    if (cloud.doc && cloud.setDoc) {
-      var docRef = cloud.doc(colRef, memberCode);
-      cloud.setDoc(docRef, { activeSessionId: mySess, activeSessionAt: Date.now() }, { merge: true }).catch(function () {});
-
-      if (unsubSnapshot) {
-        try { unsubSnapshot(); } catch (e) {}
-        unsubSnapshot = null;
-      }
-
-      if (cloud.onSnapshot) {
-        unsubSnapshot = cloud.onSnapshot(docRef, function (snap) {
-          if (!snap || !snap.exists || !snap.exists()) return;
-          var data = snap.data() || {};
-          var localSess = localStorage.getItem(LOCAL_SESS_KEY);
-          if (localSess && data.activeSessionId && data.activeSessionId !== localSess) {
-            forceLogoutAndShowModal();
-          }
-        });
-      }
-    }
+    try {
+      var colRef = cloud.collection(cloud.db, "artifacts", cloud.appId, "public", "data", "members");
+      var docRef = cloud.doc(colRef, "sess_" + memberCode);
+      cloud.setDoc(docRef, {
+        activeSessionId: mySess,
+        activeSessionAt: Date.now(),
+        memberCode: memberCode
+      }, { merge: true }).catch(function () {});
+    } catch (e) {}
   }
 
-  setInterval(function () {
-    if (isKicking) return;
+  function pollCheckSession() {
+    if (isKicking || isChecking) return;
     var cloud = getCloud();
     if (!cloud) return;
     var code = detectMemberCodeFromUI();
@@ -13383,9 +13368,36 @@ window.addEventListener('DOMContentLoaded', () => {
     }
     if (!didClaimThisLoad || currentWatchedId !== code) {
       didClaimThisLoad = true;
-      claimAndWatch(code);
+      claimSession(code);
+      return;
     }
-  }, 1500);
+    var localSess = localStorage.getItem(LOCAL_SESS_KEY);
+    if (!localSess) return;
+
+    isChecking = true;
+    try {
+      var colRef = cloud.collection(cloud.db, "artifacts", cloud.appId, "public", "data", "members");
+      cloud.getDocs(colRef).then(function (snap) {
+        isChecking = false;
+        if (!snap || !snap.forEach) return;
+        var targetId = "sess_" + code;
+        snap.forEach(function (docSnap) {
+          if (docSnap.id === targetId) {
+            var data = docSnap.data() || {};
+            if (data.activeSessionId && data.activeSessionId !== localSess) {
+              forceLogoutAndShowModal();
+            }
+          }
+        });
+      }).catch(function () {
+        isChecking = false;
+      });
+    } catch (e) {
+      isChecking = false;
+    }
+  }
+
+  setInterval(pollCheckSession, 4000);
 })();
 </script>
 </body>
