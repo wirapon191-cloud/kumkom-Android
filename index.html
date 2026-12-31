@@ -12985,26 +12985,36 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 <script id="kmFixMemberSearchScript">
   (function () {
+    function getStatusEl(input) {
+      var id = 'kmSearchDebugStatus';
+      var el = document.getElementById(id);
+      if (!el && input && input.parentElement) {
+        el = document.createElement('div');
+        el.id = id;
+        el.style.cssText = 'font-size:12px;color:#fde047;margin:4px 0 6px 4px;font-weight:600;';
+        input.parentElement.appendChild(el);
+      }
+      return el;
+    }
+
     function getMemberCards(modal) {
       var cards = [];
       var all = modal.querySelectorAll('button');
       for (var i = 0; i < all.length; i++) {
         var bt = (all[i].textContent || '').trim();
-        if (bt === 'ต่ออายุ' || bt === 'คัดลอก' || bt === 'ระงับ') {
+        if (bt === 'ต่ออายุ' || bt === 'ระงับ') {
           var el = all[i].parentElement;
           for (var s = 0; s < 8 && el && el !== modal && el.tagName !== 'BODY'; s++) {
             var txt = el.textContent || '';
             var hasExp = txt.indexOf('หมดอายุ') !== -1;
-            var hasPass = txt.indexOf('รหัสผ่าน') !== -1;
             var expCount = txt.split('หมดอายุ').length - 1;
-            if (hasExp && hasPass && expCount === 1) {
-              if (cards.indexOf(el) === -1) cards.push(el);
-              // ไต่ขึ้นต่อได้ถ้าชั้นบนยังมี "หมดอายุ" แค่ 1 ครั้ง เพื่อเอากรอบการ์ดชั้นนอกสุด
+            if (hasExp && expCount === 1) {
               var parentTxt = (el.parentElement && el.parentElement !== modal) ? (el.parentElement.textContent || '') : '';
               if (parentTxt && (parentTxt.split('หมดอายุ').length - 1 === 1)) {
                 el = el.parentElement;
                 continue;
               }
+              if (cards.indexOf(el) === -1) cards.push(el);
               break;
             }
             el = el.parentElement;
@@ -13031,6 +13041,11 @@ window.addEventListener('DOMContentLoaded', () => {
         } else {
           card.style.setProperty('display', 'none', 'important');
         }
+      }
+
+      var st = getStatusEl(input);
+      if (st) {
+        st.textContent = 'สถานะค้นหา: พบ ' + cards.length + ' คน | แสดง ' + shown + ' คน' + (q ? ' (คำค้น: "' + q + '")' : '');
       }
     }
 
