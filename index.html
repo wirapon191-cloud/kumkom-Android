@@ -13586,9 +13586,12 @@ window.addEventListener('DOMContentLoaded', () => {
 (function () {
   var T_2P_INDICATOR = "\u0e42\u0e2b\u0e21\u0e14 2 \u0e04\u0e19";
   var T_BTN_RESTART  = "\u0e40\u0e23\u0e34\u0e48\u0e21\u0e43\u0e2b\u0e21\u0e48";
+  var T_BTN_LEAVE    = "\u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e2b\u0e49\u0e2d\u0e07";
+  var T_BTN_2P_MENU  = "\u0e40\u0e25\u0e48\u0e19 2 \u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07";
   var T_TITLE        = "\u0e01\u0e33\u0e25\u0e31\u0e07\u0e40\u0e25\u0e48\u0e19\u0e42\u0e2b\u0e21\u0e14 2 \u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e2d\u0e22\u0e39\u0e48";
-  var T_MSG          = "\u0e44\u0e21\u0e48\u0e2a\u0e32\u0e21\u0e32\u0e23\u0e16\u0e01\u0e14\u0e40\u0e23\u0e34\u0e48\u0e21\u0e43\u0e2b\u0e21\u0e48\u0e23\u0e30\u0e2b\u0e27\u0e48\u0e32\u0e07\u0e40\u0e25\u0e48\u0e19\u0e43\u0e19\u0e2b\u0e49\u0e2d\u0e07 2 \u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e44\u0e14\u0e49\u0e04\u0e23\u0e31\u0e1a\n(\u0e1b\u0e49\u0e2d\u0e07\u0e01\u0e31\u0e19\u0e01\u0e23\u0e30\u0e14\u0e32\u0e19\u0e44\u0e21\u0e48\u0e15\u0e23\u0e07\u0e01\u0e31\u0e19)\n\n\u0e2b\u0e32\u0e01\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e40\u0e23\u0e34\u0e48\u0e21\u0e43\u0e2b\u0e21\u0e48 \u0e43\u0e2b\u0e49\u0e01\u0e14\u0e1b\u0e38\u0e48\u0e21 \"\u0e40\u0e25\u0e48\u0e19 2 \u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\" \u2192 \"\u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e2b\u0e49\u0e2d\u0e07\" \u0e01\u0e48\u0e2d\u0e19\u0e04\u0e23\u0e31\u0e1a";
+  var T_MSG          = "\u0e44\u0e21\u0e48\u0e2a\u0e32\u0e21\u0e32\u0e23\u0e16\u0e01\u0e14\u0e40\u0e23\u0e34\u0e48\u0e21\u0e43\u0e2b\u0e21\u0e48\u0e23\u0e30\u0e2b\u0e27\u0e48\u0e32\u0e07\u0e40\u0e25\u0e48\u0e19\u0e43\u0e19\u0e2b\u0e49\u0e2d\u0e07 2 \u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e44\u0e14\u0e49\u0e04\u0e23\u0e31\u0e1a\n(\u0e1b\u0e49\u0e2d\u0e07\u0e01\u0e31\u0e19\u0e01\u0e23\u0e30\u0e14\u0e32\u0e19\u0e44\u0e21\u0e48\u0e15\u0e23\u0e07\u0e01\u0e31\u0e19)\n\n\u0e2b\u0e32\u0e01\u0e15\u0e49\u0e2d\u0e07\u0e01\u0e32\u0e23\u0e40\u0e23\u0e34\u0e48\u0e21\u0e43\u0e2b\u0e21\u0e48 \u0e2a\u0e32\u0e21\u0e32\u0e23\u0e16\u0e01\u0e14\u0e1b\u0e38\u0e48\u0e21 \"\u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e2b\u0e49\u0e2d\u0e07\" \u0e14\u0e49\u0e32\u0e19\u0e25\u0e48\u0e32\u0e07\u0e44\u0e14\u0e49\u0e40\u0e25\u0e22\u0e04\u0e23\u0e31\u0e1a";
   var T_OK           = "\u0e40\u0e02\u0e49\u0e32\u0e43\u0e08\u0e41\u0e25\u0e49\u0e27 / \u0e1b\u0e34\u0e14";
+  var T_LEAVE_BTN    = "\ud83d\udeaa " + T_BTN_LEAVE;
 
   function isIn2PMode() {
     var btns = document.querySelectorAll("button");
@@ -13597,6 +13600,33 @@ window.addEventListener('DOMContentLoaded', () => {
       if (t.indexOf(T_2P_INDICATOR) !== -1) return true;
     }
     return false;
+  }
+
+  function triggerLeaveRoom() {
+    var mpBtn = document.getElementById("multiplayerMenuBtn");
+    if (mpBtn) {
+      try { mpBtn.click(); } catch (e) {}
+    } else {
+      var btns = document.querySelectorAll("button");
+      for (var i = 0; i < btns.length; i++) {
+        if ((btns[i].textContent || "").indexOf(T_BTN_2P_MENU) !== -1) {
+          try { btns[i].click(); } catch (e) {}
+          break;
+        }
+      }
+    }
+
+    setTimeout(function () {
+      var modal = document.getElementById("multiplayerModal") || document;
+      var btns2 = modal.querySelectorAll("button");
+      for (var j = 0; j < btns2.length; j++) {
+        var t2 = (btns2[j].textContent || "").trim();
+        if (t2.indexOf(T_BTN_LEAVE) !== -1 && btns2[j].id !== "kmGuard2PLeaveBtn") {
+          try { btns2[j].click(); } catch (e) {}
+          break;
+        }
+      }
+    }, 180);
   }
 
   function showGuardModal() {
@@ -13613,7 +13643,10 @@ window.addEventListener('DOMContentLoaded', () => {
       '<div style="font-size:2rem;margin-bottom:8px;">\u26a0\ufe0f</div>' +
       '<div style="font-size:1.08rem;font-weight:700;color:#fde047;margin-bottom:10px;">' + T_TITLE + '</div>' +
       '<div style="font-size:0.88rem;line-height:1.55;color:#e2e8f0;margin-bottom:18px;">' + T_MSG.replace(/\n/g, '<br>') + '</div>' +
-      '<button type="button" id="kmGuard2PCloseBtn" style="width:100%;padding:10px 14px;border:none;border-radius:10px;background:linear-gradient(90deg,#f59e0b,#eab308);color:#111;font-weight:700;font-size:0.95rem;cursor:pointer;">' + T_OK + '</button>';
+      '<div style="display:flex;flex-direction:column;gap:10px;">' +
+        '<button type="button" id="kmGuard2PLeaveBtn" style="width:100%;padding:10px 14px;border:none;border-radius:10px;background:linear-gradient(90deg,#ef4444,#dc2626);color:#fff;font-weight:700;font-size:0.95rem;cursor:pointer;">' + T_LEAVE_BTN + '</button>' +
+        '<button type="button" id="kmGuard2PCloseBtn" style="width:100%;padding:10px 14px;border:none;border-radius:10px;background:linear-gradient(90deg,#f59e0b,#eab308);color:#111;font-weight:700;font-size:0.95rem;cursor:pointer;">' + T_OK + '</button>' +
+      '</div>';
 
     backdrop.appendChild(box);
     document.body.appendChild(backdrop);
@@ -13621,6 +13654,9 @@ window.addEventListener('DOMContentLoaded', () => {
     backdrop.addEventListener("click", function (e) {
       if (e.target === backdrop || (e.target && e.target.id === "kmGuard2PCloseBtn")) {
         backdrop.remove();
+      } else if (e.target && e.target.id === "kmGuard2PLeaveBtn") {
+        backdrop.remove();
+        triggerLeaveRoom();
       }
     });
   }
@@ -13628,7 +13664,7 @@ window.addEventListener('DOMContentLoaded', () => {
   document.addEventListener("click", function (e) {
     var btn = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!btn) return;
-    if (btn.id === "kmGuard2PCloseBtn") return;
+    if (btn.id === "kmGuard2PCloseBtn" || btn.id === "kmGuard2PLeaveBtn") return;
 
     var txt = (btn.textContent || "").trim();
     if (txt.indexOf(T_BTN_RESTART) !== -1 && isIn2PMode()) {
