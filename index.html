@@ -13432,77 +13432,6 @@ window.addEventListener('DOMContentLoaded', () => {
   setInterval(pollCheckSession, 4000);
 })();
 </script>
-<script id="kmLockRestartProOnlyScript">
-(function () {
-  var LINE_URL = "https://line.me/ti/p/mogJeEJI1C";
-  var PHONE_RAW = "0917864738";
-  var PHONE_DISPLAY = "091-786-4738";
-
-  var T_TITLE = "\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e2a\u0e21\u0e32\u0e0a\u0e34\u0e01\u0e42\u0e1b\u0e23 (Pro) \u0e40\u0e17\u0e48\u0e32\u0e19\u0e31\u0e49\u0e19";
-  var T_MSG   = "\u0e01\u0e32\u0e23\u0e01\u0e14\u0e40\u0e23\u0e34\u0e48\u0e21\u0e40\u0e01\u0e21\u0e43\u0e2b\u0e21\u0e48\u0e41\u0e25\u0e30\u0e40\u0e25\u0e48\u0e19\u0e15\u0e48\u0e2d\u0e40\u0e19\u0e37\u0e48\u0e2d\u0e07\u0e40\u0e1b\u0e34\u0e14\u0e43\u0e2b\u0e49\u0e43\u0e0a\u0e49\u0e07\u0e32\u0e19\u0e40\u0e09\u0e1e\u0e32\u0e30\u0e2a\u0e21\u0e32\u0e0a\u0e34\u0e01\u0e42\u0e1b\u0e23 (Pro) \u0e40\u0e17\u0e48\u0e32\u0e19\u0e31\u0e49\u0e19\u0e04\u0e23\u0e31\u0e1a\n\u0e01\u0e23\u0e38\u0e13\u0e32\u0e2a\u0e21\u0e31\u0e04\u0e23\u0e2b\u0e23\u0e37\u0e2d\u0e40\u0e02\u0e49\u0e32\u0e2a\u0e39\u0e48\u0e23\u0e30\u0e1a\u0e1a\u0e14\u0e49\u0e27\u0e22\u0e1a\u0e31\u0e0d\u0e0a\u0e35\u0e2a\u0e21\u0e32\u0e0a\u0e34\u0e01\u0e42\u0e1b\u0e23";
-  var T_LINE  = "\ud83d\udcac \u0e17\u0e31\u0e01 LINE \u0e15\u0e34\u0e14\u0e15\u0e48\u0e2d\u0e41\u0e2d\u0e14\u0e21\u0e34\u0e19";
-  var T_PHONE = "\ud83d\udcde \u0e42\u0e17\u0e23: " + PHONE_DISPLAY;
-  var T_CLOSE = "\u0e15\u0e01\u0e25\u0e07 / \u0e1b\u0e34\u0e14";
-  var T_BTN_RESTART = "\u0e40\u0e23\u0e34\u0e48\u0e21\u0e43\u0e2b\u0e21\u0e48";
-  var T_BTN_START   = "\u0e40\u0e23\u0e34\u0e48\u0e21\u0e40\u0e01\u0e21";
-
-  function isProLoggedIn() {
-    var btns = document.querySelectorAll("button");
-    for (var i = 0; i < btns.length; i++) {
-      var t = (btns[i].textContent || "").trim();
-      if (/\bkm[0-9a-zA-Z_-]{3,}\b/i.test(t)) return true;
-      if (t.indexOf("\ud83d\udc51") !== -1) return true;
-    }
-    return false;
-  }
-
-  function showProRequiredModal() {
-    var old = document.getElementById("kmLockProModal");
-    if (old) old.remove();
-
-    var backdrop = document.createElement("div");
-    backdrop.id = "kmLockProModal";
-    backdrop.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.82);display:flex;align-items:center;justify-content:center;z-index:99999999;padding:16px;";
-
-    var box = document.createElement("div");
-    box.style.cssText = "background:linear-gradient(180deg,#0f2f26,#0b1c17);border:1.5px solid #eab308;border-radius:16px;padding:22px 20px;max-width:340px;width:100%;text-align:center;color:#f0fafc;box-shadow:0 12px 32px rgba(0,0,0,0.65);font-family:inherit;";
-
-    box.innerHTML =
-      '<div style="font-size:2rem;margin-bottom:8px;">\ud83d\udd12</div>' +
-      '<div style="font-size:1.1rem;font-weight:700;color:#fde047;margin-bottom:8px;">' + T_TITLE + '</div>' +
-      '<div style="font-size:0.9rem;line-height:1.55;color:#e2e8f0;margin-bottom:16px;">' + T_MSG.replace(/\n/g, '<br>') + '</div>' +
-      '<div style="display:flex;flex-direction:column;gap:10px;">' +
-        '<a href="' + LINE_URL + '" target="_blank" rel="noopener" style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#06c755;color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;">' + T_LINE + '</a>' +
-        '<a href="tel:' + PHONE_RAW + '" style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;">' + T_PHONE + '</a>' +
-        '<button type="button" id="kmLockProCloseBtn" style="width:100%;padding:10px 14px;border:none;border-radius:10px;background:linear-gradient(90deg,#eab308,#f59e0b);color:#111;font-weight:700;font-size:0.95rem;cursor:pointer;">' + T_CLOSE + '</button>' +
-      '</div>';
-
-    backdrop.appendChild(box);
-    document.body.appendChild(backdrop);
-
-    backdrop.addEventListener("click", function (e) {
-      if (e.target === backdrop || (e.target && e.target.id === "kmLockProCloseBtn")) {
-        backdrop.remove();
-      }
-    });
-  }
-
-  document.addEventListener("click", function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
-    if (!btn) return;
-    if (btn.id === "kmLockProCloseBtn" || btn.id === "kmCloseProAlertBtn" || btn.id === "kmKickedReloadBtn") return;
-
-    var txt = (btn.textContent || "").trim();
-    var isRestartOrStart = (txt.indexOf(T_BTN_RESTART) !== -1 || txt.indexOf(T_BTN_START) !== -1);
-    if (isRestartOrStart && !isProLoggedIn()) {
-      e.preventDefault();
-      e.stopPropagation();
-      e.stopImmediatePropagation();
-      showProRequiredModal();
-    }
-  }, true);
-})();
-</script>
 <script id="kmAddLoginBtnToProAlertsScript">
 (function () {
   var T_LOGIN_BTN = "\ud83d\udc64 \u0e2a\u0e21\u0e31\u0e04\u0e23\u0e2a\u0e21\u0e32\u0e0a\u0e34\u0e01 / \u0e40\u0e02\u0e49\u0e32\u0e2a\u0e39\u0e48\u0e23\u0e30\u0e1a\u0e1a";
@@ -13675,6 +13604,48 @@ window.addEventListener('DOMContentLoaded', () => {
       e.stopPropagation();
       e.stopImmediatePropagation();
       showGuestBlockedModal();
+    }
+  }, true);
+})();
+</script>
+<script id="kmLockRestartProOnlyScript">
+(function () {
+  var T_BTN_RESTART = "\u0e40\u0e23\u0e34\u0e48\u0e21\u0e43\u0e2b\u0e21\u0e48";
+  var T_BTN_START   = "\u0e40\u0e23\u0e34\u0e48\u0e21\u0e40\u0e01\u0e21";
+
+  function isProLoggedIn() {
+    var btns = document.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var t = (btns[i].textContent || "").trim();
+      if (/\bkm[0-9a-zA-Z_]{3,}\b/i.test(t)) return true;
+      if (t.indexOf("\ud83d\udc51") !== -1) return true;
+    }
+    return false;
+  }
+
+  function openOriginalPaywall() {
+    if (window.proAccess && typeof window.proAccess.openPaywallModal === "function") {
+      window.proAccess.openPaywallModal();
+      return;
+    }
+    if (typeof openPaywallModal === "function") {
+      openPaywallModal();
+      return;
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn) return;
+    if (btn.id === "kmLockProCloseBtn" || btn.id === "kmCloseProAlertBtn" || btn.id === "kmKickedReloadBtn") return;
+
+    var txt = (btn.textContent || "").trim();
+    var isRestartOrStart = (txt.indexOf(T_BTN_RESTART) !== -1 || txt.indexOf(T_BTN_START) !== -1);
+    if (isRestartOrStart && !isProLoggedIn()) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      openOriginalPaywall();
     }
   }, true);
 })();
