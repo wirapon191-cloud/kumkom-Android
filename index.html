@@ -12985,72 +12985,46 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 <script id="kmFixMemberSearchScript">
   (function () {
-    function getSearchInput() {
-      var inputs = document.querySelectorAll('input');
-      for (var i = 0; i < inputs.length; i++) {
-        var ph = inputs[i].getAttribute('placeholder') || '';
-        if (ph.indexOf('ค้นหา Username') !== -1 || ph.indexOf('ชื่อ หรือเบอร์โทร') !== -1) {
-          return inputs[i];
-        }
-      }
-      return null;
-    }
-
-    function filterMemberCards(input) {
+    function runFilter() {
+      var input = document.getElementById('kumkomMemberSearchInput');
       if (!input) return;
       var q = (input.value || '').trim().toLowerCase();
-      var modal = input.closest('.modal-card') || input.closest('.modal-backdrop') || document;
-      var btns = modal.querySelectorAll('button');
-      var cards = [];
+      // listContainer คือพี่น้อง (nextElementSibling) ที่อยู่ถัดจากกล่องของ input โดยตรง
+      var listContainer = input.parentElement && input.parentElement.nextElementSibling;
+      if (!listContainer || !listContainer.children) return;
 
-      for (var i = 0; i < btns.length; i++) {
-        var bt = (btns[i].textContent || '').trim();
-        if (bt === 'ต่ออายุ' || bt === 'คัดลอก' || bt === 'ระงับ') {
-          var el = btns[i].parentElement;
-          // ไต่ขึ้นไปหา div ของการ์ดสมาชิก (ตัวแรกที่มีคำว่า "รหัสผ่าน" และ "หมดอายุ")
-          for (var step = 0; step < 6 && el && el !== modal; step++) {
-            var txt = el.textContent || '';
-            if (txt.indexOf('รหัสผ่าน') !== -1 && txt.indexOf('หมดอายุ') !== -1) {
-              // กันไม่ให้ไปจับ container ใหญ่ที่รวมสมาชิกหลายคน (จะมีปุ่ม "ต่ออายุ" มากกว่า 1 ปุ่ม)
-              var countRenew = el.querySelectorAll('button').length;
-              if (countRenew <= 5 && cards.indexOf(el) === -1) {
-                cards.push(el);
-              }
-              break;
-            }
-            el = el.parentElement;
-          }
+      var items = listContainer.children;
+      for (var i = 0; i < items.length; i++) {
+        var el = items[i];
+        var txt = (el.textContent || '').toLowerCase();
+        // ข้ามปุ่ม "ดึงรหัสผ่านจากคลาวด์" ไม่ให้ถูกซ่อน
+        if (txt.indexOf('ดึงรหัสผ่านจากคลาวด์') !== -1) {
+          el.style.removeProperty('display');
+          continue;
         }
-      }
-
-      for (var j = 0; j < cards.length; j++) {
-        var cText = (cards[j].textContent || '').toLowerCase();
-        if (!q || cText.indexOf(q) !== -1) {
-          cards[j].style.removeProperty('display');
+        if (!q || txt.indexOf(q) !== -1) {
+          el.style.removeProperty('display');
         } else {
-          cards[j].style.setProperty('display', 'none', 'important');
+          el.style.setProperty('display', 'none', 'important');
         }
       }
     }
 
-    var lastQuery = null;
+    var lastQ = null;
     setInterval(function () {
-      var input = getSearchInput();
+      var input = document.getElementById('kumkomMemberSearchInput');
       if (!input) return;
       var q = (input.value || '').trim().toLowerCase();
-      if (q !== lastQuery) {
-        lastQuery = q;
-        filterMemberCards(input);
+      if (q !== lastQ) {
+        lastQ = q;
+        runFilter();
       }
-    }, 200);
+    }, 150);
 
     document.addEventListener('input', function (e) {
-      var el = e.target;
-      if (!el || el.tagName !== 'INPUT') return;
-      var ph = el.getAttribute('placeholder') || '';
-      if (ph.indexOf('ค้นหา Username') !== -1 || ph.indexOf('ชื่อ หรือเบอร์โทร') !== -1) {
-        lastQuery = (el.value || '').trim().toLowerCase();
-        filterMemberCards(el);
+      if (e.target && e.target.id === 'kumkomMemberSearchInput') {
+        lastQ = (e.target.value || '').trim().toLowerCase();
+        runFilter();
       }
     }, true);
   })();
