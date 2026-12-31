@@ -12987,15 +12987,24 @@ window.addEventListener('DOMContentLoaded', () => {
   (function () {
     function getMemberCards(modal) {
       var cards = [];
-      var btns = modal.querySelectorAll('button');
-      for (var i = 0; i < btns.length; i++) {
-        var bt = (btns[i].textContent || '').trim();
-        if (bt === 'ต่ออายุ' || bt === 'ระงับ') {
-          var el = btns[i].parentElement;
-          for (var s = 0; s < 5 && el && el !== modal; s++) {
+      var all = modal.querySelectorAll('button');
+      for (var i = 0; i < all.length; i++) {
+        var bt = (all[i].textContent || '').trim();
+        if (bt === 'ต่ออายุ' || bt === 'คัดลอก' || bt === 'ระงับ') {
+          var el = all[i].parentElement;
+          for (var s = 0; s < 8 && el && el !== modal && el.tagName !== 'BODY'; s++) {
             var txt = el.textContent || '';
-            if (txt.indexOf('หมดอายุ') !== -1 && (txt.split('หมดอายุ').length - 1 === 1)) {
+            var hasExp = txt.indexOf('หมดอายุ') !== -1;
+            var hasPass = txt.indexOf('รหัสผ่าน') !== -1;
+            var expCount = txt.split('หมดอายุ').length - 1;
+            if (hasExp && hasPass && expCount === 1) {
               if (cards.indexOf(el) === -1) cards.push(el);
+              // ไต่ขึ้นต่อได้ถ้าชั้นบนยังมี "หมดอายุ" แค่ 1 ครั้ง เพื่อเอากรอบการ์ดชั้นนอกสุด
+              var parentTxt = (el.parentElement && el.parentElement !== modal) ? (el.parentElement.textContent || '') : '';
+              if (parentTxt && (parentTxt.split('หมดอายุ').length - 1 === 1)) {
+                el = el.parentElement;
+                continue;
+              }
               break;
             }
             el = el.parentElement;
@@ -13011,13 +13020,14 @@ window.addEventListener('DOMContentLoaded', () => {
       var q = (input.value || '').trim().toLowerCase();
       var modal = input.closest('.modal-card') || input.closest('.modal-backdrop') || document;
       var cards = getMemberCards(modal);
-      if (cards.length === 0) return;
 
+      var shown = 0;
       for (var i = 0; i < cards.length; i++) {
         var card = cards[i];
         var hay = (card.textContent || '').toLowerCase();
         if (!q || hay.indexOf(q) !== -1) {
           card.style.removeProperty('display');
+          shown++;
         } else {
           card.style.setProperty('display', 'none', 'important');
         }
