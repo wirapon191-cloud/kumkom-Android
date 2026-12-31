@@ -13537,139 +13537,6 @@ window.addEventListener('DOMContentLoaded', () => {
   };
 })();
 </script>
-<script id="kmStrictPaywallGateScript">
-(function () {
-  var DAY_KEY = "km_strict_free_day_v1";
-  var USED_KEY = "km_strict_free_used_v1";
-  var FREE_LIMIT = 1;
-
-  function todayKey() {
-    var d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  }
-
-  function getUsedToday() {
-    try {
-      var t = todayKey();
-      if (localStorage.getItem(DAY_KEY) !== t) {
-        localStorage.setItem(DAY_KEY, t);
-        localStorage.setItem(USED_KEY, "0");
-        return 0;
-      }
-      return parseInt(localStorage.getItem(USED_KEY) || "0", 10) || 0;
-    } catch (e) {
-      return 0;
-    }
-  }
-
-  function markUsedToday() {
-    try {
-      localStorage.setItem(DAY_KEY, todayKey());
-      localStorage.setItem(USED_KEY, String(getUsedToday() + 1));
-    } catch (e) {}
-  }
-
-  function isProActive() {
-    try {
-      if (window.proAccess) {
-        if (typeof window.proAccess.isPro === "function" && window.proAccess.isPro()) return true;
-        if (window.proAccess.active === true || window.proAccess.isProMember === true) return true;
-      }
-    } catch (e) {}
-    var btns = document.querySelectorAll("button");
-    for (var i = 0; i < btns.length; i++) {
-      var t = (btns[i].textContent || "").trim();
-      if (t.indexOf("\ud83d\udc51") !== -1) return true;
-      if (/\bkm[0-9a-zA-Z_]{3,}\b/i.test(t)) return true;
-    }
-    return false;
-  }
-
-  function showPaywall() {
-    try {
-      if (window.proAccess && typeof window.proAccess.openPaywallModal === "function") {
-        window.proAccess.openPaywallModal();
-        return;
-      }
-    } catch (e) {}
-    if (typeof openPaywallModal === "function") {
-      openPaywallModal();
-    }
-  }
-
-  function guardStart(actionName, fn, args) {
-    if (isProActive()) {
-      return fn.apply(this, args);
-    }
-
-    // เช็กสิทธิ์จากระบบหลักก่อนถ้ามี
-    try {
-      if (window.proAccess && typeof window.proAccess.canStartNewGame === "function") {
-        if (!window.proAccess.canStartNewGame()) {
-          showPaywall();
-          return;
-        }
-      }
-    } catch (e) {}
-
-    var used = getUsedToday();
-    if (used >= FREE_LIMIT) {
-      showPaywall();
-      return;
-    }
-
-    var res = fn.apply(this, args);
-    markUsedToday();
-    try {
-      if (window.proAccess && typeof window.proAccess.recordGameStarted === "function") {
-        window.proAccess.recordGameStarted();
-      }
-    } catch (e) {}
-    return res;
-  }
-
-  function hookFunctions() {
-    if (typeof window.resetNewGame === "function" && !window.resetNewGame.__kmStrict) {
-      var origReset = window.resetNewGame;
-      var wrappedReset = function () {
-        return guardStart.call(this, "resetNewGame", origReset, arguments);
-      };
-      wrappedReset.__kmStrict = true;
-      window.resetNewGame = wrappedReset;
-    }
-
-    if (typeof window.startGame === "function" && !window.startGame.__kmStrict) {
-      var origStart = window.startGame;
-      var wrappedStart = function () {
-        return guardStart.call(this, "startGame", origStart, arguments);
-      };
-      wrappedStart.__kmStrict = true;
-      window.startGame = wrappedStart;
-    }
-  }
-
-  hookFunctions();
-  setInterval(hookFunctions, 800);
-
-  // ดักคลิกปุ่ม "เริ่มใหม่" และ "เริ่มเกม" ชั้นสุดท้าย (capture)
-  document.addEventListener("click", function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
-    if (!btn) return;
-    if (isProActive()) return;
-
-    var txt = (btn.textContent || "").trim();
-    var isGateBtn = (txt.indexOf("\u0e40\u0e23\u0e34\u0e48\u0e21\u0e43\u0e2b\u0e21\u0e48") !== -1 || txt.indexOf("\u0e40\u0e23\u0e34\u0e48\u0e21\u0e40\u0e01\u0e21") !== -1);
-    if (!isGateBtn) return;
-
-    if (getUsedToday() >= FREE_LIMIT) {
-      e.preventDefault();
-      e.stopPropagation();
-      e.stopImmediatePropagation();
-      showPaywall();
-    }
-  }, true);
-})();
-</script>
 <script id="kmSingleSessionKickOldScript">
 (function () {
   var LOCAL_SESS_KEY = "km_active_session_id_v4";
@@ -13840,6 +13707,110 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   setInterval(pollCheckSession, 2000);
+})();
+</script>
+<script id="kmStrictPaywallGateScript">
+(function () {
+  var DAY_KEY = "km_strict_free_day_v1";
+  var USED_KEY = "km_strict_free_used_v1";
+  var FREE_LIMIT = 1;
+
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function getUsedToday() {
+    try {
+      var t = todayKey();
+      if (localStorage.getItem(DAY_KEY) !== t) {
+        localStorage.setItem(DAY_KEY, t);
+        localStorage.setItem(USED_KEY, "0");
+        return 0;
+      }
+      return parseInt(localStorage.getItem(USED_KEY) || "0", 10) || 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function markUsedToday() {
+    try {
+      var next = Math.max(getUsedToday() + 1, FREE_LIMIT);
+      localStorage.setItem(DAY_KEY, todayKey());
+      localStorage.setItem(USED_KEY, String(next));
+    } catch (e) {}
+  }
+
+  function isProActive() {
+    try {
+      if (window.proAccess) {
+        if (typeof window.proAccess.isPro === "function" && window.proAccess.isPro()) return true;
+        if (window.proAccess.active === true || window.proAccess.isProMember === true) return true;
+      }
+    } catch (e) {}
+    var btns = document.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var t = (btns[i].textContent || "").trim();
+      if (t.indexOf("\ud83d\udc51") !== -1) return true;
+      if (/\bkm[0-9a-zA-Z_]{3,}\b/i.test(t)) return true;
+    }
+    return false;
+  }
+
+  function showPaywall() {
+    try {
+      if (window.proAccess && typeof window.proAccess.openPaywallModal === "function") {
+        window.proAccess.openPaywallModal();
+        return;
+      }
+    } catch (e) {}
+    if (typeof openPaywallModal === "function") {
+      openPaywallModal();
+    }
+  }
+
+  function guardStart(fn, args) {
+    if (isProActive()) return fn.apply(this, args);
+    if (getUsedToday() >= FREE_LIMIT) {
+      showPaywall();
+      return;
+    }
+    markUsedToday();
+    return fn.apply(this, args);
+  }
+
+  function hookFunctions() {
+    if (typeof window.resetNewGame === "function" && !window.resetNewGame.__kmStrictV2) {
+      var origReset = window.resetNewGame;
+      var wrappedReset = function () { return guardStart.apply(this, [origReset, arguments]); };
+      wrappedReset.__kmStrictV2 = true;
+      window.resetNewGame = wrappedReset;
+    }
+    if (typeof window.startGame === "function" && !window.startGame.__kmStrictV2) {
+      var origStart = window.startGame;
+      var wrappedStart = function () { return guardStart.apply(this, [origStart, arguments]); };
+      wrappedStart.__kmStrictV2 = true;
+      window.startGame = wrappedStart;
+    }
+  }
+
+  hookFunctions();
+  setInterval(hookFunctions, 800);
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn) return;
+    if (isProActive()) return;
+    var txt = (btn.textContent || "").trim();
+    if (txt.indexOf("\u0e40\u0e23\u0e34\u0e48\u0e21\u0e43\u0e2b\u0e21\u0e48") === -1 && txt.indexOf("\u0e40\u0e23\u0e34\u0e48\u0e21\u0e40\u0e01\u0e21") === -1) return;
+    if (getUsedToday() >= FREE_LIMIT) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      showPaywall();
+    }
+  }, true);
 })();
 </script>
 </body>
