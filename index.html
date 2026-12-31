@@ -13270,7 +13270,7 @@ window.addEventListener('DOMContentLoaded', () => {
 (function () {
   var LOCAL_SESS_KEY = "km_active_session_id_v1";
   var LOCAL_MEMBER_KEY = "km_active_member_id_v1";
-  var CHECK_INTERVAL_MS = 20000;
+  var CHECK_INTERVAL_MS = 10000;
   var unsubSnapshot = null;
   var isKicking = false;
 
@@ -13397,7 +13397,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   window.kmRegisterSingleSession = registerSession;
-  setTimeout(checkSessionPeriodic, 2500);
+  setTimeout(checkSessionPeriodic, 1500);
   setInterval(checkSessionPeriodic, CHECK_INTERVAL_MS);
 })();
 </script>
