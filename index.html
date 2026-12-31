@@ -1724,6 +1724,14 @@ body.theme-christmas .board-cell.cell-tw {
       .replace(/'/g, '&#39;');
   };
 </script>
+<style id="kmFixHistoryZIndexStyle">
+#allHistoryModal {
+  z-index: 1000005 !important;
+}
+#historyDetailModal {
+  z-index: 1000010 !important;
+}
+</style>
 </head>
 <body>
   <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
@@ -12919,7 +12927,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     function showProOnlyAlert(featureName) {
-      var msg = '🔒 ฟีเจอร์ "' + featureName + '" สงวนสิทธิ์สำหรับสมาชิกโปร (Pro) เท่านั้น\nกรุณาสมัครหรือเข้าสู่ระบบสมาชิกโปร\nเพื่อใช้งานครับ';
+      var msg = '🔒 ฟีเจอร์ "' + featureName + '" สงวนสิทธิ์สำหรับสมาชิกโปร (Pro) เท่านั้น\nกรุณาสมัครหรือเข้าสู่ระบบสมาชิกโปรเพื่อใช้งานครับ';
       if (typeof window.showToast === 'function') {
         window.showToast('🔒 ฟีเจอร์ "' + featureName + '" สำหรับสมาชิกโปร (Pro) เท่านั้น');
       }
