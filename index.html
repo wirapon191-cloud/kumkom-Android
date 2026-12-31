@@ -12889,11 +12889,30 @@ window.addEventListener('DOMContentLoaded', () => {
 <script id="kmLockProFeaturesScript">
   (function () {
     function isProMember() {
+      // 1. เช็กจากฟังก์ชันและตัวแปรระบบของเกม
+      if (typeof window.isMemberPro === 'function' && window.isMemberPro()) return true;
+      if (typeof window.isPro === 'function' && window.isPro()) return true;
       if (window.isProUser === true || window.isPro === true) return true;
-      if (window.currentUser && (window.currentUser.isPro || window.currentUser.tier === 'pro' || window.currentUser.role === 'admin')) return true;
+      if (window.currentUser && (window.currentUser.isPro || window.currentUser.pro || window.currentUser.tier === 'pro' || window.currentUser.role === 'admin')) return true;
+      if (window.memberState && (window.memberState.isPro || window.memberState.tier === 'pro')) return true;
+
+      // 2. เช็กจาก localStorage ที่ระบบสมาชิกเก็บไว้
       if (localStorage.getItem('isPro') === 'true' || localStorage.getItem('km_is_pro') === '1') return true;
-      var memberBtn = document.querySelector('#memberBtn, .member-btn, button[onclick*="Member"], button[onclick*="member"]');
-      if (memberBtn && /โปร|Pro|VIP|แอดมิน/i.test(memberBtn.textContent || '')) return true;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || '';
+        if (/member|user|auth|pro/i.test(k)) {
+          var v = localStorage.getItem(k) || '';
+          if (/"isPro"\s*:\s*true|"tier"\s*:\s*"pro"|"pro"\s*:\s*true/i.test(v)) return true;
+        }
+      }
+
+      // 3. เช็กจากปุ่มสมาชิกบนหน้าจอ (ถ้ามีมงกุฎ 👑 แสดงว่าเป็นสมาชิกโปรแล้ว!)
+      var allBtns = document.querySelectorAll('button');
+      for (var j = 0; j < allBtns.length; j++) {
+        var bt = (allBtns[j].textContent || '').trim();
+        if (bt.indexOf('👑') !== -1) return true;
+        if (/โปร|Pro|VIP|แอดมิน/i.test(bt) && bt.indexOf('คำคม') === -1) return true;
+      }
       return false;
     }
 
@@ -12905,7 +12924,6 @@ window.addEventListener('DOMContentLoaded', () => {
       alert(msg);
     }
 
-    // 1. ดักจับฟังก์ชันโดยตรง (ประวัติออนไลน์, วิเคราะห์ AI, เพิ่ม-ลบคำศัพท์)
     setInterval(function () {
       if (typeof window.openCloudHistoryModal === 'function' && !window.openCloudHistoryModal._proLocked) {
         var origCloud = window.openCloudHistoryModal;
@@ -12959,7 +12977,6 @@ window.addEventListener('DOMContentLoaded', () => {
       }
     }, 300);
 
-    // 2. ดักจับการกดปุ่มบนหน้าจอโดยตรง
     document.addEventListener('click', function (e) {
       var btn = e.target && e.target.closest ? e.target.closest('button') : null;
       if (!btn) return;
