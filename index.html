@@ -12985,28 +12985,41 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 <script id="kmFixMemberSearchScript">
   (function () {
+    function getMemberCards(modal) {
+      var cards = [];
+      var btns = modal.querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        var bt = (btns[i].textContent || '').trim();
+        if (bt === 'ต่ออายุ' || bt === 'ระงับ') {
+          var el = btns[i].parentElement;
+          for (var s = 0; s < 5 && el && el !== modal; s++) {
+            var txt = el.textContent || '';
+            if (txt.indexOf('หมดอายุ') !== -1 && (txt.split('หมดอายุ').length - 1 === 1)) {
+              if (cards.indexOf(el) === -1) cards.push(el);
+              break;
+            }
+            el = el.parentElement;
+          }
+        }
+      }
+      return cards;
+    }
+
     function doMemberSearch() {
       var input = document.getElementById('kumkomMemberSearchInput');
       if (!input) return;
       var q = (input.value || '').trim().toLowerCase();
+      var modal = input.closest('.modal-card') || input.closest('.modal-backdrop') || document;
+      var cards = getMemberCards(modal);
+      if (cards.length === 0) return;
 
-      var rows = document.querySelectorAll('[data-km-member-row]');
-      if (!rows || rows.length === 0) return;
-
-      var profiles = {};
-      try {
-        if (typeof loadProfiles === 'function') profiles = loadProfiles() || {};
-      } catch (e) {}
-
-      for (var i = 0; i < rows.length; i++) {
-        var row = rows[i];
-        var u = row.getAttribute('data-km-member-row') || '';
-        var p = profiles[u] || {};
-        var hay = (u + ' ' + (row.textContent || '') + ' ' + (p.name || '') + ' ' + (p.phone || '') + ' ' + (p.note || '')).toLowerCase();
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var hay = (card.textContent || '').toLowerCase();
         if (!q || hay.indexOf(q) !== -1) {
-          row.style.display = '';
+          card.style.removeProperty('display');
         } else {
-          row.style.display = 'none';
+          card.style.setProperty('display', 'none', 'important');
         }
       }
     }
