@@ -13068,5 +13068,23 @@ window.addEventListener('DOMContentLoaded', () => {
     }, true);
   })();
 </script>
+<script id="kmSwapSearchAndPullBtnScript">
+  (function () {
+    function swapSearchAndPull() {
+      var input = document.getElementById('kumkomMemberSearchInput');
+      var pullBtn = document.getElementById('kmPullCloudPassBtn');
+      if (!input || !pullBtn || !input.parentElement || !pullBtn.parentElement) return;
+
+      var searchBox = input.parentElement;
+      // ตรวจสอบว่า searchBox อยู่ก่อน pullBtn หรือไม่ (ถ้าใช่ให้สลับเอา pullBtn ขึ้นก่อน)
+      if (searchBox.compareDocumentPosition(pullBtn) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        searchBox.parentElement.insertBefore(pullBtn, searchBox);
+      }
+    }
+
+    setInterval(swapSearchAndPull, 200);
+    document.addEventListener('DOMContentLoaded', swapSearchAndPull);
+  })();
+</script>
 </body>
 </html>
