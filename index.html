@@ -13086,7 +13086,9 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 <script id="kmWebIosProNoticeScript">
   (function () {
-    // ฟังก์ชันเช็กว่าเป็นแอป Android จริงหรือไม่ (Capacitor native + android)
+    var LINE_URL = 'https://line.me/ti/p/~YOUR_LINE_ID';
+    var PHONE_NUM = '0812345678';
+
     function isAndroidNativeApp() {
       try {
         var cap = window.Capacitor;
@@ -13099,7 +13101,6 @@ window.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // สร้างกล่องแจ้งเตือนแนะนำให้ติดต่อแอดมิน/ทักไลน์ (แทนที่จะกดแล้วเงียบ)
     function showContactAdminModal() {
       var old = document.getElementById('kmContactAdminModal');
       if (old) old.remove();
@@ -13116,7 +13117,11 @@ window.addEventListener('DOMContentLoaded', () => {
         '<div style="font-size:1.1rem;font-weight:700;color:#fde047;margin-bottom:8px;">สมัครสมาชิก Pro</div>' +
         '<div style="font-size:0.9rem;line-height:1.55;color:#e2e8f0;margin-bottom:16px;">' +
           'สำหรับผู้ใช้งานผ่าน <b>เว็บ / iOS</b><br>' +
-          'กรุณาทักไลน์หรือติดต่อแอดมินเพื่อสมัครแพ็กเกจ Pro (รายเดือน / รายปี / ถาวร) และรับรหัสเข้าใช้งานได้ทันทีครับ' +
+          'กรุณาทักไลน์หรือโทรติดต่อแอดมินเพื่อสมัครแพ็กเกจ Pro (รายเดือน / รายปี / ถาวร) และรับรหัสเข้าใช้งานได้ทันทีครับ' +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">' +
+          '<a href="' + LINE_URL + '" target="_blank" rel="noopener" style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#06c755;color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;">💬 ทัก LINE ติดต่อแอดมิน</a>' +
+          '<a href="tel:' + PHONE_NUM + '" style="display:block;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;">📞 โทร: ' + PHONE_NUM + '</a>' +
         '</div>' +
         '<button type="button" id="kmCloseContactAdminBtn" style="width:100%;padding:10px 14px;border:none;border-radius:10px;background:linear-gradient(90deg,#eab308,#f59e0b);color:#111;font-weight:700;font-size:0.95rem;cursor:pointer;">รับทราบ / ปิดหน้าต่าง</button>';
 
@@ -13130,9 +13135,8 @@ window.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // ครอบฟังก์ชันกดสมัคร Pro เฉพาะบนเว็บ / iOS
     function patchProButtons() {
-      if (isAndroidNativeApp()) return; // ฝั่ง Android ให้จ่ายผ่าน Google Play ตามปกติ
+      if (isAndroidNativeApp()) return;
       var pa = window.proAccess;
       if (!pa || pa._kmWebIosPatched) return;
 
