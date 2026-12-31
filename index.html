@@ -13713,11 +13713,33 @@ window.addEventListener('DOMContentLoaded', () => {
 (function () {
   var DAY_KEY = "km_strict_free_day_v1";
   var USED_KEY = "km_strict_free_used_v1";
+  var LOCK_UNTIL_KEY = "km_kick_lock_until_v1";
   var FREE_LIMIT = 1;
+  var LOCK_HOURS = 24; // ปรับจำนวนชั่วโมงล็อกหลังโดนเตะได้ที่นี่
 
   function todayKey() {
     var d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function getLockUntil() {
+    try { return parseInt(localStorage.getItem(LOCK_UNTIL_KEY) || "0", 10) || 0; } catch (e) { return 0; }
+  }
+
+  function setKickLock(hours) {
+    var h = (typeof hours === "number" && hours > 0) ? hours : LOCK_HOURS;
+    var until = Date.now() + h * 3600 * 1000;
+    try {
+      localStorage.setItem(LOCK_UNTIL_KEY, String(until));
+      localStorage.setItem(DAY_KEY, todayKey());
+      localStorage.setItem(USED_KEY, String(FREE_LIMIT));
+    } catch (e) {}
+  }
+
+  window.kmSetKickLockHours = setKickLock;
+
+  function isKickLocked() {
+    return Date.now() < getLockUntil();
   }
 
   function getUsedToday() {
@@ -13729,16 +13751,7 @@ window.addEventListener('DOMContentLoaded', () => {
         return 0;
       }
       return parseInt(localStorage.getItem(USED_KEY) || "0", 10) || 0;
-    } catch (e) {
-      return 0;
-    }
-  }
-
-  function setUsedToday(val) {
-    try {
-      localStorage.setItem(DAY_KEY, todayKey());
-      localStorage.setItem(USED_KEY, String(Math.max(val, 0)));
-    } catch (e) {}
+    } catch (e) { return 0; }
   }
 
   function isProActive() {
@@ -13764,52 +13777,55 @@ window.addEventListener('DOMContentLoaded', () => {
         return;
       }
     } catch (e) {}
-    if (typeof openPaywallModal === "function") {
-      openPaywallModal();
-    }
+    if (typeof openPaywallModal === "function") openPaywallModal();
   }
 
-  // เมื่อถูกเตะออกจากระบบ ให้ถือว่าใช้โควต้าฟรีของวันนี้ครบแล้วทันที
-  var origKickModal = window.forceLogoutAndShowModal;
-  if (typeof origKickModal === "function" && !origKickModal.__kmQuotaHook) {
+  function armLockOnKick() {
+    setKickLock(LOCK_HOURS);
+  }
+
+  if (typeof window.forceLogoutAndShowModal === "function" && !window.forceLogoutAndShowModal.__kmLockHook) {
+    var origKick = window.forceLogoutAndShowModal;
     var wrappedKick = function () {
-      setUsedToday(FREE_LIMIT);
-      return origKickModal.apply(this, arguments);
+      armLockOnKick();
+      return origKick.apply(this, arguments);
     };
-    wrappedKick.__kmQuotaHook = true;
+    wrappedKick.__kmLockHook = true;
     window.forceLogoutAndShowModal = wrappedKick;
   }
 
   var kickObserver = new MutationObserver(function () {
-    if (document.getElementById("kmKickedOutModal")) {
-      setUsedToday(FREE_LIMIT);
-    }
+    if (document.getElementById("kmKickedOutModal")) armLockOnKick();
   });
   if (document.documentElement) {
     kickObserver.observe(document.documentElement, { childList: true, subtree: true });
   }
 
   function guardStart(fn, args) {
-    if (isProActive()) return fn.apply(this, args);
-    if (getUsedToday() >= FREE_LIMIT) {
+    if (!isProActive() && (isKickLocked() || getUsedToday() >= FREE_LIMIT)) {
       showPaywall();
       return;
     }
-    setUsedToday(FREE_LIMIT);
+    if (!isProActive()) {
+      try {
+        localStorage.setItem(DAY_KEY, todayKey());
+        localStorage.setItem(USED_KEY, String(FREE_LIMIT));
+      } catch (e) {}
+    }
     return fn.apply(this, args);
   }
 
   function hookFunctions() {
-    if (typeof window.resetNewGame === "function" && !window.resetNewGame.__kmStrictV3) {
+    if (typeof window.resetNewGame === "function" && !window.resetNewGame.__kmStrictV4) {
       var origReset = window.resetNewGame;
       var wrappedReset = function () { return guardStart.apply(this, [origReset, arguments]); };
-      wrappedReset.__kmStrictV3 = true;
+      wrappedReset.__kmStrictV4 = true;
       window.resetNewGame = wrappedReset;
     }
-    if (typeof window.startGame === "function" && !window.startGame.__kmStrictV3) {
+    if (typeof window.startGame === "function" && !window.startGame.__kmStrictV4) {
       var origStart = window.startGame;
       var wrappedStart = function () { return guardStart.apply(this, [origStart, arguments]); };
-      wrappedStart.__kmStrictV3 = true;
+      wrappedStart.__kmStrictV4 = true;
       window.startGame = wrappedStart;
     }
   }
@@ -13819,20 +13835,15 @@ window.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener("click", function (e) {
     var btn = e.target && e.target.closest ? e.target.closest("button") : null;
-    if (!btn) return;
-    if (isProActive()) return;
+    if (!btn || isProActive()) return;
     var txt = (btn.textContent || "").replace(/\s+/g, " ").trim();
-    var isStartAction = (txt.indexOf("\u0e40\u0e23\u0e34\u0e48\u0e21\u0e43\u0e2b\u0e21\u0e48") !== -1 || txt.indexOf("\u0e40\u0e23\u0e34\u0e48\u0e21\u0e40\u0e01\u0e21") !== -1);
-    if (!isStartAction) return;
-
-    if (getUsedToday() >= FREE_LIMIT) {
+    if (txt.indexOf("\u0e40\u0e23\u0e34\u0e48\u0e21\u0e43\u0e2b\u0e21\u0e48") === -1 && txt.indexOf("\u0e40\u0e23\u0e34\u0e48\u0e21\u0e40\u0e01\u0e21") === -1) return;
+    if (isKickLocked() || getUsedToday() >= FREE_LIMIT) {
       e.preventDefault();
       e.stopPropagation();
       e.stopImmediatePropagation();
       showPaywall();
-      return;
     }
-    setUsedToday(FREE_LIMIT);
   }, true);
 })();
 </script>
