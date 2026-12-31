@@ -13682,7 +13682,7 @@ window.addEventListener('DOMContentLoaded', () => {
   var claimFinishedAt = 0;
 
   var T_KICK_TITLE = "\u0e21\u0e35\u0e01\u0e32\u0e23\u0e40\u0e02\u0e49\u0e32\u0e43\u0e0a\u0e49\u0e07\u0e32\u0e19\u0e08\u0e32\u0e01\u0e2d\u0e35\u0e01\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07";
-  var T_KICK_MSG   = "\u0e1a\u0e31\u0e0d\u0e0a\u0e35\u0e19\u0e35\u0e49\u0e16\u0e39\u0e01\u0e40\u0e02\u0e49\u0e32\u0e43\u0e0a\u0e49\u0e07\u0e32\u0e19\u0e17\u0e35\u0e48\u0e2d\u0e3 equipment \u0e43\u0e2b\u0e21\u0e48\u0e41\u0e25\u0e49\u0e27 \u0e23\u0e30\u0e1a\u0e1a\u0e08\u0e30\u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e23\u0e30\u0e1a\u0e1a\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e19\u0e35\u0e49".replace("equipment", "\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07");
+  var T_KICK_MSG   = "\u0e1a\u0e31\u0e0d\u0e0a\u0e35\u0e19\u0e35\u0e49\u0e16\u0e39\u0e01\u0e40\u0e02\u0e49\u0e32\u0e43\u0e0a\u0e49\u0e07\u0e32\u0e19\u0e17\u0e35\u0e48\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e43\u0e2b\u0e21\u0e48\u0e41\u0e25\u0e49\u0e27 \u0e23\u0e30\u0e1a\u0e1a\u0e08\u0e30\u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e23\u0e30\u0e1a\u0e1a\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e19\u0e35\u0e49";
   var T_OK         = "\u0e15\u0e01\u0e25\u0e07";
 
   function makeSessionId() {
@@ -13690,10 +13690,11 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   function getCloud() {
-    if (window.__kmCloud && window.__kmCloud.db && window.__kmCloud.appId && window.__kmCloud.collection && window.__kmCloud.doc && window.__kmCloud.setDoc && window.__kmCloud.getDocs) {
-      return window.__kmCloud;
-    }
-    return null;
+    var kc = window.__kmCloud;
+    if (!kc || !kc.db || !kc.appId) return null;
+    if (typeof kc.collection !== "function" || typeof kc.doc !== "function") return null;
+    if (typeof kc.setDoc !== "function" || typeof kc.getDocs !== "function") return null;
+    return kc;
   }
 
   function detectMemberCode() {
@@ -13803,7 +13804,7 @@ window.addEventListener('DOMContentLoaded', () => {
       claimSession(code);
       return;
     }
-    if (Date.now() - claimFinishedAt < 2500) return;
+    if (Date.now() - claimFinishedAt < 2000) return;
 
     var localSess = "";
     var localAt = 0;
