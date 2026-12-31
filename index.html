@@ -11156,12 +11156,15 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     function filterMemberRows(q) {
-      q = (q || '').trim().toLowerCase(); const profiles = loadProfiles();
-      document.querySelectorAll('[data-km-member-row]').forEach(function (row) {
-        const u = row.dataset.kmMemberRow || ''; const p = profiles[u] || {};
-        const hay = (u + ' ' + (p.name || '') + ' ' + (p.phone || '') + ' ' + (p.note || '')).toLowerCase();
-        row.style.display = (!q || hay.includes(q)) ? '' : 'none';
-      });
+  q = (q || '').trim().toLowerCase();
+  var profiles = (typeof loadProfiles === 'function') ? loadProfiles() : {};
+  document.querySelectorAll('[data-km-member-row]').forEach(function (row) {
+    var u = row.dataset.kmMemberRow || '';
+    var p = profiles[u] || {};
+    var hay = (u + ' ' + (row.textContent || '') + ' ' + (p.name || '') + ' ' + (p.phone || '') + ' ' + (p.note || '')).toLowerCase();
+    row.style.display = (!q || hay.indexOf(q) !== -1) ? '' : 'none';
+  });
+});
     }
 
     function enhanceMemberList() {
@@ -12985,66 +12988,31 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 <script id="kmFixMemberSearchScript">
   (function () {
-    function moveSearchBelowSyncBtn() {
+    function syncSearchUI() {
       var input = document.getElementById('kumkomMemberSearchInput');
       var syncBtn = document.getElementById('kmPullCloudPassBtn');
-      if (!input || !input.parentElement || !syncBtn || !syncBtn.parentElement) return;
-      var wrap = input.parentElement;
-      if (syncBtn.nextElementSibling !== wrap) {
-        syncBtn.parentElement.insertBefore(wrap, syncBtn.nextSibling);
-      }
-    }
-
-    function runFilter() {
-      moveSearchBelowSyncBtn();
-      var input = document.getElementById('kumkomMemberSearchInput');
-      if (!input) return;
-      var q = (input.value || '').trim().toLowerCase();
-
-      var modal = input.closest('.modal-card') || input.closest('.modal-backdrop') || document;
-      var allEls = modal.querySelectorAll('div');
-      var cards = [];
-
-      for (var i = 0; i < allEls.length; i++) {
-        var el = allEls[i];
-        var txt = el.textContent || '';
-        if (txt.indexOf('รหัสผ่าน:') === -1 || txt.indexOf('หมดอายุ:') === -1) continue;
-        if (txt.split('รหัสผ่าน:').length - 1 !== 1) continue;
-        var isInner = false;
-        for (var k = 0; k < cards.length; k++) {
-          if (cards[k].contains(el)) { isInner = true; break; }
+      if (input && input.parentElement && syncBtn && syncBtn.parentElement) {
+        var wrap = input.parentElement;
+        if (syncBtn.nextElementSibling !== wrap) {
+          syncBtn.parentElement.insertBefore(wrap, syncBtn.nextSibling);
         }
-        if (!isInner) cards.push(el);
       }
-
-      for (var j = 0; j < cards.length; j++) {
-        var cText = (cards[j].textContent || '').toLowerCase();
-        if (!q || cText.indexOf(q) !== -1) {
-          cards[j].style.removeProperty('display');
-        } else {
-          cards[j].style.setProperty('display', 'none', 'important');
+      if (input && input.value) {
+        var q = input.value.trim().toLowerCase();
+        var modal = input.closest('.modal-card') || input.closest('.modal-backdrop') || document;
+        var allDivs = modal.querySelectorAll('div');
+        for (var i = 0; i < allDivs.length; i++) {
+          var el = allDivs[i];
+          var txt = el.textContent || '';
+          if (txt.indexOf('รหัสผ่าน:') !== -1 && txt.indexOf('หมดอายุ:') !== -1 && (txt.split('รหัสผ่าน:').length - 1 === 1)) {
+            if (!el.parentElement || (el.parentElement.textContent.split('รหัสผ่าน:').length - 1 > 1)) {
+              el.style.display = (!q || txt.toLowerCase().indexOf(q) !== -1) ? '' : 'none';
+            }
+          }
         }
       }
     }
-
-    var lastQ = null;
-    setInterval(function () {
-      moveSearchBelowSyncBtn();
-      var input = document.getElementById('kumkomMemberSearchInput');
-      if (!input) return;
-      var q = (input.value || '').trim().toLowerCase();
-      if (q !== lastQ) {
-        lastQ = q;
-        runFilter();
-      }
-    }, 150);
-
-    document.addEventListener('input', function (e) {
-      if (e.target && e.target.id === 'kumkomMemberSearchInput') {
-        lastQ = (e.target.value || '').trim().toLowerCase();
-        runFilter();
-      }
-    }, true);
+    setInterval(syncSearchUI, 250);
   })();
 </script>
 </body>
