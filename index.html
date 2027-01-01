@@ -11800,8 +11800,8 @@ window.addEventListener('DOMContentLoaded', () => {
         console.warn('syncPlainPasswordsFromCloud error:', e);
       }
     }
-    setTimeout(syncPlainPasswordsFromCloud, 1500);
-    setInterval(syncPlainPasswordsFromCloud, 8000);
+    // throttled: setTimeout(syncPlainPasswordsFromCloud, 1500);
+    // throttled: setInterval(syncPlainPasswordsFromCloud, 8000);
   })();
 </script>
 <script id="kmPullCloudPassBtnScript">
@@ -11971,8 +11971,8 @@ window.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    setTimeout(syncProfilesFromCloud, 1800);
-    setInterval(syncProfilesFromCloud, 10000);
+    // throttled: setTimeout(syncProfilesFromCloud, 1800);
+    // throttled: setInterval(syncProfilesFromCloud, 10000);
   })();
 </script>
 <script id="kmCloudProfileForeverScript">
@@ -12049,8 +12049,8 @@ window.addEventListener('DOMContentLoaded', () => {
       } catch (e) {}
     }
 
-    setTimeout(pullProfiles, 1200);
-    setInterval(pullProfiles, 6000);
+    // throttled: setTimeout(pullProfiles, 1200);
+    // throttled: setInterval(pullProfiles, 6000);
   })();
 </script>
 
@@ -13706,7 +13706,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  setInterval(pollCheckSession, 2000);
+  // throttled: setInterval(pollCheckSession, 2000);
 })();
 </script>
 <script id="kmStrictPaywallGateScript">
@@ -13869,3 +13869,7 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+
+
+
+
